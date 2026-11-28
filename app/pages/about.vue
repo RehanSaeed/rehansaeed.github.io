@@ -12,6 +12,7 @@
     <u-card class="about__container" tag="article">
       <NuxtPicture
         format="avif"
+        class="about__portrait"
         :img-attrs="{ class: 'about__image', fetchpriority: 'high' }"
         legacy-format="jpg"
         alt="Muhammad Rehan Saeed"
@@ -411,6 +412,10 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
   &:last-child {
     margin-block-end: 0;
   }
+}
+
+.about__portrait {
+  inline-size: 320px;
 }
 
 .about__image {
