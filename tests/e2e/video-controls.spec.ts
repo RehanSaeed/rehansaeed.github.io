@@ -149,6 +149,102 @@ const addCaptionTrack = async (video: Locator) => {
   });
 };
 
+test("Reduced transparency makes video panels opaque without affecting forced colours", async ({
+  page,
+  baseURL,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Media feature emulation requires CDP.",
+  );
+  const cdp = await page.context().newCDPSession(page);
+  const setMedia = async (transparency: string, forcedColors = "none") => {
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-reduced-transparency", value: transparency },
+        { name: "forced-colors", value: forcedColors },
+      ],
+    });
+  };
+  await setMedia("no-preference");
+  const { video, player } = await openVideo(page, baseURL);
+  await addCaptionTrack(video);
+  const playback = player.locator(".prose-video__playback");
+  const utilities = player.locator(".prose-video__utilities");
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  const captions = player.getByRole("button", { name: /^Captions:/ });
+  const speedMenu = player.getByRole("group", {
+    name: "Playback speed options",
+  });
+  const captionMenu = player.getByRole("group", { name: "Caption language" });
+
+  await speed.click();
+  for (const surface of [playback, utilities, speedMenu]) {
+    await expect(surface).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
+  }
+  await setMedia("reduce");
+  expect(
+    await page.evaluate(
+      () => matchMedia("(prefers-reduced-transparency: reduce)").matches,
+    ),
+  ).toBe(true);
+  for (const surface of [playback, utilities, speedMenu]) {
+    await expect(surface).toHaveCSS("background-color", "rgb(0, 0, 0)");
+    await expect(surface).toHaveCSS("color", "rgb(255, 255, 255)");
+  }
+  await captions.focus();
+  await page.keyboard.press("Enter");
+  await expect(captionMenu).toBeVisible();
+  await expect(captionMenu).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await page.keyboard.press("Escape");
+  await expect(captions).toBeFocused();
+  await expect(captions).toHaveCSS("outline-style", "solid");
+
+  await video.evaluate((element) => {
+    if (!(element instanceof HTMLVideoElement)) {
+      throw new TypeError("Expected video.");
+    }
+    element.play = () =>
+      Promise.reject(new DOMException("Denied", "NotAllowedError"));
+  });
+  await player.getByRole("button", { name: "Play video", exact: true }).click();
+  const status = page
+    .getByRole("status")
+    .filter({ hasText: "Playback could not start" });
+  await expect(status).toBeVisible();
+  await expect(status).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(status).toHaveCSS("color", "rgb(255, 255, 255)");
+
+  await setMedia("no-preference");
+  await expect(playback).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
+  await expect(status).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
+
+  await setMedia("reduce", "active");
+  await speed.focus();
+  await page.keyboard.press("Enter");
+  const systemColors = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.color = "CanvasText";
+    probe.style.backgroundColor = "Canvas";
+    document.body.append(probe);
+    const style = getComputedStyle(probe);
+    const colors = { color: style.color, background: style.backgroundColor };
+    probe.remove();
+    return colors;
+  });
+  for (const surface of [playback, utilities, speedMenu, status]) {
+    await expect(surface).toHaveCSS(
+      "background-color",
+      systemColors.background,
+    );
+    await expect(surface).toHaveCSS("color", systemColors.color);
+  }
+  await expect(speedMenu).toBeVisible();
+  await expect(speed).toHaveCSS("outline-style", "solid");
+  await cdp.detach();
+});
+
 test("Caption controls appear only for real text tracks and toggle their showing state", async ({
   page,
   baseURL,
