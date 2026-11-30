@@ -1,15 +1,56 @@
+import type { Page } from "@playwright/test";
 import sharp from "sharp";
 import { expect, test } from "./fixtures";
 
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
 const text = "Picture the scene.";
 
+const openFragment = async (opener: Page, baseURL: string) => {
+  const url = new URL(
+    `${postPath}#:~:text=${encodeURIComponent(text)}`,
+    baseURL,
+  ).href;
+  await opener.setContent('<a target="_blank" rel="noopener">Open article</a>');
+  await opener.locator("a").evaluate((link, href) => {
+    link.href = href;
+  }, url);
+  const [page] = await Promise.all([
+    opener.waitForEvent("popup"),
+    opener.getByRole("link", { name: "Open article" }).click(),
+  ]);
+  return page;
+};
+
+const countMatchingPixels = (data: Buffer, channels: number, rgb: number[]) => {
+  let count = 0;
+  for (let index = 0; index < data.length; index += channels) {
+    if (
+      data[index] === rgb[0] &&
+      data[index + 1] === rgb[1] &&
+      data[index + 2] === rgb[2]
+    ) {
+      count++;
+    }
+  }
+  return count;
+};
+
+const whenSupported = async (
+  supported: boolean,
+  check: () => Promise<void>,
+) => {
+  if (supported) {
+    await check();
+  }
+};
+
 for (const theme of ["light", "dark"] as const) {
   test(`Text fragments use readable ${theme} theme colours without changing selection`, async ({
-    page,
+    page: opener,
+    baseURL,
   }) => {
+    const page = await openFragment(opener, baseURL!);
     await page.emulateMedia({ colorScheme: theme });
-    await page.goto(`${postPath}#:~:text=${encodeURIComponent(text)}`);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const paragraph = page
       .locator(".prose-paragraph")
@@ -56,6 +97,38 @@ for (const theme of ["light", "dark"] as const) {
     expect(styles.selectionColor).toBe(
       await resolveColor(styles.expectedSelectionColor),
     );
+    await whenSupported(styles.supported, async () => {
+      expect(styles.targetBackground).toBe(
+        await resolveColor(styles.expectedBackground),
+      );
+      expect(styles.targetColor).toBe(await resolveColor(styles.expectedColor));
+
+      const rgb = styles.targetBackground.match(/\d+/g)?.map(Number);
+      const foreground = styles.targetColor.match(/\d+/g)?.map(Number);
+      expect(rgb).toHaveLength(3);
+      expect(foreground).toHaveLength(3);
+      const luminance = (channels: number[]) =>
+        channels.reduce((sum, channel, index) => {
+          const value = channel / 255;
+          const linear =
+            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          return sum + linear * [0.2126, 0.7152, 0.0722][index]!;
+        }, 0);
+      const values = [luminance(rgb!), luminance(foreground!)].sort(
+        (a, b) => a - b,
+      );
+      expect((values[1]! + 0.05) / (values[0]! + 0.05)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+
+      const { data, info } = await sharp(await paragraph.screenshot())
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect(countMatchingPixels(data, info.channels, rgb!)).toBeGreaterThan(
+        20,
+      );
+    });
     const selected = await paragraph.evaluate((element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
@@ -70,65 +143,24 @@ for (const theme of ["light", "dark"] as const) {
       return result;
     });
     expect(selected).toContain(text);
-    if (!styles.supported) {
-      return;
-    }
-
-    expect(styles.targetBackground).toBe(
-      await resolveColor(styles.expectedBackground),
-    );
-    expect(styles.targetColor).toBe(await resolveColor(styles.expectedColor));
-
-    const rgb = styles.targetBackground.match(/\d+/g)?.map(Number);
-    const foreground = styles.targetColor.match(/\d+/g)?.map(Number);
-    expect(rgb).toHaveLength(3);
-    expect(foreground).toHaveLength(3);
-    const luminance = (channels: number[]) =>
-      channels.reduce((sum, channel, index) => {
-        const value = channel / 255;
-        const linear =
-          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-        return sum + linear * [0.2126, 0.7152, 0.0722][index]!;
-      }, 0);
-    const values = [luminance(rgb!), luminance(foreground!)].sort(
-      (a, b) => a - b,
-    );
-    expect((values[1]! + 0.05) / (values[0]! + 0.05)).toBeGreaterThanOrEqual(
-      4.5,
-    );
-
-    const { data, info } = await sharp(await paragraph.screenshot())
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    let matchingPixels = 0;
-    for (let index = 0; index < data.length; index += info.channels) {
-      if (
-        data[index] === rgb![0] &&
-        data[index + 1] === rgb![1] &&
-        data[index + 2] === rgb![2]
-      ) {
-        matchingPixels++;
-      }
-    }
-    expect(matchingPixels).toBeGreaterThan(20);
   });
 }
 
 test("Forced colours keep the browser's text-fragment highlight", async ({
-  page,
+  page: opener,
+  baseURL,
 }) => {
+  const page = await openFragment(opener, baseURL!);
   await page.emulateMedia({ forcedColors: "active" });
-  await page.goto(`${postPath}#:~:text=${encodeURIComponent(text)}`);
   const paragraph = page.locator(".prose-paragraph").filter({ hasText: text });
   await expect(paragraph).toBeVisible();
   const supported = await page.evaluate(() =>
     CSS.supports("selector(::target-text)"),
   );
-  if (supported) {
+  await whenSupported(supported, async () => {
     const withFragment = await paragraph.screenshot();
     await page.goto(postPath);
     const normal = await paragraph.screenshot();
     expect(withFragment.equals(normal)).toBe(false);
-  }
+  });
 });
