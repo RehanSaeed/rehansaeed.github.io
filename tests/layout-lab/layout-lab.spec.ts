@@ -34,7 +34,7 @@ test.describe("opt-in layout lab", () => {
         (option) => option.value,
       ),
     );
-    expect(options).toHaveLength(15);
+    expect(options).toHaveLength(25);
     for (const value of ["blog", "portfolio"]) {
       await collection.selectOption(value);
       for (const option of options) {
@@ -47,7 +47,7 @@ test.describe("opt-in layout lab", () => {
     }
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(collection).toHaveValue("portfolio");
-    await expect(concept).toHaveValue(options[14]!);
+    await expect(concept).toHaveValue(options[24]!);
     await expect(
       page.getByRole("heading", { name: "Contributions at Microsoft" }),
     ).toBeVisible();
@@ -71,6 +71,11 @@ test.describe("opt-in layout lab", () => {
         "container",
         "subgrid",
         "scroll",
+        "timeline",
+        "patchwork",
+        "staircase",
+        "frames",
+        "runway",
       ]) {
         await page.getByLabel("Layout concept").selectOption(option);
         await expect(page.locator(".layout-lab__item")).toHaveCount(10);
@@ -101,4 +106,126 @@ test.describe("opt-in layout lab", () => {
       ).toBeVisible();
     });
   }
+
+  test("masonry flows independently down each column", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/layout-lab/?collection=blog&concept=masonry", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.getByLabel("Layout concept")).toBeEnabled();
+    const columns = await page
+      .locator(".layout-lab__item")
+      .evaluateAll((items) => {
+        const groups = new Map<number, { top: number; bottom: number }[]>();
+        for (const item of items) {
+          const bounds = item.getBoundingClientRect();
+          const key = Math.round(bounds.left);
+          const group = groups.get(key) ?? [];
+          group.push({ top: bounds.top, bottom: bounds.bottom });
+          groups.set(key, group);
+        }
+        return [...groups.values()].filter((group) => group.length > 1);
+      });
+    expect(columns.length).toBeGreaterThanOrEqual(2);
+    for (const column of columns) {
+      expect(column[1]!.top - column[0]!.bottom).toBeLessThan(80);
+    }
+    expect(Math.abs(columns[0]![1]!.top - columns[1]![1]!.top)).toBeGreaterThan(
+      1,
+    );
+  });
+
+  for (const width of [390, 1440]) {
+    test(`cards adapt to their available width at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/layout-lab/?collection=blog&concept=rail", {
+        waitUntil: "domcontentloaded",
+      });
+      const collection = page.getByLabel("Collection");
+      await expect(collection).toBeEnabled();
+      for (const value of ["blog", "portfolio"]) {
+        await collection.selectOption(value);
+        const card = page.locator(".layout-lab__item").first();
+        await expect(card).toBeVisible();
+        const bounds = await card.evaluate((item) => {
+          const article = item.querySelector("article")!;
+          const image = article.querySelector(
+            ".post-card__header, .portfolio-card__header",
+          )!;
+          const content = article.querySelector(
+            ".post-card__content, .portfolio-card__content",
+          )!;
+          const imageBounds = image.getBoundingClientRect();
+          const contentBounds = content.getBoundingClientRect();
+          return {
+            padding: Number.parseFloat(
+              getComputedStyle(article).paddingInlineStart,
+            ),
+            imageRight: imageBounds.right,
+            imageBottom: imageBounds.bottom,
+            contentLeft: contentBounds.left,
+            contentTop: contentBounds.top,
+          };
+        });
+        expect(bounds.padding).toBeLessThanOrEqual(20);
+        if (width > 1000) {
+          expect(bounds.imageRight).toBeLessThanOrEqual(bounds.contentLeft);
+        } else {
+          expect(bounds.imageBottom).toBeLessThanOrEqual(bounds.contentTop);
+        }
+      }
+    });
+  }
+
+  test("filmstrip remains keyboard browsable", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto("/layout-lab/?collection=blog&concept=filmstrip", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.getByLabel("Layout concept")).toBeEnabled();
+    const filmstrip = page.locator(".layout-lab__grid--filmstrip");
+    const size = await filmstrip.evaluate((element) => ({
+      width: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+    }));
+    expect(size.scrollWidth).toBeGreaterThan(size.width);
+    await filmstrip
+      .locator(".layout-lab__item")
+      .last()
+      .getByRole("link")
+      .first()
+      .focus();
+    await expect
+      .poll(() => filmstrip.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+  });
+
+  test("normal pages retain their original card layout and spacing", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [url, cardClass] of [
+      ["/", "post-card"],
+      ["/portfolio/", "portfolio-card"],
+    ] as const) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      const card = page.locator(`.${cardClass}`).first();
+      await expect(card).toBeVisible();
+      const bounds = await card.evaluate((article, name) => {
+        const image = article.querySelector(`.${name}__header`)!;
+        const content = article.querySelector(`.${name}__content`)!;
+        return {
+          padding: Number.parseFloat(
+            getComputedStyle(article).paddingInlineStart,
+          ),
+          imageBottom: image.getBoundingClientRect().bottom,
+          contentTop: content.getBoundingClientRect().top,
+        };
+      }, cardClass);
+      expect(bounds.padding).toBeGreaterThan(20);
+      expect(bounds.imageBottom).toBeLessThanOrEqual(bounds.contentTop);
+    }
+  });
 });
