@@ -56,6 +56,20 @@ for (const theme of ["light", "dark"] as const) {
     expect(styles.selectionColor).toBe(
       await resolveColor(styles.expectedSelectionColor),
     );
+    const selected = await paragraph.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const selection = window.getSelection();
+      if (!selection) {
+        throw new Error("Text selection is unavailable");
+      }
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const result = selection.toString();
+      selection.removeAllRanges();
+      return result;
+    });
+    expect(selected).toContain(text);
     if (!styles.supported) {
       return;
     }
