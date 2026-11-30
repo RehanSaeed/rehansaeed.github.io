@@ -154,6 +154,7 @@ test("Reduced transparency makes video panels opaque without affecting forced co
   baseURL,
   browserName,
 }) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- Only Chromium can emulate this media feature through CDP.
   test.skip(
     browserName !== "chromium",
     "Media feature emulation requires CDP.",
