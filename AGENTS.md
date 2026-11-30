@@ -422,6 +422,13 @@ When explicitly asked to help draft an article, follow these guidelines:
 - Keep one clear visual story, generous negative space and a readable silhouette
   at card-thumbnail and mobile sizes. Avoid clutter, ornamental UI panels and
   tiny details that only work at full resolution.
+- Include a playful black domestic cat in every hero scene, integrated naturally
+  into the composition and rendered in the same editorial illustration style.
+  Give it realistic feline proportions and a believable pose, with four legs and
+  one continuous tail attached to its hindquarters. Check that paws, joints and
+  any toys are distinct and that no body parts appear detached or duplicated.
+  Show it interacting playfully with the scene's props, varying the activity to
+  suit each scene rather than always using the same toy.
 - Do not bake the article title, fake code or generated lettering into the image.
   Let the site render its own headings. If a graphic genuinely needs labels,
   typeset them separately using the existing Audiowide heading or Cascadia Code
