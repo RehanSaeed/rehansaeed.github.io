@@ -311,20 +311,15 @@ test.describe("Search", () => {
       "https://github.com/RehanSaeed/Schema.NET",
     );
 
-    const matches = await page.evaluate(() => {
-      const highlight = CSS.highlights.get("search-result-match");
-      return highlight
-        ? Array.from(highlight, (range) => ({
-            text: range.cloneContents().textContent ?? "",
-            isTitle: range.startContainer.parentElement
-              .closest(".search-result__title")
-              ?.classList.contains("search-result__title"),
-            isDescription: range.startContainer.parentElement
-              .closest(".search-result__description")
-              ?.classList.contains("search-result__description"),
-          }))
-        : [];
-    });
+    const matches = await page.evaluate<
+      Array<{ text: string; isTitle: boolean; isDescription: boolean }>
+    >(
+      `Array.from(CSS.highlights.get("search-result-match"), (range) => ({
+        text: range.cloneContents().textContent || "",
+        isTitle: Boolean(range.startContainer.parentElement.closest(".search-result__title")),
+        isDescription: Boolean(range.startContainer.parentElement.closest(".search-result__description"))
+      }))`,
+    );
     expect(
       matches.some(
         (match) => match.text.toLowerCase() === "schema.net" && match.isTitle,
@@ -346,15 +341,11 @@ test.describe("Search", () => {
         .getByRole("dialog", { name: "Search" })
         .getByRole("link", { name: /AI Gone Rogue/ }),
     ).toBeVisible();
-    const updatedMatches = await page.evaluate(() => {
-      const highlight = CSS.highlights.get("search-result-match");
-      return highlight
-        ? Array.from(
-            highlight,
-            (range) => range.cloneContents().textContent ?? "",
-          )
-        : [];
-    });
+    const updatedMatches = await page.evaluate<string[]>(
+      `Array.from(CSS.highlights.get("search-result-match"), (range) =>
+        range.cloneContents().textContent || ""
+      )`,
+    );
     expect(updatedMatches.some((match) => match.toLowerCase() === "ai")).toBe(
       true,
     );
@@ -366,7 +357,7 @@ test.describe("Search", () => {
     await expect(page.locator(".search-result")).toHaveCount(0);
     await expect
       .poll(() =>
-        page.evaluate(() => CSS.highlights.has("search-result-match")),
+        page.evaluate<boolean>(`CSS.highlights.has("search-result-match")`),
       )
       .toBe(false);
   });
