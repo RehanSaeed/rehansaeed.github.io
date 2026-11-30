@@ -299,6 +299,11 @@ async function verifyProfilePhotoMetadata() {
       width: 320,
       height: 480,
     },
+    {
+      path: `${authorDirectory}/Profile-640x960.jpg`,
+      width: 640,
+      height: 960,
+    },
     ...[64, 192, 512].map((size) => ({
       path: `${authorDirectory}/Logo-${size}x${size}.png`,
       width: size,

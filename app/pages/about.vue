@@ -19,7 +19,7 @@
         height="480"
         width="320"
         sizes="320px"
-        src="/images/author/Muhammad-Rehan-Saeed/Profile-320x480.jpg"
+        src="/images/author/Muhammad-Rehan-Saeed/Profile-640x960.jpg"
         loading="eager"
         quality="100" />
       <u-heading :id="metadata.author.name" level="2" class="about__title">{{
