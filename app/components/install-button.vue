@@ -23,11 +23,12 @@ defineOptions({ inheritAttrs: false });
 const { $pwa } = useNuxtApp();
 const pwa = typeof window === "undefined" ? undefined : $pwa;
 const hydrated = useMounted();
+const isNotInstalled = (installed: boolean | undefined) => installed === false;
 const installable = computed(
   () =>
     hydrated.value &&
     pwa?.showInstallPrompt === true &&
-    pwa.isPWAInstalled === false,
+    isNotInstalled(pwa.isPWAInstalled),
 );
 watch(
   installable,
