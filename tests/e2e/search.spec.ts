@@ -342,7 +342,9 @@ test.describe("Search", () => {
 
     await input.fill("AI");
     await expect(
-      page.getByRole("link", { name: /AI Gone Rogue/ }),
+      page
+        .getByRole("dialog", { name: "Search" })
+        .getByRole("link", { name: /AI Gone Rogue/ }),
     ).toBeVisible();
     const updatedMatches = await page.evaluate(() => {
       const highlight = CSS.highlights.get("search-result-match");
