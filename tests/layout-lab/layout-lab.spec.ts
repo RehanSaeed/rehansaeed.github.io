@@ -28,11 +28,12 @@ test.describe("opt-in layout lab", () => {
     });
     const collection = page.getByLabel("Collection");
     const concept = page.getByLabel("Layout concept");
-    const options = await concept
-      .locator("option")
-      .evaluateAll((elements) =>
-        elements.map((element) => (element as HTMLOptionElement).value),
-      );
+    const options = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLOptionElement>("#concept option"),
+        (option) => option.value,
+      ),
+    );
     expect(options).toHaveLength(15);
     for (const value of ["blog", "portfolio"]) {
       await collection.selectOption(value);
