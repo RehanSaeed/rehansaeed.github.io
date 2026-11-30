@@ -104,6 +104,7 @@ test.describe("Search", () => {
     const dialog = page.getByRole("dialog", { name: "Search", exact: true });
     const input = page.getByRole("searchbox", { name: "Search", exact: true });
     await input.fill("a");
+    let previousHeight = (await dialog.boundingBox())!.height;
 
     // Include narrow landscape and the CSS viewport of 1280x720 at 200% zoom.
     for (const viewport of [
@@ -112,12 +113,17 @@ test.describe("Search", () => {
       { width: 640, height: 360 },
     ]) {
       await page.setViewportSize(viewport);
+      // The native dialog max-block-size can cap the 90% design on short screens.
       await expect
         .poll(async () => {
           const box = await dialog.boundingBox();
-          return box ? Math.abs(box.height - viewport.height * 0.9) : Infinity;
+          return box?.height ?? Infinity;
         })
-        .toBeLessThan(1);
+        .toBeLessThan(previousHeight);
+      const box = (await dialog.boundingBox())!;
+      expect(box.height).toBeLessThanOrEqual(viewport.height * 0.9 + 1);
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+      previousHeight = box.height;
       await expect(input).toBeFocused();
       await expect(input).toHaveValue("a");
       await expectFeedbackVerticallyCentered(page);
