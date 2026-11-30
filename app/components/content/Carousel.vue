@@ -1,7 +1,10 @@
 <template>
   <section
     class="carousel post__overflow-content"
-    :class="{ 'carousel--interactive': isInteractive }"
+    :class="{
+      'carousel--interactive': isInteractive,
+      'carousel--view-timeline': useViewTimeline,
+    }"
     aria-label="Image gallery">
     <div class="carousel__viewport">
       <ol
@@ -62,6 +65,7 @@ const forcedColors = useMediaQuery("(forced-colors: active)");
 const currentIndex = ref(0);
 const isInteractive = ref(false);
 const isDragging = ref(false);
+const useViewTimeline = ref(false);
 let frame = 0;
 let settleFrame = 0;
 let previousStep = 0;
@@ -114,7 +118,11 @@ const configureMotion = () => {
     animation.cancel();
   }
   animations = [];
-  if (preferredMotion.value !== "reduce" && !forcedColors.value) {
+  if (
+    !useViewTimeline.value &&
+    preferredMotion.value !== "reduce" &&
+    !forcedColors.value
+  ) {
     animations = Array.from(
       track.value?.querySelectorAll<HTMLElement>(".prose-image") ?? [],
       (image, index) => {
@@ -327,6 +335,11 @@ watch([preferredMotion, forcedColors], () => {
 });
 
 onMounted(() => {
+  useViewTimeline.value =
+    CSS.supports("animation-timeline", "view(x)") &&
+    CSS.supports("width", "calc(1px * sibling-count())") &&
+    CSS.supports("opacity", "abs(-1)") &&
+    "registerProperty" in CSS;
   for (const [event, handler] of pointerHandlers) {
     track.value?.addEventListener(event, handler);
   }
@@ -479,6 +492,53 @@ onBeforeUnmount(() => {
 
 .carousel__position {
   @include visually-hidden.visually-hidden();
+}
+
+@property --carousel-view-distance {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .carousel--view-timeline .carousel__slide {
+    // Cover the whole gallery, including distant slides whose translations
+    // keep the gaps between scaled images constant.
+    animation: carousel-view-distance 1ms linear both;
+    animation-timeline: view(
+      x
+        calc(
+          (100% + var(--carousel-slide-size)) / 2 - sibling-count() *
+            (var(--carousel-slide-size) + var(--global-space-fixed-3))
+        )
+    );
+  }
+
+  .carousel--view-timeline .prose-image {
+    --carousel-view-amount: min(1, abs(var(--carousel-view-distance)));
+    --carousel-view-direction: clamp(-1, var(--carousel-view-distance), 1);
+
+    opacity: calc(1 - var(--carousel-view-amount) * 0.55);
+    transform: translateX(
+        calc(
+          9% *
+            (
+              var(--carousel-view-distance) + var(--carousel-view-direction) *
+                max(0, abs(var(--carousel-view-distance)) - 1)
+            )
+        )
+      )
+      scale(calc(1 - var(--carousel-view-amount) * 0.18));
+  }
+}
+
+@keyframes carousel-view-distance {
+  from {
+    --carousel-view-distance: calc(-1 * sibling-count());
+  }
+  to {
+    --carousel-view-distance: sibling-count();
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

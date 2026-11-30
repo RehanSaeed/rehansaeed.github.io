@@ -373,6 +373,110 @@ test("Ripple pagination animates a real selection and stops for reduced motion a
 test.describe("Continuous scroll-linked motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
+  for (const forceFallback of [false, true]) {
+    test(`View timeline experiment preserves motion geometry with fallback ${forceFallback}`, async ({
+      page,
+    }) => {
+      await page.addInitScript((forceFallback) => {
+        const supports = CSS.supports.bind(CSS);
+        CSS.supports = (property: string, value?: string) =>
+          forceFallback &&
+          property === "animation-timeline" &&
+          value === "view(x)"
+            ? false
+            : value === undefined
+              ? supports(property)
+              : supports(property, value);
+      }, forceFallback);
+      await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+      const gallery = page
+        .getByRole("region", { name: "Image gallery" })
+        .filter({ has: page.locator("figure") });
+      const track = gallery.getByRole("list", { name: "Gallery images" });
+      await expect(gallery).toHaveClass(/carousel--interactive/);
+      const supportsTimeline = await page.evaluate(
+        () =>
+          CSS.supports("animation-timeline", "view(x)") &&
+          CSS.supports("width", "calc(1px * sibling-count())") &&
+          CSS.supports("opacity", "abs(-1)") &&
+          "registerProperty" in CSS,
+      );
+      await expect(gallery).toHaveClass(
+        supportsTimeline
+          ? /carousel--view-timeline/
+          : /^(?!.*carousel--view-timeline)/,
+      );
+      for (const position of [0, 0.25, 0.75, 2.4, 5]) {
+        await track.evaluate((element, position) => {
+          const slides = element.querySelectorAll(".carousel__slide");
+          const step =
+            slides[1]!.getBoundingClientRect().left -
+            slides[0]!.getBoundingClientRect().left;
+          element.scrollTo({ left: position * step, behavior: "instant" });
+        }, position);
+        await expect
+          .poll(() =>
+            track.evaluate((element) => {
+              const slides = element.querySelectorAll(".carousel__slide");
+              const step =
+                slides[1]!.getBoundingClientRect().left -
+                slides[0]!.getBoundingClientRect().left;
+              const position = element.scrollLeft / step;
+              return Math.max(
+                ...Array.from(
+                  element.querySelectorAll<HTMLElement>(".prose-image"),
+                  (image, index) => {
+                    const distance = position - index;
+                    const amount = Math.min(1, Math.abs(distance));
+                    const translation =
+                      9 *
+                      (distance +
+                        Math.sign(distance) *
+                          Math.max(0, Math.abs(distance) - 1));
+                    const style = getComputedStyle(image);
+                    const matrix = new DOMMatrixReadOnly(style.transform);
+                    return Math.max(
+                      Math.abs(Number(style.opacity) - (1 - amount * 0.55)),
+                      Math.abs(matrix.a - (1 - amount * 0.18)),
+                      Math.abs(
+                        matrix.e - (image.clientWidth * translation) / 100,
+                      ),
+                    );
+                  },
+                ),
+              );
+            }),
+          )
+          .toBeLessThan(0.1);
+      }
+      const animations = await gallery.evaluate((element) =>
+        Array.from(element.querySelectorAll(".prose-image")).map((image) =>
+          image.getAnimations().map((animation) => animation.playState),
+        ),
+      );
+      expect(animations.flat()).toEqual(
+        supportsTimeline ? [] : Array.from({ length: 6 }, () => "paused"),
+      );
+      for (const media of [
+        { reducedMotion: "reduce" as const, forcedColors: "none" as const },
+        {
+          reducedMotion: "no-preference" as const,
+          forcedColors: "active" as const,
+        },
+      ]) {
+        await page.emulateMedia(media);
+        await expect(track.locator(".prose-image").first()).toHaveCSS(
+          "transform",
+          "none",
+        );
+        await expect(track.locator(".prose-image").first()).toHaveCSS(
+          "opacity",
+          "1",
+        );
+      }
+    });
+  }
+
   for (const width of [3440, 5120]) {
     test(`Every image retains the existing gap at ${width}px`, async ({
       page,
