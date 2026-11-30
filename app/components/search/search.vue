@@ -27,6 +27,7 @@
         v-for="searchResult of searchResults"
         :key="searchResult.id"
         :searchResult="searchResult"
+        :search="searchTerm"
         @selected="onSelected" />
     </div>
   </section>
