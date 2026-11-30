@@ -312,15 +312,15 @@ test.describe("Search", () => {
     );
 
     const matches = await page.evaluate(() => {
-      const highlight = CSS.highlights?.get("search-result-match");
+      const highlight = CSS.highlights.get("search-result-match");
       return highlight
         ? Array.from(highlight, (range) => ({
-            text: range.toString(),
+            text: range.cloneContents().textContent ?? "",
             isTitle: range.startContainer.parentElement
-              ?.closest(".search-result__title")
+              .closest(".search-result__title")
               ?.classList.contains("search-result__title"),
             isDescription: range.startContainer.parentElement
-              ?.closest(".search-result__description")
+              .closest(".search-result__description")
               ?.classList.contains("search-result__description"),
           }))
         : [];
@@ -345,9 +345,12 @@ test.describe("Search", () => {
       page.getByRole("link", { name: /AI Gone Rogue/ }),
     ).toBeVisible();
     const updatedMatches = await page.evaluate(() => {
-      const highlight = CSS.highlights?.get("search-result-match");
+      const highlight = CSS.highlights.get("search-result-match");
       return highlight
-        ? Array.from(highlight, (range) => range.toString())
+        ? Array.from(
+            highlight,
+            (range) => range.cloneContents().textContent ?? "",
+          )
         : [];
     });
     expect(updatedMatches.some((match) => match.toLowerCase() === "ai")).toBe(
@@ -361,9 +364,7 @@ test.describe("Search", () => {
     await expect(page.locator(".search-result")).toHaveCount(0);
     await expect
       .poll(() =>
-        page.evaluate(
-          () => CSS.highlights?.has("search-result-match") ?? false,
-        ),
+        page.evaluate(() => CSS.highlights.has("search-result-match")),
       )
       .toBe(false);
   });
@@ -372,7 +373,7 @@ test.describe("Search", () => {
     page,
   }) => {
     await page.addInitScript(() => {
-      Object.defineProperty(CSS, "highlights", {
+      Object.defineProperty(globalThis, "Highlight", {
         configurable: true,
         value: undefined,
       });

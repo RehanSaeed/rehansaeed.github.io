@@ -119,7 +119,9 @@ watch(
   { flush: "post" },
 );
 onMounted(updateHighlights);
-onBeforeUnmount(() => removeSearchHighlightRanges(highlightOwner));
+onBeforeUnmount(() => {
+  removeSearchHighlightRanges(highlightOwner);
+});
 </script>
 
 <script lang="ts">
@@ -127,11 +129,7 @@ const searchHighlightName = "search-result-match";
 const searchHighlightRanges = new Map<symbol, Range[]>();
 
 const updateSearchHighlight = () => {
-  if (
-    typeof CSS === "undefined" ||
-    !CSS.highlights ||
-    typeof Highlight === "undefined"
-  ) {
+  if (typeof Highlight === "undefined") {
     return;
   }
   const highlight = new Highlight(
