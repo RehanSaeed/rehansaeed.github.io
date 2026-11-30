@@ -147,10 +147,11 @@ test.describe("opt-in layout lab", () => {
       await expect(collection).toBeEnabled();
       for (const value of ["blog", "portfolio"]) {
         await collection.selectOption(value);
-        const card = page.locator(".layout-lab__item").first();
+        const card = page
+          .locator(value === "blog" ? ".post-card" : ".portfolio-card")
+          .first();
         await expect(card).toBeVisible();
-        const bounds = await card.evaluate((item) => {
-          const article = item.querySelector("article")!;
+        const bounds = await card.evaluate((article) => {
           const image = article.querySelector(
             ".post-card__header, .portfolio-card__header",
           )!;
@@ -178,6 +179,27 @@ test.describe("opt-in layout lab", () => {
       }
     });
   }
+
+  test("multi-column cards use compact spacing", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/layout-lab/?collection=blog&concept=columns", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.getByLabel("Layout concept")).toBeEnabled();
+    const cards = page.locator(".layout-lab__item");
+    const positions = await cards.evaluateAll((items) =>
+      items.slice(0, 2).map((item) => ({
+        left: item.getBoundingClientRect().left,
+        padding: Number.parseFloat(
+          getComputedStyle(item.querySelector("article")!).paddingInlineStart,
+        ),
+      })),
+    );
+    expect(positions).toHaveLength(2);
+    expect(positions[1]!.left).toBeGreaterThan(positions[0]!.left);
+    expect(positions[0]!.padding).toBeLessThanOrEqual(20);
+    expect(positions[1]!.padding).toBeLessThanOrEqual(20);
+  });
 
   test("filmstrip remains keyboard browsable", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
