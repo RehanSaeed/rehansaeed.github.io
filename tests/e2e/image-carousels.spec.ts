@@ -439,7 +439,8 @@ test.describe("Continuous scroll-linked motion", () => {
                       Math.abs(Number(style.opacity) - (1 - amount * 0.55)),
                       Math.abs(matrix.a - (1 - amount * 0.18)),
                       Math.abs(
-                        matrix.e - (image.clientWidth * translation) / 100,
+                        matrix.e -
+                          (Number.parseFloat(style.width) * translation) / 100,
                       ),
                     );
                   },

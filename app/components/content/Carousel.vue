@@ -502,6 +502,20 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .carousel--view-timeline .carousel__slide {
+    --carousel-view-amount: min(1, abs(var(--carousel-view-distance)));
+    --carousel-view-direction: clamp(-1, var(--carousel-view-distance), 1);
+    --prose-image-opacity: calc(1 - var(--carousel-view-amount) * 0.55);
+    --prose-image-transform: translateX(
+        calc(
+          9% *
+            (
+              var(--carousel-view-distance) + var(--carousel-view-direction) *
+                max(0, abs(var(--carousel-view-distance)) - 1)
+            )
+        )
+      )
+      scale(calc(1 - var(--carousel-view-amount) * 0.18));
+
     // Cover the whole gallery, including distant slides whose translations
     // keep the gaps between scaled images constant.
     animation: carousel-view-distance 1ms linear both;
@@ -512,23 +526,6 @@ onBeforeUnmount(() => {
             (var(--carousel-slide-size) + var(--global-space-fixed-3))
         )
     );
-  }
-
-  .carousel--view-timeline .prose-image {
-    --carousel-view-amount: min(1, abs(var(--carousel-view-distance)));
-    --carousel-view-direction: clamp(-1, var(--carousel-view-distance), 1);
-
-    opacity: calc(1 - var(--carousel-view-amount) * 0.55);
-    transform: translateX(
-        calc(
-          9% *
-            (
-              var(--carousel-view-distance) + var(--carousel-view-direction) *
-                max(0, abs(var(--carousel-view-distance)) - 1)
-            )
-        )
-      )
-      scale(calc(1 - var(--carousel-view-amount) * 0.18));
   }
 }
 
