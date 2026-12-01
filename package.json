@@ -38,6 +38,7 @@
     "date-fns": "4.4.0",
     "feed": "6.0.0",
     "flexsearch": "0.8.212",
+    "img-auto-parallax": "0.2.1",
     "katex": "0.19.1",
     "maplibre-gl": "6.20.0",
     "mermaid": "12.4.0",
