@@ -1,4 +1,6 @@
+import { once } from "node:events";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 import {
@@ -165,6 +167,50 @@ test("A cold checkout can build all current portfolio counts during a NuGet time
   // A fallback is not a fresh observation and must not suppress the next refresh.
   await portfolioDownloads(dir, entries);
   expect(calls).toBe(ids.length * 2);
+});
+
+test("A real stalled request reaches the production deadline and uses the cold-start seed", async ({}, info) => {
+  test.setTimeout(30_000);
+  const dir = info.outputPath("cache");
+  await mkdir(dir, { recursive: true });
+  let accepted = 0;
+  const server = createServer(() => {
+    accepted++;
+    // Accept the connection without responding, as a stalled upstream would.
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const address = z.object({ port: z.number() }).parse(server.address());
+    const signals: AbortSignal[] = [];
+    globalThis.fetch = (_input, options) => {
+      signals.push(z.instanceof(AbortSignal).parse(options?.signal));
+      return originalFetch(`http://127.0.0.1:${address.port}`, options);
+    };
+    const entry = project("Boxed.Templates");
+    const started = performance.now();
+    const snapshots = await portfolioDownloads(dir, [entry]);
+    expect(accepted).toBe(1);
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(true);
+    expect(signals[0]?.reason).toMatchObject({ name: "TimeoutError" });
+    expect(performance.now() - started).toBeGreaterThanOrEqual(14_000);
+    expect(snapshots[entry.data.permalink]?.nugetDownloads).toBe(
+      seed.snapshots["boxed.templates"].downloads,
+    );
+    expect(
+      downloadsCacheSchema.parse(
+        JSON.parse(
+          await readFile(info.outputPath("cache", "blog-nuget.json"), "utf8"),
+        ),
+      ).updated,
+    ).toBe(0);
+  } finally {
+    server.closeAllConnections();
+    const closed = once(server, "close");
+    server.close();
+    await closed;
+  }
 });
 
 test("Invalid and mismatched restored snapshots cannot replace the verified seed", async ({}, info) => {
