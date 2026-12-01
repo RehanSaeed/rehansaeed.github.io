@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
-import { dirname, isAbsolute } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { contentPublicDir } from "./modules/blog-content/paths";
 import site from "./site.json";
 
@@ -162,8 +162,9 @@ export default defineNuxtConfig({
   seo: {
     // Search/filter parameters do not create separate indexable blog pages.
     canonicalQueryWhitelist: [],
-    // Body minification changes Shiki's hydrated style text without updating its Content payload.
-    minify: { build: false, runtime: true },
+    // Build minification changes Shiki's hydrated styles; runtime minification
+    // removes descendant combinators before CSS pseudo-classes.
+    minify: false,
   },
 
   robots: {
@@ -584,17 +585,6 @@ export default defineNuxtConfig({
         },
         ...(options.generateSW.manifestTransforms ?? []),
       ];
-    },
-    "nitro:config": (nitro) => {
-      // Nuxt Scripts beta.16 passes a raw Windows path to Nitro's ESM driver import.
-      const cache = nitro.storage?.["nuxt-scripts-cache"];
-      if (
-        process.platform === "win32" &&
-        typeof cache?.driver === "string" &&
-        isAbsolute(cache.driver)
-      ) {
-        cache.driver = pathToFileURL(cache.driver).href;
-      }
     },
     // Pages uses the rendered 404, not Nuxt's empty 200/404 SPA shells.
     "nitro:init": (nitro) => {

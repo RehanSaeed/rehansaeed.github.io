@@ -993,6 +993,8 @@ test.describe("High contrast and scaled layouts", () => {
       await expect(figure.getByRole("status")).toHaveCount(0);
       const zoom = figure.getByRole("button", { name: "Zoom in" });
       await zoom.focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
       await expect(zoom).toBeFocused();
       await expect(zoom).not.toHaveCSS("outline-style", "none");
       const credits = figure.locator(".maplibregl-ctrl-attrib-inner");
