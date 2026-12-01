@@ -569,12 +569,16 @@ for (const theme of ["light", "dark"]) {
     const surfaceColours = await surface.evaluate((element) => {
       const probe = document.createElement("span");
       probe.style.color = "LinkText";
+      probe.style.forcedColorAdjust = "none";
+      probe.style.backgroundImage = "linear-gradient(LinkText, LinkText)";
       element.append(probe);
       const linkText = getComputedStyle(probe).color;
+      const linkEdge = getComputedStyle(probe).backgroundImage;
       probe.remove();
       return {
         edge: getComputedStyle(element, "::before").backgroundImage,
         fill: getComputedStyle(element, "::after").backgroundColor,
+        linkEdge,
         linkText,
       };
     });
@@ -582,9 +586,7 @@ for (const theme of ["light", "dark"]) {
     for (const shadow of await shadows.all()) {
       await expect(shadow).toHaveCSS("opacity", "0");
     }
-    expect(surfaceColours.edge).toBe(
-      `linear-gradient(${surfaceColours.linkText}, ${surfaceColours.linkText}), none`,
-    );
+    expect(surfaceColours.edge).toBe(`${surfaceColours.linkEdge}, none`);
     expect(surfaceColours.linkText).not.toBe(surfaceColours.fill);
   });
 }
