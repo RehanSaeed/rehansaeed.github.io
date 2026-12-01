@@ -299,6 +299,16 @@ async function verifyProfilePhotoMetadata() {
       width: 320,
       height: 480,
     },
+    {
+      path: `${authorDirectory}/Profile-640x960.jpg`,
+      width: 640,
+      height: 960,
+    },
+    {
+      path: `${authorDirectory}/Profile-640x960.avif`,
+      width: 640,
+      height: 960,
+    },
     ...[64, 192, 512].map((size) => ({
       path: `${authorDirectory}/Logo-${size}x${size}.png`,
       width: size,
@@ -401,7 +411,7 @@ unitTest(
   },
 );
 
-for (const width of [375, 1280]) {
+for (const width of [320, 375, 1280]) {
   test(`Portrait and square profile photos load at ${width}px`, async ({
     page,
   }) => {
@@ -435,6 +445,15 @@ for (const width of [375, 1280]) {
       .toBe(true);
     const bounds = await portrait.boundingBox();
     expect(bounds).not.toBeNull();
+    const availableWidth = await page
+      .locator(".about__container")
+      .evaluate(
+        (container) =>
+          container.clientWidth -
+          Number.parseFloat(getComputedStyle(container).paddingInlineStart) -
+          Number.parseFloat(getComputedStyle(container).paddingInlineEnd),
+      );
+    expect(bounds!.width).toBeCloseTo(Math.min(320, availableWidth), 1);
     expect(bounds!.width / bounds!.height).toBeCloseTo(2 / 3, 3);
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);

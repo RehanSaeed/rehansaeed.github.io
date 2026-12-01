@@ -6,6 +6,7 @@
       'link-button--bordered':
         variant === 'secondary' || variant === 'contrast',
       'link-button--contrast': variant === 'contrast',
+      'link-button--icon': variant === 'icon',
       'link-button--primary': variant === 'primary',
       'link-button--tag': variant === 'tag',
     }"
@@ -35,15 +36,16 @@ import { NuxtLink } from "#components";
 
 defineOptions({ name: "u-link-button" });
 const props = defineProps({
-  /** Visual appearance; contrast is a bordered link on a contrasting surface. */ variant:
-    {
-      type: String as PropType<
-        "plain" | "secondary" | "contrast" | "primary" | "tag"
-      >,
-      default: "plain",
-      validator: (value: string) =>
-        ["plain", "secondary", "contrast", "primary", "tag"].includes(value),
-    },
+  /** Visual appearance; icon is a circular control. */ variant: {
+    type: String as PropType<
+      "plain" | "secondary" | "contrast" | "icon" | "primary" | "tag"
+    >,
+    default: "plain",
+    validator: (value: string) =>
+      ["plain", "secondary", "contrast", "icon", "primary", "tag"].includes(
+        value,
+      ),
+  },
   /** Accessible text describing the control or link. */ label: {
     type: String,
   },
@@ -86,10 +88,45 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   }
 }
 
+.link-button.link-button--icon {
+  display: grid;
+  place-items: center;
+  color: var(--global-title-color);
+  border-radius: 50%;
+  font-size: 1rem;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 8px;
+  transition: none;
+  will-change: auto;
+
+  &:hover,
+  &:focus {
+    color: var(--global-title-color);
+    transform: none;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: var(--global-accent-color);
+    background-color: var(--global-border-color);
+  }
+
+  &:focus-visible {
+    outline: var(--global-border-width-2) solid var(--global-accent-color);
+    outline-offset: var(--global-focus-outline-offset);
+  }
+
+  &:active {
+    color: var(--global-content-background-color);
+    background-color: var(--global-accent-color);
+  }
+}
+
 .link-button--bordered {
   background-color: var(--global-background-color);
   border: var(--global-border-width-1) solid var(--global-border-color);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   box-shadow: var(--global-shadow-1);
   font-size: var(--global-font-size-1);
   padding: var(--global-space-fixed-2) var(--global-space-fixed-4);
@@ -122,6 +159,7 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   z-index: -1;
 
   border-radius: inherit;
+  corner-shape: inherit;
   box-shadow: var(--global-shadow-2);
   opacity: 0;
   transition: opacity var(--global-duration-2) var(--ease-in-out-cubic);
@@ -185,8 +223,9 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   min-block-size: calc(var(--global-space-fixed-3) * 3);
   border: none;
   border-radius: 0;
-  border-start-end-radius: var(--global-border-radius);
-  border-end-end-radius: var(--global-border-radius);
+  border-start-end-radius: var(--global-border-radius-1);
+  border-end-end-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   padding: calc(var(--global-space-fixed-2) + var(--global-border-width-1))
     calc(var(--global-space-fixed-3) + var(--global-border-width-1));
   padding-inline-start: calc(
@@ -249,6 +288,7 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   inset: 0;
   z-index: -1;
   border-radius: inherit;
+  corner-shape: inherit;
   pointer-events: none;
 
   &::before,
@@ -258,6 +298,7 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     background: var(--link-button-tag-surface);
     clip-path: var(--link-button-tag-outline);
   }
@@ -309,6 +350,31 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
 }
 
 @media (forced-colors: active) {
+  .link-button.link-button--icon {
+    color: LinkText;
+    background-color: Canvas;
+    border: 1px solid LinkText;
+
+    &:hover,
+    &:focus {
+      color: LinkText;
+    }
+
+    &:is(:hover, :focus-visible) {
+      color: HighlightText;
+      background-color: Highlight;
+    }
+
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+
+    &:active {
+      color: Canvas;
+      background-color: LinkText;
+    }
+  }
+
   .link-button.link-button--tag {
     --link-button-tag-text-color: LinkText;
     --link-button-tag-surface: Canvas;

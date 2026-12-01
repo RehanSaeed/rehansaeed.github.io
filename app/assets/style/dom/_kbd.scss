@@ -1,6 +1,7 @@
 kbd {
   background: oklch(94.65575343% 0 0);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   box-shadow: 1px 1px 1px oklch(57.21705163% 0 0);
   color: oklch(44.64436148% 0 0);
   display: inline-block;

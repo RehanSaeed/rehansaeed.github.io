@@ -50,7 +50,8 @@ pre[class*="language-"] {
   overflow-block: hidden;
   background-color: oklch(100% 0 0);
   border: var(--global-border-width-1) solid oklch(90.01428134% 0 0);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   transition:
     background-color var(--global-duration-3) ease-out,
     border-color var(--global-duration-3) ease-out,
@@ -61,7 +62,8 @@ pre[class*="language-"] {
 :not(pre) > code {
   padding: 0.05rem 0.25rem;
   background: oklch(23.51924002% 0.0096966896 248.2393268 / 0.05);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   transition:
     background-color var(--global-duration-3) ease-out,
     color var(--global-duration-3) ease-out;
