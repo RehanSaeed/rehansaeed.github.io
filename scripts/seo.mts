@@ -243,6 +243,7 @@ for (const path of [
     ...referenceRoutes,
     ...additionalPublicRoutes,
     "/404-not-found/",
+    ...(process.env.LAYOUT_LAB === "1" ? ["/layout-lab/"] : []),
 ]) {
     const htmlPath =
         path === "/404-not-found/"
