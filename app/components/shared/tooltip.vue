@@ -178,7 +178,9 @@ watch(
       }
       cssReady.value = true;
     });
-    onCleanup(() => cancelAnimationFrame(frame));
+    onCleanup(() => {
+      cancelAnimationFrame(frame);
+    });
   },
   { flush: "post" },
 );

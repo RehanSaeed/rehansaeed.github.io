@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 test("The CSS anchor experiment falls back when collision handling differs", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/?tooltip-positioning=css");
   const search = page.getByRole("button", { name: "Open search", exact: true });
@@ -34,20 +34,6 @@ test("The CSS anchor experiment falls back when collision handling differs", asy
         (tooltipBounds!.x + tooltipBounds!.width),
     ),
   ).toBeLessThan(4);
-  const supported = await page.evaluate(
-    () =>
-      CSS.supports("position-area", "left") &&
-      CSS.supports("position-try-fallbacks", "right"),
-  );
-  if (supported && testInfo.project.name !== "firefox") {
-    await expect(tooltip).toHaveAttribute("data-positioning", "css-anchor");
-    await page.setViewportSize({
-      width: 375,
-      height: Math.ceil(tooltipBounds!.y + tooltipBounds!.height + 10),
-    });
-    await expect(tooltip).toHaveAttribute("data-positioning", "floating");
-    await page.setViewportSize({ width: 375, height: 812 });
-  }
   await search.evaluate((element) => {
     element.style.top = "-8px";
   });
@@ -61,6 +47,37 @@ test("The CSS anchor experiment falls back when collision handling differs", asy
   await page.keyboard.press("Escape");
   await expect(tooltip).toBeHidden();
   await expect(search).not.toHaveAttribute("aria-describedby");
+});
+
+test("The CSS anchor experiment rechecks fallback after viewport changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/?tooltip-positioning=css");
+  const supported = await page.evaluate(
+    () =>
+      CSS.supports("position-area", "left") &&
+      CSS.supports("position-try-fallbacks", "right"),
+  );
+  // eslint-disable-next-line playwright/no-skipped-test -- CSS-specific behaviour cannot run without anchor positioning.
+  test.skip(!supported, "CSS anchor positioning is unsupported.");
+  const search = page.getByRole("button", { name: "Open search", exact: true });
+  await expect(search).toBeEnabled();
+  await search.evaluate((element) => {
+    element.style.position = "fixed";
+    element.style.left = "200px";
+    element.style.top = "300px";
+  });
+  await search.focus();
+  const tooltip = page.getByRole("tooltip", { name: "Search", exact: true });
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveAttribute("data-positioning", "css-anchor");
+  const bounds = await tooltip.boundingBox();
+  await page.setViewportSize({
+    width: 375,
+    height: Math.ceil(bounds!.y + bounds!.height + 10),
+  });
+  await expect(tooltip).toHaveAttribute("data-positioning", "floating");
 });
 
 test("The CSS anchor experiment keeps dialog tooltips in the top layer", async ({
@@ -111,9 +128,16 @@ test("The CSS anchor experiment keeps dialog tooltips in the top layer", async (
 
 test("The CSS anchor experiment keeps simultaneous tooltips attached to their own triggers", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await page.goto("/?tooltip-positioning=css");
+  const supported = await page.evaluate(
+    () =>
+      CSS.supports("position-area", "left") &&
+      CSS.supports("position-try-fallbacks", "right"),
+  );
+  // eslint-disable-next-line playwright/no-skipped-test -- CSS-specific behaviour cannot run without anchor positioning.
+  test.skip(!supported, "CSS anchor positioning is unsupported.");
   const search = page.getByRole("button", { name: "Open search", exact: true });
   const theme = page.getByRole("button", { name: "Toggle dark/light" });
   await expect(search).toBeEnabled();
@@ -139,18 +163,8 @@ test("The CSS anchor experiment keeps simultaneous tooltips attached to their ow
     name: /Enable (?:light|dark) theme/,
   });
   await expect(themeTooltip).toBeVisible();
-  const supported = await page.evaluate(
-    () =>
-      CSS.supports("position-area", "left") &&
-      CSS.supports("position-try-fallbacks", "right"),
-  );
-  if (supported && testInfo.project.name !== "firefox") {
-    await expect(searchTooltip).toHaveAttribute(
-      "data-positioning",
-      "css-anchor",
-    );
-    await expect(themeTooltip).toHaveAttribute("data-positioning", "css-anchor");
-  }
+  await expect(searchTooltip).toHaveAttribute("data-positioning", "css-anchor");
+  await expect(themeTooltip).toHaveAttribute("data-positioning", "css-anchor");
   for (const [trigger, tooltip] of [
     [search, searchTooltip],
     [theme, themeTooltip],
