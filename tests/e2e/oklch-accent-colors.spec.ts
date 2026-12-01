@@ -97,3 +97,83 @@ test("Accent colours retain the original palette on standard and wide-gamut disp
     }
   }
 });
+
+test("Theme colours preserve their original sRGB values and transparency", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const palettes = await page.evaluate(() => {
+    const root = document.documentElement;
+    const previousTheme = root.dataset.theme;
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Canvas colour conversion is unavailable");
+    }
+    const rgba = (color: string) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      const alpha = context.getImageData(0, 0, 1, 1).data[3]!;
+      return [
+        ...["black", "white"].flatMap((background) => {
+          context.fillStyle = background;
+          context.fillRect(0, 0, 1, 1);
+          context.fillStyle = color;
+          context.fillRect(0, 0, 1, 1);
+          return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        }),
+        alpha,
+      ];
+    };
+    const cases = [
+      {
+        theme: "light",
+        tokens: [
+          ["--global-background-color", "hsl(216 24% 98%)"],
+          ["--global-body-color", "hsl(0 0% 27%)"],
+          ["--global-border-color", "hsl(0 0% 0% / 0.1)"],
+          ["--global-warning-background-color", "hsl(50 100% 70% / 0.3)"],
+          ["--global-shadow-color-opaque", "hsl(0 0% 15%)"],
+        ],
+      },
+      {
+        theme: "dark",
+        tokens: [
+          ["--global-background-color", "hsl(207 62% 14%)"],
+          ["--global-body-color", "hsl(203 20% 90%)"],
+          ["--global-border-color", "hsl(0 0% 100% / 0.1)"],
+          ["--global-warning-background-color", "hsl(50 100% 46% / 0.3)"],
+          ["--global-shadow-color-opaque", "hsl(0 0% 85%)"],
+        ],
+      },
+    ];
+    try {
+      return cases.flatMap(({ theme, tokens }) => {
+        root.dataset.theme = theme;
+        const styles = getComputedStyle(root);
+        return tokens.map(([name, original]) => ({
+          name,
+          theme,
+          actual: rgba(styles.getPropertyValue(name!)),
+          expected: rgba(original!),
+        }));
+      });
+    } finally {
+      if (previousTheme === undefined) {
+        delete root.dataset.theme;
+      } else {
+        root.dataset.theme = previousTheme;
+      }
+    }
+  });
+  expect(palettes).toHaveLength(10);
+  for (const { actual, expected, name, theme } of palettes) {
+    for (const [channel, value] of actual.entries()) {
+      expect(
+        Math.abs(value - expected[channel]!),
+        `${theme} ${name} channel ${channel}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});

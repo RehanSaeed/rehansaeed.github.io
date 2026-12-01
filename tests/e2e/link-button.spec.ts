@@ -276,17 +276,17 @@ for (const theme of ["light", "dark"]) {
         const parseShadows = (value: string) =>
           Array.from(
             value.matchAll(
-              /(rgba?\([^)]+\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/g,
+              /((?:rgba?|oklch)\([^)]+\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/g,
             ),
             ([, colour, x, y, blur]) => {
-              const channels = colour!
-                .slice(colour!.indexOf("(") + 1, -1)
-                .split(",")
-                .map(Number);
+              const alpha = colour!.match(/\/\s*([\d.]+)\s*\)$/)?.[1];
+              const legacyAlpha = colour!.match(
+                /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/,
+              )?.[1];
               return {
                 filter: `drop-shadow(${x}px ${y}px ${Number(blur) / 2}px ${colour})`,
-                opaqueFilter: `drop-shadow(${x}px ${y}px ${Number(blur) / 2}px rgb(${channels.slice(0, 3).join(",")}))`,
-                opacity: channels[3] ?? 1,
+                opaqueFilter: `drop-shadow(${x}px ${y}px ${Number(blur) / 2}px oklch(from ${colour} l c h / 1))`,
+                opacity: Number(alpha ?? legacyAlpha ?? 1),
               };
             },
           );

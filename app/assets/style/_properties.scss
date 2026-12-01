@@ -199,146 +199,138 @@
 
 // Light theme
 [data-theme="light"] {
-  --global-accent-color: hsl(264 82% 50%);
-  --global-alternate-accent-color: hsl(254 100% 87%);
-  --global-background-color: hsl(216 24% 98%);
-  --global-content-background-color: hsl(0 0% 100%);
-  --global-border-color: hsl(0 0% 0% / 0.1);
-  --global-body-color: hsl(0 0% 27%);
-  --global-title-color: hsl(0 0% 7%);
-  --global-disabled-color: hsl(0 0% 0% / 0.1);
-  --global-placeholder-color: hsl(210 8% 67%);
-  --global-shadow-lightness: 15%;
-  --global-shadow-color: hsl(
-    0 0% var(--global-shadow-lightness) / var(--global-shadow-opacity)
+  --global-accent-color: oklch(49.1522732% 0.2659190085 289.9818661);
+  --global-alternate-accent-color: oklch(83.30872816% 0.0929523288 295.0083051);
+  --global-background-color: oklch(98.37434372% 0.0022141649 258.3184538);
+  --global-content-background-color: oklch(100% 0 0);
+  --global-border-color: oklch(0% 0 0 / 0.1);
+  --global-body-color: oklch(38.98564475% 0 0);
+  --global-title-color: oklch(18.1520652% 0 0);
+  --global-disabled-color: oklch(0% 0 0 / 0.1);
+  --global-placeholder-color: oklch(73.74395558% 0.0123468536 247.9950732);
+  --global-shadow-lightness: 26.96504325%;
+  --global-shadow-color: oklch(
+    var(--global-shadow-lightness) 0 0 / var(--global-shadow-opacity)
   );
-  --global-shadow-color-opaque: hsl(0 0% var(--global-shadow-lightness));
+  --global-shadow-color-opaque: oklch(var(--global-shadow-lightness) 0 0);
 
   // Arrows
-  --global-arrows-color-1: hsl(264 82% 88%);
-  --global-arrows-color-2: hsl(264 82% 80%);
-  --global-arrows-color-3: hsl(264 82% 72%);
-  --global-arrows-color-4: hsl(264 82% 64%);
-  --global-arrows-color-5: hsl(264 82% 58%);
-  --global-arrows-color-6: hsl(264 82% 50%);
+  --global-arrows-color-1: oklch(86.34274939% 0.0716581689 303.1511613);
+  --global-arrows-color-2: oklch(77.31971121% 0.1215179022 302.0225392);
+  --global-arrows-color-3: oklch(68.54987478% 0.1709785295 300.4207625);
+  --global-arrows-color-4: oklch(60.35179528% 0.2161839561 298.0007412);
+  --global-arrows-color-5: oklch(54.89869811% 0.2435827087 295.3075953);
+  --global-arrows-color-6: oklch(49.1522732% 0.2659190085 289.9818661);
 
   // Link
-  --global-link-color: hsl(264 82% 50%);
-  --global-link-visited-color: hsl(264 61% 35%);
+  --global-link-color: var(--global-accent-color);
+  --global-link-visited-color: oklch(38.38787901% 0.1664821514 295.6806907);
 
   // Selection
-  --global-selection-background-color: hsl(264 82% 50%);
-  --global-selection-body-color: hsl(216 24% 96%);
+  --global-selection-background-color: var(--global-accent-color);
+  --global-selection-body-color: oklch(96.74264529% 0.0044491371 258.3245009);
 
   // Scroll
-  --global-scroll-thumb-color: hsl(0 0% 100%);
-  --global-scroll-track-color: hsl(0 0% 87%);
+  --global-scroll-thumb-color: oklch(100% 0 0);
+  --global-scroll-track-color: oklch(90.01428134% 0 0);
 
   // Skeleton
-  --global-skeleton-light-color: hsl(30 1% 99%);
-  --global-skeleton-dark-color: hsl(30 2% 95%);
+  --global-skeleton-light-color: oklch(99.24220853% 0.000043417 67.82042399);
+  --global-skeleton-dark-color: oklch(96.20256146% 0.0004375543 67.8160175);
 
   // Info
   --global-info-background-color: var(--global-background-color);
-  --global-info-border-color: hsl(153 47% 49%);
+  --global-info-border-color: oklch(70.17269332% 0.1315839503 160.3601676);
   --global-info-body-color: var(--global-body-color);
   --global-info-title-color: var(--global-title-color);
 
   // Warning
-  --global-warning-background-color: hsl(50 100% 70% / 0.3);
-  --global-warning-border-color: hsl(50 100% 35%);
-  --global-warning-body-color: hsl(0 0% 0%);
-  --global-warning-title-color: hsl(50 100% 20%);
+  --global-warning-background-color: oklch(
+    92.06219692% 0.1481763911 98.05699194 / 0.3
+  );
+  --global-warning-border-color: oklch(67.61518708% 0.1387524932 94.64810788);
+  --global-warning-body-color: oklch(0% 0 0);
+  --global-warning-title-color: oklch(45.30882205% 0.0931297055 95.58128927);
 
   // Danger
-  --global-danger-background-color: hsl(0 100% 95%);
-  --global-danger-border-color: hsl(0 100% 30%);
-  --global-danger-body-color: hsl(0 0% 0%);
-  --global-danger-title-color: hsl(0 100% 10%);
+  --global-danger-background-color: oklch(
+    94.40679382% 0.0280151466 17.65873013
+  );
+  --global-danger-border-color: oklch(42.88642517% 0.1759856888 29.23388028);
+  --global-danger-body-color: oklch(0% 0 0);
+  --global-danger-title-color: oklch(20.16317647% 0.0827401791 29.23388028);
 
   @media (prefers-contrast: more) {
-    --global-body-color: hsl(0 0% 0%);
-    --global-title-color: hsl(0 0% 0%);
+    --global-body-color: oklch(0% 0 0);
+    --global-title-color: oklch(0% 0 0);
   }
 }
 
 // Dark theme
 [data-theme="dark"] {
-  --global-accent-color: hsl(254 100% 87%);
-  --global-alternate-accent-color: hsl(264 82% 50%);
-  --global-background-color: hsl(207 62% 14%);
-  --global-content-background-color: hsl(206 64% 16%);
-  --global-border-color: hsl(0 0% 100% / 0.1);
-  --global-body-color: hsl(203 20% 90%);
-  --global-title-color: hsl(0 0% 100%);
-  --global-disabled-color: hsl(0 0% 100% / 0.1);
-  --global-placeholder-color: hsl(210 8% 67%);
-  --global-shadow-lightness: 85%;
-  --global-shadow-color: hsl(
-    0 0% var(--global-shadow-lightness) / var(--global-shadow-opacity)
+  --global-accent-color: oklch(83.30872816% 0.0929523288 295.0083051);
+  --global-alternate-accent-color: oklch(49.1522732% 0.2659190085 289.9818661);
+  --global-background-color: oklch(25.98478402% 0.04829518 245.8662631);
+  --global-content-background-color: oklch(
+    28.42073552% 0.054542697 244.6417499
   );
-  --global-shadow-color-opaque: hsl(0 0% var(--global-shadow-lightness));
+  --global-border-color: oklch(100% 0 0 / 0.1);
+  --global-body-color: oklch(92.33683047% 0.0086163319 234.6402648);
+  --global-title-color: oklch(100% 0 0);
+  --global-disabled-color: oklch(100% 0 0 / 0.1);
+  --global-placeholder-color: oklch(73.74395558% 0.0123468536 247.9950732);
+  --global-shadow-lightness: 88.45388159%;
+  --global-shadow-color: oklch(
+    var(--global-shadow-lightness) 0 0 / var(--global-shadow-opacity)
+  );
+  --global-shadow-color-opaque: oklch(var(--global-shadow-lightness) 0 0);
 
   // Arrows
-  --global-arrows-color-1: hsl(254 100% 87%);
-  --global-arrows-color-2: hsl(254 100% 79%);
-  --global-arrows-color-3: hsl(254 100% 71%);
-  --global-arrows-color-4: hsl(254 100% 63%);
-  --global-arrows-color-5: hsl(254 100% 55%);
-  --global-arrows-color-6: hsl(254 100% 47%);
+  --global-arrows-color-1: oklch(83.30872816% 0.0929523288 295.0083051);
+  --global-arrows-color-2: oklch(73.2339015% 0.152735227 292.9744244);
+  --global-arrows-color-3: oklch(63.6944305% 0.210179454 289.8467923);
+  --global-arrows-color-4: oklch(55.3661934% 0.2585253377 284.9043475);
+  --global-arrows-color-5: oklch(49.33497091% 0.2904774125 277.689169);
+  --global-arrows-color-6: oklch(44.99034874% 0.2877274362 272.8572478);
 
   // Link
-  --global-link-color: hsl(254 100% 87%);
-  --global-link-visited-color: hsl(254 46% 69%);
+  --global-link-color: var(--global-accent-color);
+  --global-link-visited-color: oklch(68.18820187% 0.1066412946 294.105983);
 
   // Selection
-  --global-selection-background-color: hsl(254 100% 87%);
-  --global-selection-body-color: hsl(216 24% 96%);
+  --global-selection-background-color: var(--global-accent-color);
+  --global-selection-body-color: oklch(96.74264529% 0.0044491371 258.3245009);
 
   // Scroll
-  --global-scroll-thumb-color: hsl(70 8% 15%);
-  --global-scroll-track-color: hsl(0 0% 30%);
+  --global-scroll-thumb-color: oklch(27.89685858% 0.0110319244 114.7994849);
+  --global-scroll-track-color: oklch(41.83894402% 0 0);
 
   // Skeleton
-  --global-skeleton-light-color: hsl(206 64% 25%);
-  --global-skeleton-dark-color: hsl(206 64% 20%);
+  --global-skeleton-light-color: oklch(37.81479272% 0.0783000724 245.3259895);
+  --global-skeleton-dark-color: oklch(32.67599364% 0.065379638 244.9997465);
 
   // Info
   --global-info-background-color: var(--global-background-color);
-  --global-info-border-color: hsl(153 47% 49%);
+  --global-info-border-color: oklch(70.17269332% 0.1315839503 160.3601676);
   --global-info-body-color: var(--global-body-color);
   --global-info-title-color: var(--global-title-color);
 
   // Warning
-  --global-warning-background-color: hsl(50 100% 46% / 0.3);
-  --global-warning-border-color: hsl(50, 100%, 35%);
+  --global-warning-background-color: oklch(
+    82.82768379% 0.1698845016 94.32511341 / 0.3
+  );
+  --global-warning-border-color: oklch(67.61518708% 0.1387524932 94.64810788);
   --global-warning-body-color: var(--global-title-color);
   --global-warning-title-color: var(--global-title-color);
 
   // Danger
-  --global-danger-background-color: hsl(0 100% 9%);
-  --global-danger-border-color: hsl(0 100% 30%);
+  --global-danger-background-color: oklch(18.88778787% 0.077506585 29.23388028);
+  --global-danger-border-color: oklch(42.88642517% 0.1759856888 29.23388028);
   --global-danger-body-color: var(--global-title-color);
   --global-danger-title-color: var(--global-title-color);
 
   @media (prefers-contrast: more) {
-    --global-body-color: hsl(203 20% 100%);
-    --global-title-color: hsl(0 0% 100%);
-  }
-}
-
-@supports (color: oklch(0% 0 0)) {
-  [data-theme="light"] {
-    --global-accent-color: oklch(0.49152 0.26592 289.98);
-    --global-alternate-accent-color: oklch(0.83309 0.09295 295.01);
-    --global-link-color: var(--global-accent-color);
-    --global-selection-background-color: var(--global-accent-color);
-  }
-
-  [data-theme="dark"] {
-    --global-accent-color: oklch(0.83309 0.09295 295.01);
-    --global-alternate-accent-color: oklch(0.49152 0.26592 289.98);
-    --global-link-color: var(--global-accent-color);
-    --global-selection-background-color: var(--global-accent-color);
+    --global-body-color: oklch(100% 0 0);
+    --global-title-color: oklch(100% 0 0);
   }
 }

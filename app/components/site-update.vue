@@ -109,7 +109,7 @@ const update = async () => {
   &::before {
     content: "";
     background: linear-gradient(
-      to right,
+      to right in srgb,
       var(--global-accent-color),
       var(--global-alternate-accent-color)
     );
