@@ -1,4 +1,28 @@
+import { setTimeout } from "node:timers/promises";
 import { getAnalyticsEvents, expect, test } from "./fixtures";
+
+test.describe("Cold page startup", () => {
+  const coldPageTest = test.extend({
+    context: async ({ context }, use) => {
+      const newPage = context.newPage.bind(context);
+      context.newPage = async () => {
+        // Model CI's cold renderer without slowing application interactions.
+        await setTimeout(6000);
+        return newPage();
+      };
+      await use(context);
+    },
+  });
+  coldPageTest.describe.configure({ timeout: 5000 });
+
+  coldPageTest(
+    "Page setup does not consume the behavior timeout",
+    async ({ page }) => {
+      await page.setContent("<h1>Ready</h1>");
+      await expect(page.getByRole("heading", { name: "Ready" })).toBeVisible();
+    },
+  );
+});
 
 const browserFreeTest = test.extend({
   browser: () =>
