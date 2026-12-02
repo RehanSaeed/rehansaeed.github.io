@@ -19,6 +19,11 @@ on:
         type: string
         required: false
         default: ""
+      layout_lab:
+        description: "Include the experimental layout lab in generation and SEO verification."
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: "17 5 * * 1"
 
@@ -93,6 +98,7 @@ jobs:
         run: npm run build
         env:
           TZ: UTC
+          LAYOUT_LAB: ${{ inputs.layout_lab && '1' || '0' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUXT_PUBLIC_GOOGLE_ANALYTICS_ID: ${{ vars.GA4_MEASUREMENT_ID }}
       - name: "Package Browser Test Site"
