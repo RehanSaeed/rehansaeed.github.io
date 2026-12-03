@@ -236,7 +236,6 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   box-shadow: none;
   font-family: var(--global-font-family-monospace);
   font-size: var(--global-font-size-1);
-  font-size-adjust: var(--global-font-size-adjust-monospace);
   font-weight: var(--global-font-weight-normal);
   line-height: var(--global-line-height-2);
   overflow-wrap: anywhere;

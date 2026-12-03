@@ -340,7 +340,6 @@ onUnmounted(() => {
 .prose-video__time {
   font-family: var(--global-font-family-monospace);
   font-size: 0.75rem;
-  font-size-adjust: var(--global-font-size-adjust-monospace);
   white-space: nowrap;
   padding-inline: 12px 16px;
 }

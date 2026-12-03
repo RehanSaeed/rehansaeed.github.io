@@ -103,9 +103,6 @@
     monospace;
   --font-heading: "Audiowide", sans-serif;
 
-  // Cascadia Code's x-height is 1060 of its 2048 units per em.
-  --global-font-size-adjust-monospace: 0.517578125;
-
   // Fluid Font Size
   --global-font-size-minimum: #{type.$font-size-minimum};
   --global-font-size-maximum: #{type.$font-size-maximum};
