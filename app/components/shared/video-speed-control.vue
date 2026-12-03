@@ -145,6 +145,7 @@ onUnmounted(() => {
   color: var(--video-foreground);
   font-family: var(--global-font-family-monospace);
   font-size: 0.875rem;
+  font-size-adjust: var(--global-font-size-adjust-monospace);
   font-weight: normal;
   line-height: 1.2;
   text-align: center;
@@ -207,6 +208,7 @@ onUnmounted(() => {
   border-radius: 50%;
   font-family: var(--global-font-family-monospace);
   font-size: 0.75rem;
+  font-size-adjust: var(--global-font-size-adjust-monospace);
   text-align: center;
   padding: 4px;
   inline-size: 44px;

@@ -214,6 +214,7 @@ onMounted(syncAnimation);
     14.5cqi,
     calc(var(--number-ticker-font-size-base) * 5)
   );
+  font-size-adjust: var(--global-font-size-adjust-monospace);
   font-weight: var(--global-font-weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: var(--number-ticker-line-height);

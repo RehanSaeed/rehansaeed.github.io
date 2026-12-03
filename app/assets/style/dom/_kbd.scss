@@ -7,6 +7,7 @@ kbd {
   display: inline-block;
   font-family: var(--global-font-family-monospace);
   font-size: var(--global-font-size-0);
+  font-size-adjust: var(--global-font-size-adjust-monospace);
   font-variant: small-caps;
   font-weight: var(--global-font-weight-semi-bold);
   letter-spacing: 0.05rem;

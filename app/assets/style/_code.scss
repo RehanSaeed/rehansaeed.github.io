@@ -12,6 +12,7 @@ pre[class*="language-"] {
   --code-line-height: 1.3;
 
   font-family: var(--global-font-family-monospace);
+  font-size-adjust: var(--global-font-size-adjust-monospace);
   direction: ltr;
   text-align: start;
   white-space: pre;
@@ -80,6 +81,7 @@ pre[class*="language-"] {
 // Code Title
 .code-title {
   font-family: var(--global-font-family-monospace);
+  font-size-adjust: var(--global-font-size-adjust-monospace);
   font-size: var(--global-font-size-1);
   margin-block-end: -0.8rem;
   padding-inline: 1rem;

@@ -265,6 +265,80 @@ test.describe("Nuxt best practices", () => {
     }
   });
 
+  test("Preserves loaded code sizing and reduces system fallback width changes", async ({
+    page,
+  }) => {
+    await page.goto("/cheat-sheet/");
+    await page.evaluate(async () => {
+      for (const style of ["normal 400", "normal 700", "italic 400"]) {
+        await document.fonts.load(
+          `${style} 16px "Cascadia Code Variable"`,
+          "const example = 123;",
+        );
+      }
+    });
+    const measurements = await page
+      .locator('pre[class*="language-"] code')
+      .first()
+      .evaluate((element) => {
+        const probe = document.createElement("span");
+        probe.textContent = "0123456789 const example = 123;";
+        probe.style.display = "inline-block";
+        const family = getComputedStyle(element).fontFamily;
+        // Exercise the real system fallbacks even on machines with Cascadia installed.
+        const fallback = family
+          .split(",")
+          .filter((name) => !/Cascadia|Fira Code/.test(name))
+          .join(",");
+        element.append(probe);
+        const measure = () => probe.getBoundingClientRect().width;
+        const results = [];
+        for (const size of ["1em", "2em"]) {
+          for (const [style, weight] of [
+            ["normal", "400"],
+            ["normal", "700"],
+            ["italic", "400"],
+          ] as const) {
+            probe.style.fontSize = size;
+            probe.style.fontStyle = style;
+            probe.style.fontWeight = weight;
+            probe.style.fontFamily = family;
+            probe.style.removeProperty("font-size-adjust");
+            const primary = measure();
+            probe.style.fontSizeAdjust = "none";
+            const originalPrimary = measure();
+            probe.style.fontFamily = fallback;
+            const originalFallback = measure();
+            probe.style.removeProperty("font-size-adjust");
+            const adjustedFallback = measure();
+            results.push({
+              primary,
+              originalPrimary,
+              originalFallback,
+              adjustedFallback,
+            });
+          }
+        }
+        probe.remove();
+        return results;
+      });
+    for (const measurement of measurements) {
+      expect(
+        Math.abs(measurement.primary - measurement.originalPrimary),
+      ).toBeLessThanOrEqual(0.25);
+      expect(
+        Math.abs(measurement.adjustedFallback - measurement.primary),
+      ).toBeLessThan(
+        Math.abs(measurement.originalFallback - measurement.primary),
+      );
+    }
+    await expect(page.locator("h1").first()).toHaveCSS(
+      "font-size-adjust",
+      "none",
+    );
+    await expect(page.locator("body")).toHaveCSS("font-size-adjust", "none");
+  });
+
   test("Runs lint in CI and before committing supported source files", () => {
     const workflow = workflowSchema.parse(
       parse(
