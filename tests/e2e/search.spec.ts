@@ -93,6 +93,55 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 }
 
 test.describe("Search", () => {
+  test("Keeps search usable as a narrow viewport resizes", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const opener = page.getByRole("button", {
+      name: "Open search",
+      exact: true,
+    });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+    const input = page.getByRole("searchbox", { name: "Search", exact: true });
+    await input.fill("a");
+    let previousHeight = (await dialog.boundingBox())!.height;
+
+    // Include narrow landscape and the CSS viewport of 1280x720 at 200% zoom.
+    for (const viewport of [
+      { width: 390, height: 600 },
+      { width: 844, height: 390 },
+      { width: 640, height: 360 },
+    ]) {
+      await page.setViewportSize(viewport);
+      // The native dialog max-block-size can cap the 90% design on short screens.
+      await expect
+        .poll(async () => {
+          const box = await dialog.boundingBox();
+          return box?.height ?? Infinity;
+        })
+        .toBeLessThan(previousHeight);
+      const box = (await dialog.boundingBox())!;
+      expect(box.height).toBeLessThanOrEqual(viewport.height * 0.9 + 1);
+      await expect(dialog).toBeInViewport({ ratio: 1 });
+      previousHeight = box.height;
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue("a");
+      await expectFeedbackVerticallyCentered(page);
+      await expect(
+        dialog.getByRole("button", { name: "Close Search", exact: true }),
+      ).toBeInViewport();
+    }
+
+    await input.fill("net");
+    const results = page.locator(".search-result__link");
+    await expect(results.first()).toBeVisible();
+    await results.last().focus();
+    await expect(results.last()).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
   test("Searches from two characters and explains short and unmatched queries", async ({
     page,
   }) => {
