@@ -3,12 +3,16 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const videoLabel =
   "ThreeUI demonstration of interactive Three.js components and landing pages";
 
-const openVideo = async (page: Page, baseURL: string | undefined) => {
+const openVideo = async (
+  page: Page,
+  baseURL: string | undefined,
+  query = "",
+) => {
   await page.route(
     (url) => url.origin !== new URL(baseURL!).origin,
     (route) => route.fulfill({ status: 204 }),
   );
-  await page.goto("/ai-learnings-from-upgrading-my-blog/");
+  await page.goto(`/ai-learnings-from-upgrading-my-blog/${query}`);
   const video = page.getByLabel(videoLabel, { exact: true });
   await video.scrollIntoViewIfNeeded();
   const player = page.getByRole("group", { name: `${videoLabel} controls` });
@@ -26,6 +30,30 @@ const openVideo = async (page: Page, baseURL: string | undefined) => {
   await player.scrollIntoViewIfNeeded();
   return { video, player };
 };
+
+test("The CSS anchor experiment retains pointer-following seek tooltips", async ({
+  page,
+  baseURL,
+}) => {
+  const { player } = await openVideo(page, baseURL, "?tooltip-positioning=css");
+  const progress = player.locator(".prose-video__progress");
+  const bounds = await progress.boundingBox();
+  const tooltip = page.getByRole("tooltip", { name: /^\d+:\d{2}$/ });
+  for (const fraction of [0.25, 0.75]) {
+    const x = Math.round(bounds!.x + bounds!.width * fraction);
+    await page.mouse.move(x, bounds!.y + bounds!.height / 2);
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveAttribute("data-positioning", "floating");
+    await expect
+      .poll(async () => {
+        const preview = await tooltip.boundingBox();
+        return preview
+          ? Math.abs(preview.x + preview.width / 2 - x)
+          : Number.POSITIVE_INFINITY;
+      })
+      .toBeLessThan(1);
+  }
+});
 
 test("Custom controls play, pause, seek, mute and change speed through a compact icon menu", async ({
   page,
