@@ -520,6 +520,12 @@ export default defineNuxtConfig({
     // Nuxt prerenders static page routes by their path. Give them the canonical trailing slash so
     // "/about" and the crawled "/about/" aren't both rendered to dist/about/index.html.
     "pages:extend": (pages) => {
+      if (process.env.LAYOUT_LAB !== "1") {
+        const index = pages.findIndex((page) => page.path === "/layout-lab");
+        if (index !== -1) {
+          pages.splice(index, 1);
+        }
+      }
       for (const page of pages) {
         if (page.path !== "/" && !page.path.includes(":")) {
           page.path = page.path.replace(/\/?$/, "/");

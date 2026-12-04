@@ -34,7 +34,8 @@ defineProps({
 @use "~/assets/style/abstracts/type";
 
 .card {
-  --card-space: var(--global-space-fluid-6);
+  // Layouts may override --card-padding without reaching into card internals.
+  --card-space: var(--card-padding, var(--global-space-fluid-6));
 
   background-color: var(--global-content-background-color);
   border-radius: var(--global-border-radius-2);
@@ -48,7 +49,7 @@ defineProps({
 }
 
 .card--compact {
-  --card-space: calc(var(--global-space-fluid-6) * 0.85);
+  --card-space: var(--card-padding, calc(var(--global-space-fluid-6) * 0.85));
 
   font-size: max(16px, 0.85em);
   inline-size: 100%;
