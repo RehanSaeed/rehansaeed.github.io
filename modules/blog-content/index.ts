@@ -260,6 +260,7 @@ export default defineNuxtModule({
       ...posts
         .filter((entry) => !entry.data.published)
         .map((entry) => entry.data.permalink.replace(/\/$/, "")),
+      "/parallax-preview",
       "/streaming/border",
       "/streaming/thumbnail",
       "/404-not-found",
