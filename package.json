@@ -32,7 +32,7 @@
     "@nuxtjs/seo": "6.1.0",
     "@nuxtjs/sitemap": "9.2.0",
     "@sindresorhus/slugify": "4.0.1",
-    "@vite-pwa/nuxt": "2.0.4",
+    "@vite-pwa/nuxt": "2.0.5",
     "@vueuse/core": "15.1.0",
     "@vueuse/nuxt": "15.1.0",
     "date-fns": "4.4.0",
