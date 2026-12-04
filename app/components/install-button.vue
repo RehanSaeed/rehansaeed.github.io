@@ -56,6 +56,7 @@ const install = async () => {
   z-index: -1;
 
   background: radial-gradient(
+    in srgb,
     transparent,
     var(--global-alternate-accent-color),
     var(--global-accent-color)

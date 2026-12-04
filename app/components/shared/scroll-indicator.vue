@@ -9,7 +9,7 @@ defineOptions({ name: "u-scroll-indicator" });
 <style lang="scss">
 .scroll-indicator {
   background: linear-gradient(
-    to right,
+    to right in srgb,
     var(--global-alternate-accent-color) 0%,
     var(--global-alternate-accent-color) 30%,
     var(--global-accent-color) 100%

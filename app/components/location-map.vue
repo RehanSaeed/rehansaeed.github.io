@@ -612,13 +612,13 @@ onBeforeUnmount(() => {
   --location-map-grid-dasharray: 3 8;
   --location-map-land-border-opacity: 0.3;
   --location-map-halo-opacity: 0.2;
-  --location-map-land-color: hsl(40 23% 97%);
-  --location-map-park-color: hsl(99 25% 87%);
-  --location-map-wood-color: hsl(96 24% 84%);
-  --location-map-building-color: hsl(280 9% 86%);
-  --location-map-water-color: hsl(268 40% 85%);
-  --location-map-waterway-color: hsl(267 36% 74%);
-  --location-map-boundary-color: hsl(268 27% 67%);
+  --location-map-land-color: oklch(97.91832186% 0.003354242 84.56013033);
+  --location-map-park-color: oklch(91.26447329% 0.0249864937 134.3748444);
+  --location-map-wood-color: oklch(89.23878372% 0.0291962538 132.6077407);
+  --location-map-building-color: oklch(88.77430748% 0.0098271541 314.7729309);
+  --location-map-water-color: oklch(85.83996671% 0.0444935705 306.4788288);
+  --location-map-waterway-color: oklch(75.60592002% 0.0711539162 305.2208273);
+  --location-map-boundary-color: oklch(70.14272472% 0.0692462626 305.8988316);
   --location-map-land-label-color: var(--global-body-color);
   --location-map-connection-outline-color: var(--location-map-land-color);
 
@@ -637,13 +637,13 @@ onBeforeUnmount(() => {
 }
 
 [data-theme="dark"] .location-map {
-  --location-map-land-color: hsl(240 7% 14%);
-  --location-map-park-color: hsl(153 20% 19%);
-  --location-map-wood-color: hsl(153 23% 16%);
-  --location-map-building-color: hsl(251 10% 23%);
-  --location-map-water-color: hsl(260 26% 23%);
-  --location-map-waterway-color: hsl(267 24% 43%);
-  --location-map-boundary-color: hsl(268 25% 55%);
+  --location-map-land-color: oklch(25.07045922% 0.0093594014 285.705292);
+  --location-map-park-color: oklch(32.93221358% 0.0293934272 165.0430855);
+  --location-map-wood-color: oklch(29.85998638% 0.0289918397 164.756897);
+  --location-map-building-color: oklch(33.50349801% 0.0205848728 293.6651436);
+  --location-map-water-color: oklch(31.63637899% 0.0546292399 298.5777197);
+  --location-map-waterway-color: oklch(48.95872362% 0.0862192408 304.0928389);
+  --location-map-boundary-color: oklch(59.14684295% 0.0904435065 305.1961602);
   --location-map-connection-outline-color: var(--global-background-color);
 }
 

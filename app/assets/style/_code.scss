@@ -26,12 +26,12 @@ pre[class*="language-"] {
 
 code,
 pre[class*="language-"] {
-  color: hsl(70 5% 22%);
+  color: oklch(34.91084894% 0.0095977826 114.576268);
 }
 
 pre[class*="language-"]::selection,
 pre[class*="language-"] ::selection {
-  background: hsl(204 63% 85%);
+  background: oklch(88.42103931% 0.0406621599 237.1451461);
   color: unset;
 }
 
@@ -48,8 +48,8 @@ pre[class*="language-"] {
   overflow-inline: auto;
   overflow-y: hidden; // Remove when browser support is good enough.
   overflow-block: hidden;
-  background-color: hsl(0 0% 100%);
-  border: var(--global-border-width-1) solid hsl(0 0% 87%);
+  background-color: oklch(100% 0 0);
+  border: var(--global-border-width-1) solid oklch(90.01428134% 0 0);
   border-radius: var(--global-border-radius-1);
   corner-shape: squircle;
   transition:
@@ -61,7 +61,7 @@ pre[class*="language-"] {
 /* Inline code */
 :not(pre) > code {
   padding: 0.05rem 0.25rem;
-  background: hsl(210 13% 12% / 0.05);
+  background: oklch(23.51924002% 0.0096966896 248.2393268 / 0.05);
   border-radius: var(--global-border-radius-1);
   corner-shape: squircle;
   transition:
@@ -109,7 +109,8 @@ pre[class*="language-"].line-numbers {
     position: absolute;
     inset-block: 0;
     inset-inline-start: var(--line-numbers-gutter);
-    border-inline-start: var(--global-border-width-1) solid hsl(0 0% 65%);
+    border-inline-start: var(--global-border-width-1) solid
+      oklch(72.43514368% 0 0);
     content: "";
     pointer-events: none;
   }
@@ -125,7 +126,7 @@ pre[class*="language-"].line-numbers {
   margin-inline-start: -3.15rem;
   margin-inline-end: calc(3.15rem - var(--line-numbers-gutter));
   padding-inline-end: 0.5em;
-  color: hsl(194 61% 43%);
+  color: oklch(61.40748304% 0.1013692037 222.8867538);
   content: counter(linenumber);
   counter-increment: linenumber;
   text-align: end;
@@ -133,42 +134,43 @@ pre[class*="language-"].line-numbers {
 }
 // Line Highlight
 .shiki .line.highlight {
-  background: hsl(204 63% 85% / 0.3);
+  background: oklch(88.42103931% 0.0406621599 237.1451461 / 0.3);
   background: linear-gradient(
-    to right,
-    hsl(204 63% 85% / 0.3) 80%,
-    hsl(237 42% 91% / 0)
+    to right in srgb,
+    oklch(88.42103931% 0.0406621599 237.1451461 / 0.3) 80%,
+    oklch(90.95314347% 0.0248553258 283.4869596 / 0)
   );
   display: block;
   margin-inline-start: -0.45rem;
   padding-inline-start: 0.25rem;
   padding-block-start: 0.09rem;
   padding-block-end: 0.08rem;
-  border-inline-start: var(--global-border-width-3) solid hsl(204 63% 85%);
+  border-inline-start: var(--global-border-width-3) solid
+    oklch(88.42103931% 0.0406621599 237.1451461);
 }
 
 [data-theme="dark"] {
   code,
   pre[class*="language-"] {
-    color: hsl(60 30% 96%);
-    text-shadow: 0 1px hsl(0 0% 0% / 0.3);
+    color: oklch(97.70253537% 0.0080720314 106.5480652);
+    text-shadow: 0 1px oklch(0% 0 0 / 0.3);
   }
 
   pre[class*="language-"]::selection,
   pre[class*="language-"] ::selection {
-    background: hsl(200 1% 42%);
+    background: oklch(52.8364072% 0.0020973094 228.8022258);
     color: unset;
   }
 
   /* Code blocks */
   pre[class*="language-"] {
-    border: var(--global-border-width-1) solid hsl(0 0% 30%);
-    background-color: hsl(70 8% 15%);
+    border: var(--global-border-width-1) solid oklch(41.83894402% 0 0);
+    background-color: oklch(27.89685858% 0.0110319244 114.7994849);
   }
 
   /* Inline code */
   :not(pre) > code {
-    background: hsl(210 13% 80% / 0.1);
+    background: oklch(84.20460131% 0.0117635672 247.9668275 / 0.1);
   }
 
   /* Tokens */
@@ -183,7 +185,7 @@ pre[class*="language-"].line-numbers {
 // PowerShell: the console's blue background with the dark theme's tokens, in both themes.
 pre.language-powershell,
 [data-theme="dark"] pre.language-powershell {
-  background-color: hsl(215 98% 17%);
+  background-color: oklch(27.26117961% 0.0985055778 257.8864395);
   color: #ffffff;
 
   &.shiki span {
@@ -197,6 +199,6 @@ pre.language-powershell::selection,
 pre.language-powershell ::selection,
 [data-theme="dark"] pre.language-powershell::selection,
 [data-theme="dark"] pre.language-powershell ::selection {
-  background: hsl(35 98% 83%);
+  background: oklch(90.85657123% 0.0750917057 75.87644081);
   color: unset;
 }
