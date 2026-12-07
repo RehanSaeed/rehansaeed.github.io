@@ -96,7 +96,7 @@ const refresh = async () => {
   gap: var(--global-space-fixed-5);
   min-inline-size: 0;
   content-visibility: auto;
-  contain-intrinsic-size: 427px;
+  contain-intrinsic-size: auto 427px;
 }
 
 .comments__title {
