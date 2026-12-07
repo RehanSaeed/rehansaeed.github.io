@@ -34,7 +34,7 @@ export const lifetimeCounterGrowth = (
 export const canProjectCounter = (
   growth: CounterGrowth,
   now: number,
-): boolean => {
+): growth is { observedAt: number; perSecond: number } => {
   return (
     growth.perSecond !== null &&
     growth.perSecond !== 0 &&
