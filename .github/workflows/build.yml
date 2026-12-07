@@ -54,11 +54,18 @@ jobs:
           path: |
             .data/blog-comments.json
             .data/blog-portfolio.json
-            .data/blog-nuget.json
             .data/blog-github-watchers.json
           key: blog-data-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'site.json', 'content.config.ts', 'modules/blog-content/**', 'shared/utils/**', 'content/portfolio/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             blog-data-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'site.json', 'content.config.ts', 'modules/blog-content/**', 'shared/utils/**', 'content/portfolio/**') }}-
+      - name: "Cache NuGet Snapshot"
+        uses: actions/cache@v6.1.0
+        with:
+          path: .data/blog-nuget.json
+          # Package identity, age and schema are checked by the reader; dependencies do not change this data.
+          key: nuget-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            nuget-v1-${{ runner.os }}-
       - name: "NPM Install"
         run: npm ci
         env:
@@ -161,11 +168,17 @@ jobs:
           path: |
             .data/blog-comments.json
             .data/blog-portfolio.json
-            .data/blog-nuget.json
             .data/blog-github-watchers.json
           key: blog-data-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'site.json', 'content.config.ts', 'modules/blog-content/**', 'shared/utils/**', 'content/portfolio/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             blog-data-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'site.json', 'content.config.ts', 'modules/blog-content/**', 'shared/utils/**', 'content/portfolio/**') }}-
+      - name: "Cache NuGet Snapshot"
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .data/blog-nuget.json
+          key: nuget-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            nuget-v1-${{ runner.os }}-
       - name: "NPM Install"
         run: npm ci
         env:
@@ -175,6 +188,11 @@ jobs:
         run: npm run test:lint
       - name: "Test Shared Utilities"
         run: npm run test:unit
+      - name: "Test NuGet Snapshots"
+        # These mocked data tests use no browser or generated site.
+        run: npx playwright test portfolio-nuget-data.spec.ts --project=chrome --workers=1 --retries=0
+        env:
+          BASE_URL: http://127.0.0.1:8080
       - name: "Type Check"
         run: npm run typecheck
       - name: "Lint"
@@ -269,11 +287,17 @@ jobs:
           path: |
             .data/blog-comments.json
             .data/blog-portfolio.json
-            .data/blog-nuget.json
             .data/blog-github-watchers.json
           key: blog-data-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'site.json', 'content.config.ts', 'modules/blog-content/**', 'shared/utils/**', 'content/portfolio/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             blog-data-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'site.json', 'content.config.ts', 'modules/blog-content/**', 'shared/utils/**', 'content/portfolio/**') }}-
+      - name: "Cache NuGet Snapshot"
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .data/blog-nuget.json
+          key: nuget-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            nuget-v1-${{ runner.os }}-
       - name: "NPM Install"
         run: npm ci
         env:
