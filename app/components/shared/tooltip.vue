@@ -6,10 +6,13 @@
       :id="id"
       ref="bubble"
       class="tooltip"
+      :class="{ 'tooltip--anchored': cssCandidate }"
       role="tooltip"
       popover="manual"
       :data-placement="side"
-      :data-positioned="isPositioned"
+      :data-preferred-placement="placement"
+      :data-positioned="isPositioned && (!cssCandidate || cssReady)"
+      :data-positioning="cssCandidate ? 'css-anchor' : 'floating'"
       @pointerenter="onBubbleEnter"
       @pointerleave="onBubbleLeave">
       {{ text }}
@@ -61,6 +64,8 @@ const open = ref(false);
 const teleportTarget = shallowRef<HTMLElement | string>("body");
 const anchor = shallowRef<HTMLElement | null>(null);
 const pointerAnchored = ref(false);
+const cssCandidate = ref(false);
+const cssReady = ref(false);
 let pointerPosition = { x: 0, y: 0 };
 const floatingAnchor = computed(() => {
   const element = anchor.value;
@@ -73,6 +78,8 @@ const floatingAnchor = computed(() => {
     : element;
 });
 const {
+  x,
+  y,
   floatingStyles,
   placement: side,
   middlewareData,
@@ -108,8 +115,28 @@ const {
   ],
   whileElementsMounted(reference, floating, update) {
     // Keep the top layer inside a modal's non-inert subtree.
-    floating.showPopover();
-    return autoUpdate(reference, floating, update, { animationFrame: true });
+    const experiment =
+      !props.followPointer &&
+      reference instanceof HTMLElement &&
+      new URLSearchParams(location.search).get("tooltip-positioning") ===
+        "css" &&
+      CSS.supports("position-area", "top") &&
+      CSS.supports("position-try-fallbacks", "bottom");
+    cssReady.value = false;
+    cssCandidate.value = experiment;
+    if (experiment) {
+      floating.showPopover({ source: reference });
+    } else {
+      floating.showPopover();
+    }
+    const cleanup = autoUpdate(reference, floating, update, {
+      animationFrame: true,
+    });
+    return () => {
+      cleanup();
+      cssCandidate.value = false;
+      cssReady.value = false;
+    };
   },
 });
 watchEffect(() => {
@@ -125,6 +152,38 @@ watchEffect(() => {
   arrowElement.value.style.top =
     coordinates?.y == null ? "" : `${coordinates.y}px`;
 });
+watch(
+  [x, y, isPositioned, cssCandidate, side, middlewareData],
+  ([left, top, positioned, candidate], _previous, onCleanup) => {
+    if (!candidate || !positioned) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const element = bubble.value;
+      if (!element) {
+        return;
+      }
+      const bounds = element.getBoundingClientRect();
+      element.classList.remove("tooltip--anchored");
+      const floatingBounds = element.getBoundingClientRect();
+      element.classList.add("tooltip--anchored");
+      // CSS position fallbacks do not reproduce Floating UI's shift in every layout.
+      if (
+        Math.abs(bounds.x - left) > 1 ||
+        Math.abs(bounds.y - top) > 1 ||
+        Math.abs(bounds.width - floatingBounds.width) > 1 ||
+        Math.abs(bounds.height - floatingBounds.height) > 1
+      ) {
+        cssCandidate.value = false;
+      }
+      cssReady.value = true;
+    });
+    onCleanup(() => {
+      cancelAnimationFrame(frame);
+    });
+  },
+  { flush: "post" },
+);
 let hovered = false;
 let focused = false;
 let bubbleHovered = false;
@@ -367,6 +426,29 @@ watch(
   &[data-placement="right"] .tooltip__arrow {
     left: -7px;
     transform: rotate(135deg);
+  }
+}
+
+.tooltip--anchored {
+  inset: auto !important;
+  margin: var(--global-space-fixed-3) !important;
+  position-area: top;
+  position-try-fallbacks: bottom, left, right;
+  transform: none !important;
+
+  &[data-preferred-placement="bottom"] {
+    position-area: bottom;
+    position-try-fallbacks: top, left, right;
+  }
+
+  &[data-preferred-placement="left"] {
+    position-area: left;
+    position-try-fallbacks: right, top, bottom;
+  }
+
+  &[data-preferred-placement="right"] {
+    position-area: right;
+    position-try-fallbacks: left, top, bottom;
   }
 }
 
