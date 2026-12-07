@@ -92,13 +92,21 @@ const expectLocationsFillView = async (
     .toBe(true);
 };
 
+const readFillRgb = async (locator: Locator) =>
+  locator.evaluate((element) => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Canvas colour conversion is unavailable");
+    }
+    context.fillStyle = getComputedStyle(element).fill;
+    context.fillRect(0, 0, 1, 1);
+    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  });
+
 const expectLandPalette = async (page: Page) => {
   const canvas = page.locator(".location-map .maplibregl-canvas");
-  const expected = await page
-    .locator(".location-map__land")
-    .evaluate((element) =>
-      getComputedStyle(element).fill.match(/\d+/g)!.map(Number),
-    );
+  const expected = await readFillRgb(page.locator(".location-map__land"));
   await expect
     .poll(async () => {
       const pixel = await sharp(await canvas.screenshot())
@@ -118,11 +126,7 @@ const expectDottedConnection = async (page: Page) => {
   const canvas = figure.locator(".maplibregl-canvas");
   const author = figure.locator(".maplibregl-marker.location-map__marker");
   const visitor = figure.locator(".maplibregl-marker.location-map__visitor");
-  const land = await figure
-    .locator(".location-map__land")
-    .evaluate((element) =>
-      getComputedStyle(element).fill.match(/\d+/g)!.map(Number),
-    );
+  const land = await readFillRgb(figure.locator(".location-map__land"));
   const radius = await figure.evaluate((element) =>
     Math.ceil(
       Number.parseFloat(

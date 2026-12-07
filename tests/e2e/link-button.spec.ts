@@ -276,17 +276,17 @@ for (const theme of ["light", "dark"]) {
         const parseShadows = (value: string) =>
           Array.from(
             value.matchAll(
-              /(rgba?\([^)]+\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/g,
+              /((?:rgba?|oklch)\([^)]+\))\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/g,
             ),
             ([, colour, x, y, blur]) => {
-              const channels = colour!
-                .slice(colour!.indexOf("(") + 1, -1)
-                .split(",")
-                .map(Number);
+              const alpha = colour!.match(/\/\s*([\d.]+)\s*\)$/)?.[1];
+              const legacyAlpha = colour!.match(
+                /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/,
+              )?.[1];
               return {
                 filter: `drop-shadow(${x}px ${y}px ${Number(blur) / 2}px ${colour})`,
-                opaqueFilter: `drop-shadow(${x}px ${y}px ${Number(blur) / 2}px rgb(${channels.slice(0, 3).join(",")}))`,
-                opacity: channels[3] ?? 1,
+                opaqueFilter: `drop-shadow(${x}px ${y}px ${Number(blur) / 2}px oklch(from ${colour} l c h / 1))`,
+                opacity: Number(alpha ?? legacyAlpha ?? 1),
               };
             },
           );
@@ -569,12 +569,16 @@ for (const theme of ["light", "dark"]) {
     const surfaceColours = await surface.evaluate((element) => {
       const probe = document.createElement("span");
       probe.style.color = "LinkText";
+      probe.style.forcedColorAdjust = "none";
+      probe.style.backgroundImage = "linear-gradient(LinkText, LinkText)";
       element.append(probe);
       const linkText = getComputedStyle(probe).color;
+      const linkEdge = getComputedStyle(probe).backgroundImage;
       probe.remove();
       return {
         edge: getComputedStyle(element, "::before").backgroundImage,
         fill: getComputedStyle(element, "::after").backgroundColor,
+        linkEdge,
         linkText,
       };
     });
@@ -582,9 +586,7 @@ for (const theme of ["light", "dark"]) {
     for (const shadow of await shadows.all()) {
       await expect(shadow).toHaveCSS("opacity", "0");
     }
-    expect(surfaceColours.edge).toBe(
-      `linear-gradient(${surfaceColours.linkText}, ${surfaceColours.linkText}), none`,
-    );
+    expect(surfaceColours.edge).toBe(`${surfaceColours.linkEdge}, none`);
     expect(surfaceColours.linkText).not.toBe(surfaceColours.fill);
   });
 }

@@ -61,6 +61,13 @@ for (const theme of ["light", "dark"] as const) {
               document.head.querySelectorAll('style, link[rel="stylesheet"]'),
             );
             const charset = document.head.querySelector("meta[charset]");
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            if (!context) {
+              throw new Error("Canvas colour conversion is unavailable");
+            }
+            context.fillStyle = getComputedStyle(body).backgroundColor;
+            context.fillRect(0, 0, 1, 1);
             return {
               charsetBeforeTheme:
                 !!script &&
@@ -79,7 +86,10 @@ for (const theme of ["light", "dark"] as const) {
                       Node.DOCUMENT_POSITION_FOLLOWING
                     ),
                 ),
-              background: getComputedStyle(body).backgroundColor,
+              background: [...context.getImageData(0, 0, 1, 1).data].slice(
+                0,
+                3,
+              ),
               transitions: document
                 .getAnimations()
                 .filter((animation) => animation instanceof CSSTransition)
@@ -88,8 +98,8 @@ for (const theme of ["light", "dark"] as const) {
           });
           expect(initial.charsetBeforeTheme).toBe(true);
           expect(initial.themeBeforeStyles).toBe(true);
-          expect(initial.background).toBe(
-            theme === "dark" ? "rgb(14, 38, 58)" : "rgb(249, 250, 251)",
+          expect(initial.background).toEqual(
+            theme === "dark" ? [14, 38, 58] : [249, 250, 251],
           );
           expect(initial.transitions).toEqual([]);
         }
