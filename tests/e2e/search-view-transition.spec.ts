@@ -264,7 +264,7 @@ test.describe("Search result article continuity", () => {
     const link = page.locator(`.search-result__link[href="${destination}"]`);
     await expect(link).toBeVisible();
     await Promise.all([
-      link.click({ noWaitAfter: true }),
+      link.click(),
       (async () => {
         await expect
           .poll(() => page.evaluate(() => window.searchNavigationPending))
