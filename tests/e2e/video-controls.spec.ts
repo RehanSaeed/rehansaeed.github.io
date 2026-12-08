@@ -27,6 +27,106 @@ const openVideo = async (page: Page, baseURL: string | undefined) => {
   return { video, player };
 };
 
+test("Video disclosure animates its content when motion is enabled and supported", async ({
+  page,
+  baseURL,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { player } = await openVideo(page, baseURL);
+  await page.addStyleTag({
+    content:
+      ".prose-video__disclosure::details-content { transition-duration: 1s, 1s !important; }",
+  });
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  const disclosure = speed.locator("xpath=ancestor::details");
+  const options = player.getByRole("group", { name: "Playback speed options" });
+  const supported = await page.evaluate(
+    () =>
+      CSS.supports("interpolate-size: allow-keywords") &&
+      CSS.supports("transition-behavior: allow-discrete") &&
+      CSS.supports("selector(details::details-content)"),
+  );
+
+  await speed.focus();
+  await page.keyboard.press("Enter");
+  await expect(disclosure).toHaveAttribute("open", "");
+  await expect
+    .poll(
+      () =>
+        !supported ||
+        disclosure.evaluate(
+          (element) =>
+            Number.parseFloat(
+              getComputedStyle(element, "::details-content").blockSize,
+            ) > 0 &&
+            Number.parseFloat(
+              getComputedStyle(element, "::details-content").blockSize,
+            ) <
+              (element.querySelector("fieldset")?.getBoundingClientRect()
+                .height ?? 0),
+        ),
+    )
+    .toBe(true);
+  await expect(options).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        !supported ||
+        disclosure.evaluate((element) => {
+          const height = Number.parseFloat(
+            getComputedStyle(element, "::details-content").blockSize,
+          );
+          const contentHeight =
+            element.querySelector("fieldset")?.getBoundingClientRect().height ??
+            0;
+          return Math.abs(height - contentHeight) < 1;
+        }),
+    )
+    .toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(disclosure).not.toHaveAttribute("open");
+  await expect(speed).toBeFocused();
+  await expect
+    .poll(
+      () =>
+        !supported ||
+        disclosure.evaluate((element) => {
+          const height = Number.parseFloat(
+            getComputedStyle(element, "::details-content").blockSize,
+          );
+          const contentHeight =
+            element.querySelector("fieldset")?.getBoundingClientRect().height ??
+            0;
+          return height > 0 && height < contentHeight;
+        }),
+    )
+    .toBe(true);
+  await expect(options).toBeHidden();
+});
+
+test("Video disclosure opens without animation when reduced motion is requested", async ({
+  page,
+  baseURL,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { player } = await openVideo(page, baseURL);
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  const disclosure = speed.locator("xpath=ancestor::details");
+  await speed.click();
+  await expect(
+    player.getByRole("group", { name: "Playback speed options" }),
+  ).toBeVisible();
+  const duration = await disclosure.evaluate((element) =>
+    CSS.supports("selector(details::details-content)")
+      ? getComputedStyle(element, "::details-content").transitionDuration
+      : "0s",
+  );
+  expect(
+    duration.split(",").every((value) => Number.parseFloat(value) === 0),
+  ).toBe(true);
+});
+
 test("Custom controls play, pause, seek, mute and change speed through a compact icon menu", async ({
   page,
   baseURL,
