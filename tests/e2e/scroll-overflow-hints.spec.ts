@@ -90,6 +90,7 @@ for (const { name, selector, targetSelector } of [
 test("Hides hints when content no longer overflows", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 800 });
   await page.goto(article);
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
   const scroller = page
     .locator('.post__content pre[class*="language-"]')
     .first();
