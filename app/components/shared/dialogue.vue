@@ -121,9 +121,13 @@ const show = (dialog: HTMLDialogElement) => {
     ? props.opener.getBoundingClientRect()
     : undefined;
   dialog.showModal();
-  dialog
-    .querySelector<HTMLElement>("[autofocus]")
-    ?.focus({ preventScroll: true });
+  requestAnimationFrame(() => {
+    if (dialog.open) {
+      dialog
+        .querySelector<HTMLElement>("[autofocus]")
+        ?.focus({ preventScroll: true });
+    }
+  });
   animateEntrance(dialog, button);
 };
 const syncDialog = () => {
