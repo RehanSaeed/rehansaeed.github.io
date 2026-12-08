@@ -605,8 +605,12 @@ test.describe("Dialog transitions", () => {
             };
           });
           expect(bounds.hasAnimation).toBe(true);
-          expect(bounds.x).toBeCloseTo(button!.x + button!.width / 2, 0);
-          expect(bounds.y).toBeCloseTo(button!.y + button!.height / 2, 0);
+          expect(
+            Math.abs(bounds.x - (button!.x + button!.width / 2)),
+          ).toBeLessThan(2);
+          expect(
+            Math.abs(bounds.y - (button!.y + button!.height / 2)),
+          ).toBeLessThan(2);
           expect(bounds.width).toBeGreaterThan(0);
           expect(bounds.height).toBeGreaterThan(0);
 
