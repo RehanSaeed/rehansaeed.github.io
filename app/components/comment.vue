@@ -90,6 +90,7 @@ const edited = computed(() =>
 
 <style lang="scss">
 @use "~/assets/style/abstracts/type";
+@use "~/assets/style/abstracts/scroll-hints";
 
 .comment {
   display: grid;
@@ -176,6 +177,43 @@ const edited = computed(() =>
   pre {
     max-inline-size: 100%;
     overflow: auto;
+  }
+}
+
+@supports (container-type: scroll-state) {
+  .comment__content pre:has(> code) {
+    container: comment-code-scroll / scroll-state;
+    padding-block-start: var(--global-space-fixed-2);
+  }
+
+  .comment__content pre > code::before {
+    @include scroll-hints.inline-hint();
+
+    translate: 0 var(--global-space-fixed--2);
+  }
+
+  .comment__content pre:dir(rtl) > code::before {
+    @include scroll-hints.inline-hint-rtl();
+
+    direction: rtl;
+  }
+
+  @container comment-code-scroll scroll-state(scrollable: inline-start) {
+    .comment__content pre > code::before {
+      --scroll-hint-start: var(--global-accent-color);
+    }
+  }
+
+  @container comment-code-scroll scroll-state(scrollable: inline-end) {
+    .comment__content pre > code::before {
+      --scroll-hint-end: var(--global-accent-color);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .comment__content pre > code::before {
+      display: none;
+    }
   }
 }
 

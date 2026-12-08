@@ -1,0 +1,24 @@
+@mixin inline-hint {
+  --scroll-hint-start: transparent;
+  --scroll-hint-end: transparent;
+
+  content: "";
+  background:
+    linear-gradient(to right, var(--scroll-hint-start), transparent 1rem),
+    linear-gradient(to left, var(--scroll-hint-end), transparent 1rem);
+  display: block;
+  float: inline-start;
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: var(--global-border-width-3);
+  margin-block-end: calc(-1 * var(--global-border-width-3));
+  pointer-events: none;
+}
+
+@mixin inline-hint-rtl {
+  background:
+    linear-gradient(to left, var(--scroll-hint-start), transparent 1rem),
+    linear-gradient(to right, var(--scroll-hint-end), transparent 1rem);
+}

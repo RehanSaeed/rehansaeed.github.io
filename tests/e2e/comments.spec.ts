@@ -47,6 +47,47 @@ const owner: GitHubComment = {
 };
 
 test.describe("GitHub comments", () => {
+  test("Indicates horizontal overflow in comment code when supported", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.route(commentsPath, (route) =>
+      route.fulfill({
+        json: [
+          {
+            ...owner,
+            body_html: `<pre><code>${"unbroken".repeat(60)}</code></pre>`,
+          },
+        ],
+      }),
+    );
+    await page.goto(`${postPath}#comments`);
+    await expect(
+      page.getByRole("button", { name: "Open search" }),
+    ).toBeEnabled();
+    await page.locator(".comments__toolbar").scrollIntoViewIfNeeded();
+    const pre = page.locator(".comment__content pre").first();
+    await expect(pre).toBeVisible();
+    expect(
+      await pre.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBeGreaterThan(0);
+    const supported = await page.evaluate(() =>
+      CSS.supports("container-type", "scroll-state"),
+    );
+    const hint = pre.locator("code");
+    await expect
+      .poll(() =>
+        hint.evaluate((element) =>
+          getComputedStyle(element, "::before")
+            .getPropertyValue("--scroll-hint-end")
+            .trim(),
+        ),
+      )
+      .toMatch(supported ? /^(?!transparent$).+$/ : /^$/);
+  });
+
   test("Keeps API metadata and accepts older snapshots without it", () => {
     expect(commentSchema.parse(owner)).toEqual(owner);
     const { author_association, updated_at, ...legacy } = owner;
