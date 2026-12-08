@@ -1,12 +1,25 @@
 import type { E2EFixtures } from "./fixtures";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 test.use({ trace: "retain-on-failure" });
 
 const dialogs = [
-  { title: "Search", trigger: "Open search" },
-  { title: "Share", trigger: "Share" },
-  { title: "Buy me a Coffee", trigger: "Buy me a Coffee" },
+  {
+    title: "Search",
+    trigger: "Open search",
+    activate: (opener: Locator) => opener.click(),
+  },
+  {
+    title: "Share",
+    trigger: "Share",
+    activate: (opener: Locator) => opener.press("Enter"),
+  },
+  {
+    title: "Buy me a Coffee",
+    trigger: "Buy me a Coffee",
+    activate: (opener: Locator) => opener.press("Enter"),
+  },
 ];
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -452,7 +465,7 @@ test.describe("Dialog transitions", () => {
     const dialog = page.locator(".search-dialogue");
     const frames = await dialog.evaluate(async (element: HTMLDialogElement) => {
       const sample = async () => {
-        // Vue applies transition targets over two animation frames.
+        // Native dialog transitions apply their targets over animation frames.
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
@@ -472,7 +485,7 @@ test.describe("Dialog transitions", () => {
           ),
           display: getComputedStyle(element).display,
           translateY: Number.parseFloat(
-            getComputedStyle(element).translate.split(" ")[1]!,
+            getComputedStyle(element).translate.split(" ")[1] ?? "0",
           ),
           scale: getComputedStyle(element).scale,
           easing: animations
@@ -501,7 +514,15 @@ test.describe("Dialog transitions", () => {
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
       const closedDisplay = getComputedStyle(element).display;
-      return { entrance, exit, closedDisplay, closed: !element.open };
+      return {
+        entrance,
+        exit,
+        closedDisplay,
+        closed: !element.open,
+        nativeTransitions:
+          CSS.supports("transition-behavior", "allow-discrete") &&
+          CSS.supports("overlay", "auto"),
+      };
     });
 
     for (const frame of [frames.entrance, frames.exit]) {
@@ -510,19 +531,149 @@ test.describe("Dialog transitions", () => {
       expect(frame.backdropOpacity).toBeGreaterThan(0);
       expect(frame.backdropOpacity).toBeLessThan(1);
       expect(frame.display).not.toBe("none");
-      expect(frame.open).toBe(true);
-      expect(frame.translateY).toBeGreaterThan(5);
-      expect(frame.translateY).toBeLessThan(96);
       expect(frame.scale).toBe("none");
     }
-    expect(frames.entrance.easing).toEqual([
-      "cubic-bezier(0.215, 0.61, 0.355, 1)",
-    ]);
+    expect(frames.entrance.translateY).toBe(0);
+    expect(frames.exit.translateY).toBeGreaterThan(5);
+    expect(frames.exit.translateY).toBeLessThan(96);
+    expect(frames.entrance.open).toBe(true);
+    expect(frames.exit.open).toBe(!frames.nativeTransitions);
+    expect(frames.entrance.easing).toEqual([]);
     expect(frames.exit.easing).toEqual([
       "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
     ]);
     expect(frames.closedDisplay).toBe("none");
     expect(frames.closed).toBe(true);
+  });
+
+  test.describe("Dialog opener animation", () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    for (const viewport of [
+      { width: 1280, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      for (const { title, trigger, activate } of dialogs) {
+        test(`${title} opens from its button at ${viewport.width}px`, async ({
+          page,
+        }) => {
+          await page.setViewportSize(viewport);
+          await page.addInitScript(() => {
+            Object.defineProperty(navigator, "share", { value: undefined });
+            // eslint-disable-next-line @typescript-eslint/unbound-method
+            const originalAnimate = Element.prototype.animate;
+            Element.prototype.animate = function (keyframes, options) {
+              const animation = Reflect.apply(originalAnimate, this, [
+                keyframes,
+                options,
+              ]);
+              if (this instanceof HTMLDialogElement) {
+                animation.pause();
+                animation.currentTime = 0;
+              }
+              return animation;
+            };
+          });
+          await page.goto(
+            title === "Search"
+              ? "/"
+              : "/on-the-etiquette-of-pull-request-comments/",
+          );
+          const opener = page.getByRole("button", {
+            name: trigger,
+            exact: true,
+          });
+          await opener.scrollIntoViewIfNeeded();
+          await opener.focus();
+          const button = await opener.boundingBox();
+          expect(button).not.toBeNull();
+          await activate(opener);
+
+          const dialog = page.getByRole("dialog", { name: title, exact: true });
+          await expect(dialog).toHaveJSProperty("open", true);
+          const bounds = await dialog.evaluate((element) => {
+            const animation = element
+              .getAnimations()
+              .find((item) => !(item instanceof CSSTransition));
+            const dialogBox = element.getBoundingClientRect();
+            return {
+              hasAnimation: !!animation,
+              x: dialogBox.left + dialogBox.width / 2,
+              y: dialogBox.top + dialogBox.height / 2,
+              width: dialogBox.width,
+              height: dialogBox.height,
+            };
+          });
+          expect(bounds.hasAnimation).toBe(true);
+          expect(
+            Math.abs(bounds.x - (button!.x + button!.width / 2)),
+          ).toBeLessThan(2);
+          expect(
+            Math.abs(bounds.y - (button!.y + button!.height / 2)),
+          ).toBeLessThan(2);
+          expect(bounds.width).toBeGreaterThan(0);
+          expect(bounds.height).toBeGreaterThan(0);
+
+          await dialog.evaluate((element) => {
+            for (const animation of element.getAnimations()) {
+              animation.finish();
+            }
+          });
+          await dialog
+            .getByRole("button", { name: `Close ${title}`, exact: true })
+            .click();
+          await expect(dialog).toBeHidden();
+          await expect(opener).toBeFocused();
+        });
+      }
+    }
+
+    test("opens a search deep link without an opener animation", async ({
+      page,
+    }) => {
+      await page.goto("/?search=Schema.NET");
+      const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+      await expect(dialog).toBeVisible();
+      expect(
+        await dialog.evaluate((element) =>
+          element
+            .getAnimations()
+            .some((animation) => !(animation instanceof CSSTransition)),
+        ),
+      ).toBe(false);
+      await expect(
+        dialog.getByRole("searchbox", { name: "Search", exact: true }),
+      ).toBeFocused();
+    });
+  });
+
+  test("falls back to Vue transitions without discrete-transition support", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS);
+      Object.defineProperty(CSS, "supports", {
+        value: (property: string, value?: string) =>
+          property === "transition-behavior"
+            ? false
+            : value === undefined
+              ? supports(property)
+              : supports(property, value),
+      });
+    });
+    await page.goto("/");
+    const opener = page.getByRole("button", {
+      name: "Open search",
+      exact: true,
+    });
+    const dialog = page.locator(".search-dialogue");
+
+    await opener.click();
+    await expect(dialog).toHaveClass(/dialog-enter-active/);
+    await expect(dialog).toBeVisible();
+    await page.getByRole("button", { name: "Close Search" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
   });
 
   test("skips transitions when reduced motion is requested", async ({
