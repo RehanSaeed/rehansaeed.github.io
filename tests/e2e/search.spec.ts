@@ -306,6 +306,7 @@ test.describe("Search", () => {
     await page
       .getByRole("searchbox", { name: "Search", exact: true })
       .fill("ASP.NET");
+    const dialog = page.locator(".search-dialogue");
     await page.locator(".search-result__link").first().click();
 
     await expect(
@@ -315,5 +316,11 @@ test.describe("Search", () => {
         includeHidden: true,
       }),
     ).toBeHidden();
+    await expect(dialog).toHaveJSProperty("open", false);
+    expect(
+      await dialog.evaluate(
+        (element: HTMLDialogElement) => element.getAnimations().length,
+      ),
+    ).toBe(0);
   });
 });
