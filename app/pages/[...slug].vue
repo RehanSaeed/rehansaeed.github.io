@@ -69,8 +69,8 @@ const { data } = await useAsyncData(`post-${permalink}`, () =>
 );
 if (!data.value) {
   throw createError({
-    statusCode: 404,
-    statusMessage: "Page Not Found",
+    status: 404,
+    statusText: "Page Not Found",
     fatal: true,
   });
 }

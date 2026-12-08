@@ -58,8 +58,8 @@ const { data } = await useAsyncData(`posts-page-${props.page}`, async () => {
 const totalPages = Math.ceil((data.value?.totalItems ?? 0) / postsPerPage);
 if (!data.value?.posts.length || props.page > totalPages) {
   throw createError({
-    statusCode: 404,
-    statusMessage: "Page Not Found",
+    status: 404,
+    statusText: "Page Not Found",
     fatal: true,
   });
 }
