@@ -195,6 +195,63 @@ test("Carousel image sizing does not depend on the post component's content clas
   expect(after!.height).toBeCloseTo(before!.height, 0);
 });
 
+test("Carousel arrows lift together on hover and keyboard focus and settle when pressed", async ({
+  page,
+}) => {
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  const gallery = page
+    .getByRole("region", { name: "Image gallery" })
+    .filter({ has: page.locator("figure") });
+  await gallery.scrollIntoViewIfNeeded();
+  await gallery.getByRole("button", { name: "Go to image 2 of 6" }).click();
+  await expect(gallery.locator(".carousel__position")).toHaveText(
+    "Image 2 of 6",
+  );
+  const previous = gallery.getByRole("button", { name: "Previous image" });
+  const next = gallery.getByRole("button", { name: "Next image" });
+  await previous.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.theme = value;
+    }, theme);
+    for (const control of [previous, next]) {
+      const shell = control.locator("..");
+      await control.hover();
+      await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -2)");
+      await page.mouse.down();
+      await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    await previous.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    for (const control of [previous, next]) {
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS("outline-style", "solid");
+      await expect(control.locator("..")).toHaveCSS(
+        "transform",
+        "matrix(1, 0, 0, 1, 0, -2)",
+      );
+      if (control === previous) {
+        await page.keyboard.press("Tab");
+      }
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(next.locator("..")).toHaveCSS("transform", "none");
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await next.press("Enter");
+  await expect(gallery.locator(".carousel__position")).toHaveText(
+    "Image 3 of 6",
+  );
+});
+
 for (const { width, theme } of [
   { width: 1280, theme: "light" },
   { width: 320, theme: "dark" },
@@ -731,11 +788,25 @@ test.describe("Continuous scroll-linked motion", () => {
     await expect(firstDot).toBeFocused();
     await page.mouse.move(0, 0);
     await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
+    await expect
+      .poll(() =>
+        shell.evaluate(
+          (element) =>
+            getComputedStyle(element).transitionDuration.split(",")[0],
+        ),
+      )
+      .toBe("0s");
     await page.keyboard.press("Shift+Tab");
     await expect(next).toBeFocused();
     await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
+    await expect
+      .poll(() =>
+        shell.evaluate(
+          (element) =>
+            getComputedStyle(element).transitionDuration.split(",")[0],
+        ),
+      )
+      .toBe("0s");
     await next.press("Shift+Tab");
     await expect(gallery.getByRole("link")).toBeFocused();
     await expect(shell).toHaveCSS("opacity", "1");
