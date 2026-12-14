@@ -209,9 +209,9 @@ test("Carousel arrows lift together on hover and keyboard focus and settle when 
   );
   const previous = gallery.getByRole("button", { name: "Previous image" });
   const next = gallery.getByRole("button", { name: "Next image" });
-  await previous.evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
+  await previous.evaluate((element) => {
+    element.scrollIntoView({ block: "center", behavior: "instant" });
+  });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => {
@@ -229,17 +229,19 @@ test("Carousel arrows lift together on hover and keyboard focus and settle when 
     await previous.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
-    for (const control of [previous, next]) {
-      await expect(control).toBeFocused();
-      await expect(control).toHaveCSS("outline-style", "solid");
-      await expect(control.locator("..")).toHaveCSS(
-        "transform",
-        "matrix(1, 0, 0, 1, 0, -2)",
-      );
-      if (control === previous) {
-        await page.keyboard.press("Tab");
-      }
-    }
+    await expect(previous).toBeFocused();
+    await expect(previous).toHaveCSS("outline-style", "solid");
+    await expect(previous.locator("..")).toHaveCSS(
+      "transform",
+      "matrix(1, 0, 0, 1, 0, -2)",
+    );
+    await page.keyboard.press("Tab");
+    await expect(next).toBeFocused();
+    await expect(next).toHaveCSS("outline-style", "solid");
+    await expect(next.locator("..")).toHaveCSS(
+      "transform",
+      "matrix(1, 0, 0, 1, 0, -2)",
+    );
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(next.locator("..")).toHaveCSS("transform", "none");
