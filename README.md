@@ -21,8 +21,13 @@ and portfolio. Built with [Nuxt](https://nuxt.com), [Vue](https://vuejs.org) and
 ## Illustration details
 
 When illustrations include a writing notebook, it is a tan TRAVELER'S COMPANY
-notebook with graph paper. Pencil props are Blackwing pencils, and laptop props
-depict the latest black Microsoft Surface Laptop.
+notebook with graph paper. Pencil props are black Blackwing pencils with a gold
+metal ferrule and flat rectangular black eraser. Laptop props depict the latest
+black Microsoft Surface Laptop. Mug props are Le Creuset mugs in volcanic orange.
+
+Place images in an article's body only after its second paragraph of text: the
+first paragraph uses larger text and looks odd when immediately followed by an
+image.
 
 ## Contributing
 
