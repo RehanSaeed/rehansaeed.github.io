@@ -21,7 +21,8 @@ and portfolio. Built with [Nuxt](https://nuxt.com), [Vue](https://vuejs.org) and
 ## Illustration details
 
 When illustrations include a writing notebook, it is a tan TRAVELER'S COMPANY
-notebook. Laptop props depict the latest black Microsoft Surface Laptop.
+notebook with graph paper. Pencil props are Blackwing pencils, and laptop props
+depict the latest black Microsoft Surface Laptop.
 
 ## Contributing
 
