@@ -892,8 +892,49 @@ for (const colorScheme of ["light", "dark"] as const) {
 const expectConnectionForPlace = async (page: Page, place: string) => {
   if (place === "New York") {
     await expectDottedConnection(page);
+    await expect(
+      page.locator(".location-map__connection-motion-dot"),
+    ).toBeHidden();
   }
 };
+
+test("The visitor connection animates a marker along its motion path", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route(geoUrl, (route) =>
+    route.fulfill({ json: { longitude: "-74.0060", latitude: "40.7128" } }),
+  );
+  await mockOpenFreeMap(page, true);
+  await page.goto("/about/", { waitUntil: "domcontentloaded" });
+  await requireWebGL(page);
+  const figure = page.locator(".location-map");
+  await figure.scrollIntoViewIfNeeded();
+  await expect(figure).toHaveClass(/location-map--interactive/);
+  const motion = figure.locator(".location-map__connection-motion");
+  await expect(motion).toHaveClass(/location-map__connection-motion--active/);
+  await expect
+    .poll(() =>
+      motion.locator(".location-map__connection-motion-path").getAttribute("d"),
+    )
+    .toMatch(/^M.+L.+$/);
+
+  const dot = motion.locator(".location-map__connection-motion-dot");
+  const supportsMotionPath = await page.evaluate(() =>
+    CSS.supports(
+      "offset-path",
+      'url("#location-map-connection-motion-path")',
+    ),
+  );
+  if (supportsMotionPath) {
+    await expect(dot).toHaveCSS(
+      "animation-name",
+      "location-map-connection-motion",
+    );
+  } else {
+    await expect(dot).toBeHidden();
+  }
+});
 
 for (const [place, longitude, latitude] of [
   ["Central London", "-0.1278", "51.5074"],
