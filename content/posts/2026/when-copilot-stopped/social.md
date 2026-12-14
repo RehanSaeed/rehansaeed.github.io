@@ -52,4 +52,4 @@ For approval: r/programming, r/github, and r/ExperiencedDevs. These are suggesti
 
 ## 🖼️ Image suggestion
 
-Use the article's original hero illustration. Alt text: A black cat plays with a disconnected laptop cable beside a blank notebook and pencil.
+Use the article's original hero illustration. Alt text: A black cat plays with a loose cable connected to a black laptop beside an open tan notebook and pencil.

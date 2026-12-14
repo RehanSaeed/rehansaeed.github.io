@@ -18,6 +18,11 @@ and portfolio. Built with [Nuxt](https://nuxt.com), [Vue](https://vuejs.org) and
 [Nuxt Content](https://content.nuxt.com). Published as a static site on
 [GitHub Pages](https://docs.github.com/en/pages).
 
+## Illustration details
+
+When illustrations include a writing notebook, it is a tan TRAVELER'S COMPANY
+notebook. Laptop props depict the latest black Microsoft Surface Laptop.
+
 ## Contributing
 
 Bug reports and improvements are welcome. Read the
