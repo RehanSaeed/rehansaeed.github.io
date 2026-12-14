@@ -18,6 +18,13 @@ tags:
 
 On 10 December 2026, [GitHub Status](https://www.githubstatus.com/) reported a disruption affecting some GitHub services. The status screenshot I saw listed degraded availability or performance for Pull Requests, Issues and Actions. A later update said the degradation had been mitigated, and the final update said a database failover had resolved the issue. It promised more details in a root cause analysis.
 
+<figure>
+
+![GitHub Status updates report degraded Pull Requests, Issues and Actions, followed by mitigation and resolution after a database failover.](./images/github-status-disruption-982x555.png)
+
+<figcaption>GitHub Status updates for the disruption on 10 December 2026.</figcaption>
+</figure>
+
 The screenshot doesn't establish whether GitHub Copilot was affected, or explain what caused the disruption. Still, it got me thinking about what happens when an AI assistant we have come to depend on is unavailable. So I wrote a poem:
 
 > The thinking minds devised thinking minds more powerful than their own.
