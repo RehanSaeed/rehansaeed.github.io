@@ -199,6 +199,60 @@ test("Contents labels have space from the circuit and clear hover and focus stat
   }
 });
 
+test("Contents links show a distinct pressed state while the mouse is held", async ({
+  page,
+}) => {
+  const link = page
+    .getByRole("navigation", { name: "Contents" })
+    .getByRole("link", { name: "Standards", exact: true });
+  const visualState = () =>
+    link.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        background: style.backgroundColor,
+        outline: style.outlineStyle,
+      };
+    });
+  const contrast = () =>
+    link.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const luminance = (color: string) => {
+        const channels = color
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(Number);
+        const linear = channels.map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045
+            ? value / 12.92
+            : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
+      };
+      const foreground = luminance(style.color);
+      const background = luminance(style.backgroundColor);
+      return (
+        (Math.max(foreground, background) + 0.05) /
+        (Math.min(foreground, background) + 0.05)
+      );
+    });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    for (const forcedColors of ["none", "active"] as const) {
+      await page.emulateMedia({ colorScheme, forcedColors });
+      await page.goto("/css-general-rules-of-thumb/");
+      await link.hover();
+      const hoverState = await visualState();
+      await page.mouse.down();
+      await expect.poll(visualState).not.toEqual(hoverState);
+      await expect(link).toHaveCSS("opacity", "1");
+      await expect.poll(contrast).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.up();
+      await expect(page).toHaveURL(/#standards$/);
+    }
+  }
+});
+
 test("Wrapped contents links keep their circuit aligned after resizing", async ({
   page,
 }) => {

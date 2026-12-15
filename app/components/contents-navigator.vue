@@ -435,6 +435,11 @@ onBeforeUnmount(() => {
   outline-offset: var(--global-focus-outline-offset);
 }
 
+.contents-navigator__link:active {
+  background-color: var(--global-accent-color);
+  color: var(--global-content-background-color);
+}
+
 @media (forced-colors: active) {
   .contents-navigator {
     --contents-navigator-highlight: Highlight;
@@ -450,6 +455,14 @@ onBeforeUnmount(() => {
   .contents-navigator__link:focus-visible {
     background-color: Highlight;
     color: HighlightText;
+  }
+
+  .contents-navigator__link:active {
+    background-color: CanvasText;
+    color: Canvas;
+    forced-color-adjust: none;
+    outline: var(--global-border-width-2) dashed CanvasText;
+    outline-offset: var(--global-focus-outline-offset);
   }
 }
 </style>
