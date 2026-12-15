@@ -20,7 +20,7 @@
         :preload="{ fetchPriority: 'high' }" />
     </header>
 
-    <u-table-of-contents
+    <LazyUTableOfContents
       v-if="showTableOfContents"
       :links="post.body.toc?.links ?? []" />
 
