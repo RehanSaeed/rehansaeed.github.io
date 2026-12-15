@@ -199,6 +199,43 @@ test("Contents labels have space from the circuit and clear hover and focus stat
   }
 });
 
+test("Contents link text changes colour immediately on hover and press", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/css-general-rules-of-thumb/");
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  const link = contents.getByRole("link", { name: "Standards", exact: true });
+  const colorTransitions = () =>
+    link.evaluate(
+      (element) =>
+        element
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === "color",
+          ).length,
+    );
+
+  await link.hover();
+  expect(await colorTransitions()).toBe(0);
+  expect(
+    await link.evaluate((element) => {
+      const marker = element
+        .closest("nav")!
+        .querySelector<SVGPathElement>(".contents-navigator__marker")!;
+      return (
+        getComputedStyle(element).color === getComputedStyle(marker).stroke
+      );
+    }),
+  ).toBe(true);
+
+  await page.mouse.down();
+  expect(await colorTransitions()).toBe(0);
+  await page.mouse.up();
+});
+
 test("Contents links show a distinct pressed state while the mouse is held", async ({
   page,
 }) => {

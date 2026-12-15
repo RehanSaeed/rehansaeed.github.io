@@ -416,6 +416,9 @@ onBeforeUnmount(() => {
   padding-block: var(--global-space-fixed-1);
   padding-inline: var(--global-space-fixed-2);
   text-decoration: none;
+  transition:
+    opacity var(--global-duration-1) var(--ease-in-out-cubic),
+    text-decoration-color var(--global-duration-3) var(--ease-in-out-cubic);
 }
 
 .contents-navigator__link-text {
