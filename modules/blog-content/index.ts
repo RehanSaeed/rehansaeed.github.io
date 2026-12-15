@@ -196,7 +196,8 @@ export default defineNuxtModule({
       }),
     );
 
-    nuxt.hook("content:file:afterParse", ({ file, content, collection }) => {
+    nuxt.hook("content:file:afterParse", async (event) => {
+      const { file, content, collection } = event;
       if (collection.name !== "posts" && collection.name !== "portfolio") {
         return;
       }
@@ -222,7 +223,7 @@ export default defineNuxtModule({
       };
       restoreKeptTags(body.value);
       if (content.contentsNavigator) {
-        Object.assign(body, { toc: contentsToc(body.value) });
+        Object.assign(body, { toc: await contentsToc(body.value) });
       }
       normalizeVideoParagraphs(body.value);
       const fileDir = posix.dirname(toPosix(relative(contentDir, file.path)));

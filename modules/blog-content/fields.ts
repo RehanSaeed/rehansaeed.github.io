@@ -1,7 +1,6 @@
 import { posix } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { visit } from "unist-util-visit";
-import { generateToc } from "@nuxtjs/mdc/runtime/parser/toc";
 import type { MDCNode, Toc } from "@nuxtjs/mdc";
 import { keepTagPrefix } from "./markdown";
 import { contentImagesBaseURL } from "./paths";
@@ -127,7 +126,10 @@ export function headings(markdown: string): { depth: number; value: string }[] {
 }
 
 /** Generate Nuxt's TOC from restored headings while preserving their IDs and relative depth. */
-export function contentsToc(nodes: MinimarkNode[] | undefined): Toc {
+export async function contentsToc(
+  nodes: MinimarkNode[] | undefined,
+): Promise<Toc> {
+  const { generateToc } = await import("@nuxtjs/mdc/runtime/parser/toc");
   const children: MDCNode[] = [];
   const depths = (nodes ?? [])
     .filter((node) => typeof node !== "string" && /^h[1-6]$/.test(node[0]))

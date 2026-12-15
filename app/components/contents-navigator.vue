@@ -151,8 +151,11 @@ const animateToLink = (link: HTMLElement | undefined, force = false) => {
       { strokeDashoffset: targetOffset, strokeDasharray: targetDash },
     ],
     {
-      duration: reducedMotion.value === "reduce" || force ? 0 : 600,
-      easing: "cubic-bezier(.215,.61,.355,1)",
+      duration:
+        reducedMotion.value === "reduce" || force
+          ? 0
+          : Number.parseFloat(style.getPropertyValue("--global-duration-3")),
+      easing: style.getPropertyValue("--ease-out-cubic").trim(),
       fill: "forwards",
     },
   );
@@ -190,15 +193,47 @@ const updateCircuit = async () => {
       ),
     };
   });
-  let d = `M ${nextRows[0]!.nested ? nestedX : x} ${nextRows[0]!.top}`;
+  const points = [
+    { x: nextRows[0]!.nested ? nestedX : x, y: nextRows[0]!.top },
+  ];
   for (const [index, row] of nextRows.entries()) {
     const rowX = row.nested ? nestedX : x;
     if (index && nextRows[index - 1]!.nested !== row.nested) {
-      d += ` L ${rowX} ${row.top + Math.min(bend, (row.bottom - row.top) / 2)}`;
+      points.push({
+        x: rowX,
+        y: row.top + Math.min(bend, (row.bottom - row.top) / 2),
+      });
     }
     const next = nextRows[index + 1];
-    d += ` L ${rowX} ${row.bottom - (next && next.nested !== row.nested ? Math.min(bend, (row.bottom - row.top) / 2) : 0)}`;
+    points.push({
+      x: rowX,
+      y:
+        row.bottom -
+        (next && next.nested !== row.nested
+          ? Math.min(bend, (row.bottom - row.top) / 2)
+          : 0),
+    });
   }
+  const radius = Number.parseFloat(
+    getComputedStyle(links[0]!).borderTopLeftRadius,
+  );
+  let d = `M ${points[0]!.x} ${points[0]!.y}`;
+  for (let index = 1; index < points.length - 1; index++) {
+    const previous = points[index - 1]!;
+    const point = points[index]!;
+    const next = points[index + 1]!;
+    const before = Math.hypot(point.x - previous.x, point.y - previous.y);
+    const after = Math.hypot(next.x - point.x, next.y - point.y);
+    const distance = Math.min(radius, before / 2, after / 2);
+    if (!distance) {
+      d += ` L ${point.x} ${point.y}`;
+      continue;
+    }
+    d += ` L ${point.x + ((previous.x - point.x) * distance) / before} ${point.y + ((previous.y - point.y) * distance) / before}`;
+    d += ` Q ${point.x} ${point.y} ${point.x + ((next.x - point.x) * distance) / after} ${point.y + ((next.y - point.y) * distance) / after}`;
+  }
+  const last = points.at(-1)!;
+  d += ` L ${last.x} ${last.y}`;
   rows.value = nextRows;
   circuitHeight.value = root.clientHeight;
   circuitPath.value = d;
@@ -300,9 +335,6 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .contents-navigator {
-  --contents-navigator-font-size: 0.875rem;
-  --contents-navigator-line-height: 1.25rem;
-  --contents-navigator-row-padding: 0.25rem;
   --contents-navigator-highlight: var(--global-link-color);
   --contents-navigator-track: var(--global-placeholder-color);
 
@@ -312,17 +344,17 @@ onBeforeUnmount(() => {
 
 .contents-navigator__title {
   color: var(--global-title-color);
-  font-weight: 600;
+  font-weight: var(--global-font-weight-semi-bold);
   margin-block: 0 var(--global-space-fixed-2);
 }
 
 .contents-navigator__content {
   overflow: visible;
-  padding-inline-start: 1.5rem;
+  padding-inline-start: var(--global-space-fixed-4);
 }
 
 .contents-navigator__circuit {
-  inline-size: 1.5rem;
+  inline-size: var(--global-space-fixed-5);
   inset-block-start: 0;
   inset-inline-start: 0;
   overflow: visible;
@@ -337,7 +369,9 @@ onBeforeUnmount(() => {
 .contents-navigator__track,
 .contents-navigator__marker {
   fill: none;
-  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--global-border-width-3);
 }
 
 .contents-navigator__track {
@@ -355,12 +389,14 @@ onBeforeUnmount(() => {
 
 .contents-navigator__list {
   list-style: none;
-  margin-block: 0;
+  margin: 0;
   padding: 0;
 }
 
 .contents-navigator__list .contents-navigator__list {
-  padding-inline-start: 0.625rem;
+  padding-inline-start: calc(
+    var(--global-space-fixed-4) - var(--global-space-fixed-2)
+  );
 }
 
 .contents-navigator__list .contents-navigator__item {
@@ -373,9 +409,9 @@ onBeforeUnmount(() => {
   color: var(--global-body-color);
   corner-shape: squircle;
   display: block;
-  font-size: var(--contents-navigator-font-size);
-  line-height: var(--contents-navigator-line-height);
-  padding-block: var(--contents-navigator-row-padding);
+  font-size: var(--global-font-size-1);
+  line-height: var(--global-line-height-2);
+  padding-block: var(--global-space-fixed-1);
   padding-inline: var(--global-space-fixed-2);
   text-decoration: none;
 }
@@ -387,12 +423,14 @@ onBeforeUnmount(() => {
 
 .contents-navigator__link:hover,
 .contents-navigator__link:focus-visible {
-  background-color: color-mix(
-    in srgb,
-    var(--global-body-color) 7%,
-    transparent
-  );
-  color: var(--global-link-color);
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+.contents-navigator__link:focus-visible {
+  outline: var(--global-border-width-2) solid var(--global-accent-color);
+  outline-offset: var(--global-focus-outline-offset);
 }
 
 @media (forced-colors: active) {

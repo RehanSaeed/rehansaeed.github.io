@@ -82,6 +82,11 @@ test("The circuit highlight follows hovered and focused links", async ({
   const last = contents.getByRole("link", { name: "Closing Thoughts" });
   const marker = contents.locator(".contents-navigator__marker");
   await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+  const track = contents.locator(".contents-navigator__track");
+  await expect(track).toHaveCSS("stroke-width", "4px");
+  await expect(track).toHaveCSS("stroke-linecap", "round");
+  await expect(marker).toHaveCSS("stroke-linecap", "round");
+  await expect(track).toHaveAttribute("d", / Q /);
   const markerTop = () =>
     marker.evaluate((element) => {
       const path = element as SVGPathElement;
@@ -113,6 +118,66 @@ test("The circuit highlight follows hovered and focused links", async ({
   await expect
     .poll(async () => Math.abs((await markerTop()) - firstTop))
     .toBeLessThan(2);
+});
+
+test("Contents labels sit near the circuit and show a clear focus indicator", async ({
+  page,
+}) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ forcedColors: "none" });
+    await page.goto("/css-general-rules-of-thumb/");
+    const contents = page.getByRole("navigation", { name: "Contents" });
+    await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+
+    for (const name of ["Standards", "CSS Type Selectors"]) {
+      const link = contents.getByRole("link", { name, exact: true });
+      const gap = await link.evaluate((element) => {
+        const nav = element.closest("nav")!;
+        const track = nav.querySelector<SVGPathElement>(
+          ".contents-navigator__track",
+        )!;
+        const text = element.querySelector<HTMLElement>(
+          ".contents-navigator__link-text",
+        )!;
+        const y =
+          element.getBoundingClientRect().top -
+          nav.getBoundingClientRect().top +
+          element.getBoundingClientRect().height / 2;
+        let low = 0;
+        let high = track.getTotalLength();
+        for (let index = 0; index < 20; index++) {
+          const middle = (low + high) / 2;
+          if (track.getPointAtLength(middle).y < y) {
+            low = middle;
+          } else {
+            high = middle;
+          }
+        }
+        const trackX =
+          nav.getBoundingClientRect().left +
+          track.getPointAtLength((low + high) / 2).x;
+        return (
+          (text.getBoundingClientRect().left - trackX) /
+          Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+        );
+      });
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(1);
+    }
+
+    const first = contents.getByRole("link", {
+      name: "Standards",
+      exact: true,
+    });
+    await first.hover();
+    await expect(first).toHaveCSS("text-decoration-line", "underline");
+    await expect(first).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await first.focus();
+    await expect(first).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(first).toHaveCSS("outline-style", "solid");
+  }
 });
 
 test("Wrapped contents links keep their circuit aligned after resizing", async ({
