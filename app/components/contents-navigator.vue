@@ -152,6 +152,7 @@ onBeforeUnmount(resetIndicator);
   --ui-primary: var(--global-link-color);
   --ui-border: var(--global-placeholder-color);
 
+  margin-block-end: var(--global-space-fixed-5);
   max-block-size: none;
   overflow: visible;
 }

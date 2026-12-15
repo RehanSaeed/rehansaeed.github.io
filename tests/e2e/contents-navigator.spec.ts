@@ -36,6 +36,14 @@ test("Contents stays expanded without an internal scrollbar", async ({
     await expect(
       contents.getByRole("link", { name: "Closing Thoughts" }),
     ).toBeVisible();
+    const paragraph = page.locator(".post__content p").first();
+    const contentsMargin = await contents.evaluate(
+      (element) => getComputedStyle(element).marginBlockEnd,
+    );
+    const paragraphMargin = await paragraph.evaluate(
+      (element) => getComputedStyle(element).marginBlockEnd,
+    );
+    expect(contentsMargin).toBe(paragraphMargin);
     const layout = await contents.evaluate((element) => {
       const content = [
         ...element.querySelectorAll<HTMLElement>(
