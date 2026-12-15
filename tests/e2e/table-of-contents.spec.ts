@@ -46,9 +46,7 @@ test("Contents stays expanded without an internal scrollbar", async ({
     expect(contentsMargin).toBe(paragraphMargin);
     const layout = await contents.evaluate((element) => {
       const content = [
-        ...element.querySelectorAll<HTMLElement>(
-          ".contents-navigator__content",
-        ),
+        ...element.querySelectorAll<HTMLElement>(".table-of-contents__content"),
       ].find((item) => getComputedStyle(item).display !== "none");
       if (!content) {
         throw new Error("Visible contents list not found");
@@ -80,9 +78,9 @@ test("The circuit highlight follows hovered and focused links", async ({
   const contents = page.getByRole("navigation", { name: "Contents" });
   const first = contents.getByRole("link", { name: "Standards", exact: true });
   const last = contents.getByRole("link", { name: "Closing Thoughts" });
-  const marker = contents.locator(".contents-navigator__marker");
-  await expect(contents).toHaveClass(/contents-navigator--adaptive/);
-  const track = contents.locator(".contents-navigator__track");
+  const marker = contents.locator(".table-of-contents__marker");
+  await expect(contents).toHaveClass(/table-of-contents--adaptive/);
+  const track = contents.locator(".table-of-contents__track");
   await expect(track).toHaveCSS("stroke-width", "4px");
   await expect(track).toHaveCSS("stroke-linecap", "round");
   await expect(marker).toHaveCSS("stroke-linecap", "round");
@@ -118,6 +116,11 @@ test("The circuit highlight follows hovered and focused links", async ({
   await expect
     .poll(async () => Math.abs((await markerTop()) - firstTop))
     .toBeLessThan(2);
+  await last.hover();
+  await contents.locator(".table-of-contents__title").hover();
+  await expect
+    .poll(async () => Math.abs((await markerTop()) - firstTop))
+    .toBeLessThan(2);
 });
 
 test("Contents labels have space from the circuit and clear hover and focus states", async ({
@@ -128,7 +131,7 @@ test("Contents labels have space from the circuit and clear hover and focus stat
     await page.emulateMedia({ forcedColors: "none" });
     await page.goto("/css-general-rules-of-thumb/");
     const contents = page.getByRole("navigation", { name: "Contents" });
-    await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+    await expect(contents).toHaveClass(/table-of-contents--adaptive/);
 
     const gaps: number[] = [];
     for (const name of ["Standards", "CSS Type Selectors"]) {
@@ -136,10 +139,10 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       const gap = await link.evaluate((element) => {
         const nav = element.closest("nav")!;
         const track = nav.querySelector<SVGPathElement>(
-          ".contents-navigator__track",
+          ".table-of-contents__track",
         )!;
         const text = element.querySelector<HTMLElement>(
-          ".contents-navigator__link-text",
+          ".table-of-contents__link-text",
         )!;
         const y =
           element.getBoundingClientRect().top -
@@ -158,19 +161,15 @@ test("Contents labels have space from the circuit and clear hover and focus stat
         const trackX =
           nav.getBoundingClientRect().left +
           track.getPointAtLength((low + high) / 2).x;
-        return (
-          (text.getBoundingClientRect().left - trackX) /
-          Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
-        );
+        return text.getBoundingClientRect().left - trackX;
       });
-      expect(gap).toBeGreaterThan(1);
-      expect(gap).toBeLessThan(1.5);
+      expect(gap).toBeCloseTo(20, 0);
       gaps.push(gap);
     }
-    expect(Math.abs(gaps[0]! - gaps[1]!)).toBeLessThan(0.05);
+    expect(Math.abs(gaps[0]! - gaps[1]!)).toBeLessThan(0.5);
     const indent = await contents.evaluate((element) => {
       const links = element.querySelectorAll<HTMLElement>(
-        ".contents-navigator__link-text",
+        ".table-of-contents__link-text",
       );
       return (
         (links[1]!.getBoundingClientRect().left -
@@ -188,7 +187,7 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       first.evaluate((element) => {
         const marker = element
           .closest("nav")!
-          .querySelector<SVGPathElement>(".contents-navigator__marker")!;
+          .querySelector<SVGPathElement>(".table-of-contents__marker")!;
         return (
           getComputedStyle(element).color === getComputedStyle(marker).stroke
         );
@@ -198,18 +197,149 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       await page.mouse.move(0, 0);
       await first.hover();
       await expect(first).toHaveCSS("text-decoration-line", "none");
-      await expect(first).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(
+        first.locator(".table-of-contents__link-background"),
+      ).not.toHaveCSS("fill", "rgba(0, 0, 0, 0)");
       await expect.poll(matchesHighlight).toBe(true);
       await first.focus();
       await page.mouse.move(0, 0);
       await expect(first).toHaveCSS("outline-style", "solid");
-      await expect(first).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(
+        first.locator(".table-of-contents__link-background"),
+      ).not.toHaveCSS("fill", "rgba(0, 0, 0, 0)");
       await expect.poll(matchesHighlight).toBe(true);
       await page.emulateMedia({ forcedColors: "active" });
       await expect(first).toHaveCSS("outline-style", "solid");
       await page.emulateMedia({ forcedColors: "none" });
       await first.blur();
     }
+  }
+});
+
+test("Contents highlights follow the circuit through nesting transitions", async ({
+  page,
+}) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/css-general-rules-of-thumb/", {
+      waitUntil: "domcontentloaded",
+    });
+    const contents = page.getByRole("navigation", { name: "Contents" });
+    await expect(contents).toHaveClass(/table-of-contents--adaptive/);
+    const link = contents.getByRole("link", {
+      name: "Closing Thoughts",
+      exact: true,
+    });
+    await link.hover();
+    const geometry = await link.evaluate((element) => {
+      const nav = element.closest("nav")!;
+      const track = nav.querySelector<SVGPathElement>(
+        ".table-of-contents__track",
+      )!;
+      const fill = element.querySelector<SVGPathElement>(
+        ".table-of-contents__link-background path",
+      )!;
+      const inverse = fill.getScreenCTM()!.inverse();
+      const linkRect = element.getBoundingClientRect();
+      const navRect = nav.getBoundingClientRect();
+      const at = (offset: number) => {
+        const screenY = linkRect.top + offset;
+        const y = screenY - navRect.top;
+        let low = 0;
+        let high = track.getTotalLength();
+        for (let index = 0; index < 20; index++) {
+          const middle = (low + high) / 2;
+          if (track.getPointAtLength(middle).y < y) {
+            low = middle;
+          } else {
+            high = middle;
+          }
+        }
+        const trackX =
+          navRect.left + track.getPointAtLength((low + high) / 2).x;
+        low = navRect.left;
+        high = linkRect.right;
+        for (let index = 0; index < 20; index++) {
+          const middle = (low + high) / 2;
+          const point = new DOMPoint(middle, screenY).matrixTransform(inverse);
+          if (fill.isPointInFill(point)) {
+            high = middle;
+          } else {
+            low = middle;
+          }
+        }
+        return { edge: high, gap: high - trackX };
+      };
+      return { upper: at(2), middle: at(10) };
+    });
+    expect(geometry.upper.edge - geometry.middle.edge).toBeGreaterThan(4);
+    expect(geometry.upper.gap).toBeGreaterThan(4);
+    expect(geometry.middle.gap).toBeGreaterThan(4);
+    expect(Math.abs(geometry.upper.gap - geometry.middle.gap)).toBeLessThan(5);
+  }
+});
+
+test("Contents labels have room inside highlights without crowding the circuit", async ({
+  page,
+}) => {
+  await page.goto("/css-general-rules-of-thumb/", {
+    waitUntil: "domcontentloaded",
+  });
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await expect(contents).toHaveClass(/table-of-contents--adaptive/);
+  for (const name of ["Layout", "HTML", "Closing Thoughts"]) {
+    const link = contents.getByRole("link", { name, exact: true });
+    await link.hover();
+    const spacing = await link.evaluate((element) => {
+      const nav = element.closest("nav")!;
+      const track = nav.querySelector<SVGPathElement>(
+        ".table-of-contents__track",
+      )!;
+      const fill = element.querySelector<SVGPathElement>(
+        ".table-of-contents__link-background path",
+      )!;
+      const text = element.querySelector<HTMLElement>(
+        ".table-of-contents__link-text",
+      )!;
+      const bounds = element.getBoundingClientRect();
+      const navBounds = nav.getBoundingClientRect();
+      const y = bounds.top + bounds.height / 2;
+      const pathY = y - navBounds.top;
+      let low = 0;
+      let high = track.getTotalLength();
+      for (let index = 0; index < 20; index++) {
+        const middle = (low + high) / 2;
+        if (track.getPointAtLength(middle).y < pathY) {
+          low = middle;
+        } else {
+          high = middle;
+        }
+      }
+      const trackX =
+        navBounds.left + track.getPointAtLength((low + high) / 2).x;
+      const inverse = fill.getScreenCTM()!.inverse();
+      low = navBounds.left;
+      high = bounds.right;
+      for (let index = 0; index < 20; index++) {
+        const middle = (low + high) / 2;
+        if (
+          fill.isPointInFill(new DOMPoint(middle, y).matrixTransform(inverse))
+        ) {
+          high = middle;
+        } else {
+          low = middle;
+        }
+      }
+      return {
+        inset: text.getBoundingClientRect().left - high,
+        circuitGap:
+          high -
+          trackX -
+          Number.parseFloat(getComputedStyle(track).strokeWidth) / 2,
+      };
+    });
+    expect(spacing.inset).toBeCloseTo(14, 0);
+    expect(spacing.circuitGap).toBeCloseTo(4, 0);
   }
 });
 
@@ -238,7 +368,7 @@ test("Contents link text changes colour immediately on hover and press", async (
     await link.evaluate((element) => {
       const marker = element
         .closest("nav")!
-        .querySelector<SVGPathElement>(".contents-navigator__marker")!;
+        .querySelector<SVGPathElement>(".table-of-contents__marker")!;
       return (
         getComputedStyle(element).color === getComputedStyle(marker).stroke
       );
@@ -259,14 +389,23 @@ test("Contents links show a distinct pressed state while the mouse is held", asy
   const visualState = () =>
     link.evaluate((element) => {
       const style = getComputedStyle(element);
+      const background = element.querySelector<SVGElement>(
+        ".table-of-contents__link-background",
+      )!;
       return {
-        background: style.backgroundColor,
+        background:
+          style.backgroundColor === "rgba(0, 0, 0, 0)"
+            ? getComputedStyle(background).fill
+            : style.backgroundColor,
         outline: style.outlineStyle,
       };
     });
   const contrast = () =>
     link.evaluate((element) => {
       const style = getComputedStyle(element);
+      const background = element.querySelector<SVGElement>(
+        ".table-of-contents__link-background",
+      )!;
       const luminance = (color: string) => {
         const channels = color
           .match(/[\d.]+/g)!
@@ -281,10 +420,14 @@ test("Contents links show a distinct pressed state while the mouse is held", asy
         return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
       };
       const foreground = luminance(style.color);
-      const background = luminance(style.backgroundColor);
+      const backgroundColor =
+        style.backgroundColor === "rgba(0, 0, 0, 0)"
+          ? getComputedStyle(background).fill
+          : style.backgroundColor;
+      const backgroundLuminance = luminance(backgroundColor);
       return (
-        (Math.max(foreground, background) + 0.05) /
-        (Math.min(foreground, background) + 0.05)
+        (Math.max(foreground, backgroundLuminance) + 0.05) /
+        (Math.min(foreground, backgroundLuminance) + 0.05)
       );
     });
 
@@ -310,12 +453,12 @@ test("Wrapped contents links keep their circuit aligned after resizing", async (
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/cheat-sheet/");
   const contents = page.getByRole("navigation", { name: "Contents" });
-  await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+  await expect(contents).toHaveClass(/table-of-contents--adaptive/);
   const link = contents.getByRole("link", {
     name: "Heading 5 Heading 5 Heading 5 Heading 5",
     exact: true,
   });
-  const text = link.locator(".contents-navigator__link-text");
+  const text = link.locator(".table-of-contents__link-text");
   await expect(text).toHaveCSS("white-space", "normal");
   expect(
     await text.evaluate(
@@ -331,10 +474,10 @@ test("Wrapped contents links keep their circuit aligned after resizing", async (
       .poll(() =>
         contents.evaluate((root) => {
           const target = root.querySelector<HTMLElement>(
-            ".contents-navigator__link:focus",
+            ".table-of-contents__link:focus",
           );
           const marker = root.querySelector<SVGPathElement>(
-            ".contents-navigator__marker",
+            ".table-of-contents__marker",
           );
           if (!target || !marker) {
             return Number.POSITIVE_INFINITY;
@@ -353,12 +496,156 @@ test("Wrapped contents links keep their circuit aligned after resizing", async (
   }
 });
 
+test("The circuit aligns with the article edge and every heading depth", async ({
+  page,
+}) => {
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await expect(contents).toHaveClass(/table-of-contents--adaptive/);
+
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect
+      .poll(() =>
+        contents.evaluate((nav) => {
+          const track = nav.querySelector<SVGPathElement>(
+            ".table-of-contents__track",
+          )!;
+          const title = nav.querySelector<HTMLElement>(
+            ".table-of-contents__title",
+          )!;
+          const navBounds = nav.getBoundingClientRect();
+          const firstPoint = track.getPointAtLength(0);
+          const railEdge =
+            navBounds.left +
+            firstPoint.x -
+            Number.parseFloat(getComputedStyle(track).strokeWidth) / 2;
+          const links = [
+            ...nav.querySelectorAll<HTMLElement>(".table-of-contents__link"),
+          ].slice(0, 6);
+          if (
+            links.length < 6 ||
+            !links[5]!.textContent.startsWith("Heading 6")
+          ) {
+            return Number.POSITIVE_INFINITY;
+          }
+          const offsets = links.map((link) => {
+            const text = link.querySelector<HTMLElement>(
+              ".table-of-contents__link-text",
+            )!;
+            const bounds = link.getBoundingClientRect();
+            const y = bounds.top + bounds.height / 2 - navBounds.top;
+            let low = 0;
+            let high = track.getTotalLength();
+            for (let index = 0; index < 20; index++) {
+              const middle = (low + high) / 2;
+              if (track.getPointAtLength(middle).y < y) {
+                low = middle;
+              } else {
+                high = middle;
+              }
+            }
+            return (
+              text.getBoundingClientRect().left -
+              navBounds.left -
+              track.getPointAtLength((low + high) / 2).x
+            );
+          });
+          return Math.max(
+            Math.abs(title.getBoundingClientRect().left - railEdge),
+            ...offsets.map((offset) => Math.abs(offset - 20)),
+          );
+        }),
+      )
+      .toBeLessThan(0.5);
+  }
+});
+
+test("Deeply nested contents links retain hierarchy and interaction states", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await expect(contents).toHaveClass(/table-of-contents--adaptive/);
+  const link = contents.getByRole("link", {
+    name: "Heading 6 Heading 6 Heading 6 Heading 6",
+    exact: true,
+  });
+  expect(
+    await link.evaluate((element) => {
+      let depth = 0;
+      let list = element.closest("ul");
+      while (list) {
+        depth++;
+        list = list.parentElement?.closest("ul") ?? null;
+      }
+      return depth;
+    }),
+  ).toBe(6);
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme, forcedColors: "none" });
+    await link.hover();
+    const background = link.locator(".table-of-contents__link-background");
+    await expect(background).not.toHaveCSS("fill", "rgba(0, 0, 0, 0)");
+    expect(
+      await link.evaluate((element) => {
+        const path = element.querySelector<SVGPathElement>(
+          ".table-of-contents__link-background path",
+        )!;
+        const text = element.querySelector<HTMLElement>(
+          ".table-of-contents__link-text",
+        )!;
+        const bounds = element.getBoundingClientRect();
+        const edge = text.getBoundingClientRect().left - 14;
+        const y = bounds.top + bounds.height / 2;
+        const inverse = path.getScreenCTM()!.inverse();
+        const contains = (x: number) =>
+          path.isPointInFill(new DOMPoint(x, y).matrixTransform(inverse));
+        return contains(edge + 1) && !contains(edge - 1);
+      }),
+    ).toBe(true);
+    const hoverFill = await background.evaluate(
+      (element) => getComputedStyle(element).fill,
+    );
+    await page.mouse.down();
+    await expect(background).not.toHaveCSS("fill", hoverFill);
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await contents
+      .getByRole("link", { name: "Heading 5 Heading 5 Heading 5 Heading 5" })
+      .focus();
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(link).toHaveCSS("outline-style", "solid");
+    await link.hover();
+    await page.mouse.down();
+    await expect(link).toHaveCSS("outline-style", "dashed");
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    await expect(link).toHaveCSS("outline-style", "solid");
+  }
+  const layout = await contents.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    page: document.documentElement.scrollWidth,
+  }));
+  expect(layout.page).toBeLessThanOrEqual(layout.viewport);
+  await link.click();
+  await expect(page).toHaveURL(/#heading-6-heading-6-heading-6-heading-6$/);
+  await expect(
+    page.locator("#heading-6-heading-6-heading-6-heading-6"),
+  ).toBeInViewport();
+});
+
 test("Contents identifies the current heading while scrolling", async ({
   page,
 }) => {
   await page.goto("/css-general-rules-of-thumb/");
   const contents = page.getByRole("navigation", { name: "Contents" });
-  await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+  await expect(contents).toHaveClass(/table-of-contents--adaptive/);
   const heading = page.locator("#css-type-selectors");
   await heading.evaluate((element) => {
     window.scrollTo(

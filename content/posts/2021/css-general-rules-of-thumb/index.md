@@ -7,7 +7,7 @@ heroImage: "/images/hero/CSS-1600x900.png"
 date: "2021-04-20T12:24:00Z"
 dateModified: null
 published: true
-contentsNavigator: true
+tableOfContents: true
 categories:
   - "CSS"
 tags:

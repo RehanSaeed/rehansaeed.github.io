@@ -7,7 +7,7 @@ import remarkMath from "remark-math";
 import { tagPath } from "../../shared/utils/tag";
 import {
   contentImagePattern,
-  contentsToc,
+  buildTableOfContents,
   findEmailsOutsideCode,
   headings,
   normalizeVideoParagraphs,
@@ -196,7 +196,7 @@ export default defineNuxtModule({
       }),
     );
 
-    nuxt.hook("content:file:afterParse", async (event) => {
+    nuxt.hook("content:file:afterParse", (event) => {
       const { file, content, collection } = event;
       if (collection.name !== "posts" && collection.name !== "portfolio") {
         return;
@@ -222,8 +222,8 @@ export default defineNuxtModule({
         comments: [],
       };
       restoreKeptTags(body.value);
-      if (content.contentsNavigator) {
-        Object.assign(body, { toc: await contentsToc(body.value) });
+      if (content.tableOfContents) {
+        Object.assign(body, { toc: buildTableOfContents(body.value) });
       }
       normalizeVideoParagraphs(body.value);
       const fileDir = posix.dirname(toPosix(relative(contentDir, file.path)));

@@ -17,7 +17,7 @@ const schema = z.object({
   tags: z.array(z.string()),
   series: z.string().optional(),
   seriesOrder: z.number().optional(),
-  contentsNavigator: z.boolean().default(false),
+  tableOfContents: z.boolean().default(false),
   rawbody: z.string(),
   robots: defineRobotsSchema(),
   sitemap: defineSitemapSchema({

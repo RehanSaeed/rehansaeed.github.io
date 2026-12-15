@@ -7,7 +7,7 @@ heroImage: "/images/hero/NGINX-1366x768.png"
 date: "2016-08-21"
 dateModified: null
 published: true
-contentsNavigator: true
+tableOfContents: true
 categories:
   - "ASP.NET"
 tags:

@@ -1,7 +1,7 @@
 import { posix } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { visit } from "unist-util-visit";
-import type { MDCNode, Toc } from "@nuxtjs/mdc";
+import type { Toc, TocLink } from "@nuxtjs/mdc";
 import { keepTagPrefix } from "./markdown";
 import { contentImagesBaseURL } from "./paths";
 import { stripFrontMatter } from "./scan";
@@ -125,16 +125,10 @@ export function headings(markdown: string): { depth: number; value: string }[] {
   return result;
 }
 
-/** Generate Nuxt's TOC from restored headings while preserving their IDs and relative depth. */
-export async function contentsToc(
-  nodes: MinimarkNode[] | undefined,
-): Promise<Toc> {
-  const { generateToc } = await import("@nuxtjs/mdc/runtime/parser/toc");
-  const children: MDCNode[] = [];
-  const depths = (nodes ?? [])
-    .filter((node) => typeof node !== "string" && /^h[1-6]$/.test(node[0]))
-    .map((node) => Number(node[0][1]));
-  const firstDepth = Math.min(...depths);
+/** Build a Nuxt-compatible TOC from restored headings, including all six levels. */
+export function buildTableOfContents(nodes: MinimarkNode[] | undefined): Toc {
+  const links: TocLink[] = [];
+  const ancestors: TocLink[] = [];
   for (const node of nodes ?? []) {
     if (typeof node === "string" || !/^h[1-6]$/.test(node[0])) {
       continue;
@@ -148,17 +142,23 @@ export async function contentsToc(
     }
     const text: string[] = [];
     collectText(label.slice(2) as MinimarkNode[], text);
-    children.push({
-      type: "element",
-      tag: `h${Math.min(6, Number(node[0][1]) - firstDepth + 2)}`,
-      props: { id },
-      children: [{ type: "text", value: text.join("") }],
-    });
+    const link: TocLink = {
+      id,
+      depth: Number(node[0][1]),
+      text: text.join(""),
+    };
+    while (ancestors.length && ancestors.at(-1)!.depth >= link.depth) {
+      ancestors.pop();
+    }
+    const parent = ancestors.at(-1);
+    if (parent) {
+      (parent.children ??= []).push(link);
+    } else {
+      links.push(link);
+    }
+    ancestors.push(link);
   }
-  return generateToc(
-    { type: "root", children },
-    { title: "", depth: 5, searchDepth: 2, links: [] },
-  );
+  return { title: "", depth: 6, searchDepth: 2, links };
 }
 
 export const contentImagePattern = /\.(png|jpe?g|gif|svg|webp|avif)$/i;

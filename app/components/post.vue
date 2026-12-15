@@ -20,8 +20,8 @@
         :preload="{ fetchPriority: 'high' }" />
     </header>
 
-    <u-contents-navigator
-      v-if="showContentsNavigator"
+    <u-table-of-contents
+      v-if="showTableOfContents"
       :links="post.body.toc?.links ?? []" />
 
     <ContentRenderer
@@ -63,17 +63,16 @@ const props = defineProps({
         | "title"
         | "tags"
         | "heroImage"
-        | "contentsNavigator"
+        | "tableOfContents"
       >
     >,
     required: true,
   },
 });
 const imageMeta = computed(() => getImageMetadata(props.post.heroImage));
-const showContentsNavigator = computed(
+const showTableOfContents = computed(
   () =>
-    props.post.contentsNavigator &&
-    (props.post.body.toc?.links.length ?? 0) > 0,
+    props.post.tableOfContents && (props.post.body.toc?.links.length ?? 0) > 0,
 );
 </script>
 
