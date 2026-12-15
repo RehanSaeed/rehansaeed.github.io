@@ -25,6 +25,89 @@ test("Opt-in contents links navigate to article headings", async ({ page }) => {
   ).toHaveCount(0);
 });
 
+test("Contents stays expanded without an internal scrollbar", async ({
+  page,
+}) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/css-general-rules-of-thumb/");
+    const contents = page.getByRole("navigation", { name: "Contents" });
+    await expect(contents.getByRole("button")).toHaveCount(0);
+    await expect(
+      contents.getByRole("link", { name: "Closing Thoughts" }),
+    ).toBeVisible();
+    const layout = await contents.evaluate((element) => {
+      const content = [
+        ...element.querySelectorAll<HTMLElement>(
+          ".contents-navigator__content",
+        ),
+      ].find((item) => getComputedStyle(item).display !== "none");
+      if (!content) {
+        throw new Error("Visible contents list not found");
+      }
+      return {
+        rootOverflow: getComputedStyle(element).overflowY,
+        contentOverflow: getComputedStyle(content).overflowY,
+        rootHeight: element.clientHeight,
+        rootScrollHeight: element.scrollHeight,
+        contentHeight: content.clientHeight,
+        contentScrollHeight: content.scrollHeight,
+      };
+    });
+    expect(layout.rootOverflow).toBe("visible");
+    expect(layout.contentOverflow).toBe("visible");
+    expect(layout.rootScrollHeight).toBeLessThanOrEqual(layout.rootHeight + 1);
+    expect(layout.contentScrollHeight).toBeLessThanOrEqual(
+      layout.contentHeight + 1,
+    );
+  }
+});
+
+test("The circuit highlight follows hovered and focused links", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/css-general-rules-of-thumb/");
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  const first = contents.getByRole("link", { name: "Standards", exact: true });
+  const last = contents.getByRole("link", { name: "Closing Thoughts" });
+  const marker = () =>
+    contents.evaluate((element) => {
+      const line = [
+        ...element.querySelectorAll<HTMLElement>(".contents-navigator__line"),
+      ].find((item) => item.getClientRects().length > 0);
+      if (!line) {
+        throw new Error("Visible circuit line not found");
+      }
+      const style = getComputedStyle(line, "::after");
+      return { top: Number.parseFloat(style.top), opacity: style.opacity };
+    });
+
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await first.hover();
+    expect((await marker()).opacity).toBe("1");
+  }).toPass({ timeout: 30_000 });
+  await last.hover();
+  await expect.poll(async () => (await marker()).top).toBeGreaterThan(50);
+  const expected = await last.evaluate((link) => {
+    const content = link.closest(".contents-navigator__content");
+    const line = content?.querySelector(
+      ".contents-navigator__line",
+    )?.parentElement;
+    if (!line) {
+      throw new Error("Circuit line not found");
+    }
+    return link.getBoundingClientRect().top - line.getBoundingClientRect().top;
+  });
+  await expect
+    .poll(async () => Math.abs((await marker()).top - expected))
+    .toBeLessThan(2);
+  await first.focus();
+  await expect.poll(async () => (await marker()).top).toBeLessThan(2);
+});
+
 for (const { path, link, fragment } of [
   {
     path: "/gitattributes-best-practices/",
