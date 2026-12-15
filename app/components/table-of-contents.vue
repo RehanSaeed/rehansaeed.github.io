@@ -713,6 +713,11 @@ onBeforeUnmount(() => {
     forced-color-adjust: none;
   }
 
+  .table-of-contents__link-text {
+    background-color: inherit;
+    forced-color-adjust: none;
+  }
+
   .table-of-contents__link:hover,
   .table-of-contents__link:focus-visible {
     background-color: Highlight;

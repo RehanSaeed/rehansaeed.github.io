@@ -1,4 +1,16 @@
 import { expect, test } from "./fixtures";
+import type { Locator } from "@playwright/test";
+
+const hasMatchingTextBackground = (link: Locator) =>
+  link.evaluate((element) => {
+    const text = element.querySelector<HTMLElement>(
+      ".table-of-contents__link-text",
+    )!;
+    return (
+      getComputedStyle(text).backgroundColor ===
+      getComputedStyle(element).backgroundColor
+    );
+  });
 
 test("Opt-in contents links navigate to article headings", async ({ page }) => {
   await page.goto("/css-general-rules-of-thumb/");
@@ -210,6 +222,7 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       await expect.poll(matchesHighlight).toBe(true);
       await page.emulateMedia({ forcedColors: "active" });
       await expect(first).toHaveCSS("outline-style", "solid");
+      await expect.poll(() => hasMatchingTextBackground(first)).toBe(true);
       await page.emulateMedia({ forcedColors: "none" });
       await first.blur();
     }
@@ -624,6 +637,7 @@ test("Deeply nested contents links retain hierarchy and interaction states", asy
     await link.hover();
     await page.mouse.down();
     await expect(link).toHaveCSS("outline-style", "dashed");
+    await expect.poll(() => hasMatchingTextBackground(link)).toBe(true);
     await page.mouse.move(0, 0);
     await page.mouse.up();
     await expect(link).toHaveCSS("outline-style", "solid");
