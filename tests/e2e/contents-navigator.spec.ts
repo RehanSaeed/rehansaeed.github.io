@@ -80,40 +80,106 @@ test("The circuit highlight follows hovered and focused links", async ({
   const contents = page.getByRole("navigation", { name: "Contents" });
   const first = contents.getByRole("link", { name: "Standards", exact: true });
   const last = contents.getByRole("link", { name: "Closing Thoughts" });
-  const marker = () =>
-    contents.evaluate((element) => {
-      const line = [
-        ...element.querySelectorAll<HTMLElement>(".contents-navigator__line"),
-      ].find((item) => item.getClientRects().length > 0);
-      if (!line) {
-        throw new Error("Visible circuit line not found");
-      }
-      const style = getComputedStyle(line, "::after");
-      return { top: Number.parseFloat(style.top), opacity: style.opacity };
+  const marker = contents.locator(".contents-navigator__marker");
+  await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+  const markerTop = () =>
+    marker.evaluate((element) => {
+      const path = element as SVGPathElement;
+      const offset = Number.parseFloat(getComputedStyle(path).strokeDashoffset);
+      return path.getPointAtLength(-offset).y;
     });
 
-  await expect(async () => {
-    await page.mouse.move(0, 0);
-    await first.hover();
-    expect((await marker()).opacity).toBe("1");
-  }).toPass({ timeout: 30_000 });
+  await first.hover();
+  await expect(marker).toHaveCSS("opacity", "1");
+  const firstTop = await first.evaluate(
+    (link) =>
+      link.getBoundingClientRect().top -
+      link.closest("nav")!.getBoundingClientRect().top,
+  );
+  await expect
+    .poll(async () => Math.abs((await markerTop()) - firstTop))
+    .toBeLessThan(2);
   await last.hover();
-  await expect.poll(async () => (await marker()).top).toBeGreaterThan(50);
   const expected = await last.evaluate((link) => {
-    const content = link.closest(".contents-navigator__content");
-    const line = content?.querySelector(
-      ".contents-navigator__line",
-    )?.parentElement;
-    if (!line) {
-      throw new Error("Circuit line not found");
-    }
-    return link.getBoundingClientRect().top - line.getBoundingClientRect().top;
+    return (
+      link.getBoundingClientRect().top -
+      link.closest("nav")!.getBoundingClientRect().top
+    );
   });
   await expect
-    .poll(async () => Math.abs((await marker()).top - expected))
+    .poll(async () => Math.abs((await markerTop()) - expected))
     .toBeLessThan(2);
   await first.focus();
-  await expect.poll(async () => (await marker()).top).toBeLessThan(2);
+  await expect
+    .poll(async () => Math.abs((await markerTop()) - firstTop))
+    .toBeLessThan(2);
+});
+
+test("Wrapped contents links keep their circuit aligned after resizing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/cheat-sheet/");
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+  const link = contents.getByRole("link", {
+    name: "Heading 5 Heading 5 Heading 5 Heading 5",
+    exact: true,
+  });
+  const text = link.locator(".contents-navigator__link-text");
+  await expect(text).toHaveCSS("white-space", "normal");
+  expect(
+    await text.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true);
+  expect((await link.boundingBox())!.height).toBeGreaterThan(28);
+
+  for (const width of [320, 1280, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await link.focus();
+    await expect
+      .poll(() =>
+        contents.evaluate((root) => {
+          const target = root.querySelector<HTMLElement>(
+            ".contents-navigator__link:focus",
+          );
+          const marker = root.querySelector<SVGPathElement>(
+            ".contents-navigator__marker",
+          );
+          if (!target || !marker) {
+            return Number.POSITIVE_INFINITY;
+          }
+          const offset = Number.parseFloat(
+            getComputedStyle(marker).strokeDashoffset,
+          );
+          return Math.abs(
+            marker.getPointAtLength(-offset).y -
+              (target.getBoundingClientRect().top -
+                root.getBoundingClientRect().top),
+          );
+        }),
+      )
+      .toBeLessThan(2);
+  }
+});
+
+test("Contents identifies the current heading while scrolling", async ({
+  page,
+}) => {
+  await page.goto("/css-general-rules-of-thumb/");
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await expect(contents).toHaveClass(/contents-navigator--adaptive/);
+  const heading = page.locator("#css-type-selectors");
+  await heading.evaluate((element) => {
+    window.scrollTo(
+      0,
+      window.scrollY + element.getBoundingClientRect().top - 100,
+    );
+  });
+  await expect(
+    contents.getByRole("link", { name: "CSS Type Selectors", exact: true }),
+  ).toHaveAttribute("aria-current", "location");
 });
 
 for (const { path, link, fragment } of [
