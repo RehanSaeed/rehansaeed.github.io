@@ -125,6 +125,154 @@ interface CircuitSegment {
   control?: CircuitPoint;
 }
 
+const measureRows = (
+  links: HTMLElement[],
+  rootRect: DOMRect,
+  halfStroke: number,
+  rtl: boolean,
+): CircuitRow[] => {
+  const firstBounds = links[0]!.getBoundingClientRect();
+  const firstStart = rtl
+    ? rootRect.right - firstBounds.right
+    : firstBounds.left - rootRect.left;
+  return links.map((link) => {
+    const bounds = link.getBoundingClientRect();
+    const start = rtl
+      ? rootRect.right - bounds.right
+      : bounds.left - rootRect.left;
+    return {
+      link,
+      id: link.getAttribute("href")?.slice(1) ?? "",
+      top: bounds.top - rootRect.top,
+      bottom: bounds.bottom - rootRect.top,
+      x: halfStroke + start - firstStart,
+    };
+  });
+};
+
+const circuitPoints = (rows: CircuitRow[], bend: number): CircuitPoint[] => {
+  const points = [{ x: rows[0]!.x, y: rows[0]!.top }];
+  for (const [index, row] of rows.entries()) {
+    if (index && rows[index - 1]!.x !== row.x) {
+      points.push({
+        x: row.x,
+        y: row.top + Math.min(bend, (row.bottom - row.top) / 2),
+      });
+    }
+    const next = rows[index + 1];
+    points.push({
+      x: row.x,
+      y:
+        row.bottom -
+        (next && next.x !== row.x
+          ? Math.min(bend, (row.bottom - row.top) / 2)
+          : 0),
+    });
+  }
+  return points;
+};
+
+const createCircuit = (points: CircuitPoint[], radius: number) => {
+  let path = `M ${points[0]!.x} ${points[0]!.y}`;
+  let cursor = points[0]!;
+  const segments: CircuitSegment[] = [];
+  const lineTo = (end: CircuitPoint) => {
+    path += ` L ${end.x} ${end.y}`;
+    segments.push({ start: cursor, end });
+    cursor = end;
+  };
+  const curveTo = (control: CircuitPoint, end: CircuitPoint) => {
+    path += ` Q ${control.x} ${control.y} ${end.x} ${end.y}`;
+    segments.push({ start: cursor, control, end });
+    cursor = end;
+  };
+  for (let index = 1; index < points.length - 1; index++) {
+    const previous = points[index - 1]!;
+    const point = points[index]!;
+    const next = points[index + 1]!;
+    const before = Math.hypot(point.x - previous.x, point.y - previous.y);
+    const after = Math.hypot(next.x - point.x, next.y - point.y);
+    const distance = Math.min(radius, before / 2, after / 2);
+    if (!distance) {
+      lineTo(point);
+      continue;
+    }
+    lineTo({
+      x: point.x + ((previous.x - point.x) * distance) / before,
+      y: point.y + ((previous.y - point.y) * distance) / before,
+    });
+    curveTo(point, {
+      x: point.x + ((next.x - point.x) * distance) / after,
+      y: point.y + ((next.y - point.y) * distance) / after,
+    });
+  }
+  lineTo(points.at(-1)!);
+  return { path, segments };
+};
+
+const circuitXAt = (segments: CircuitSegment[], y: number): number => {
+  const segment = segments.find((item) => item.end.y >= y) ?? segments.at(-1)!;
+  const { start, end, control } = segment;
+  if (!control) {
+    const progress = end.y === start.y ? 0 : (y - start.y) / (end.y - start.y);
+    return start.x + (end.x - start.x) * progress;
+  }
+  let low = 0;
+  let high = 1;
+  for (let index = 0; index < 16; index++) {
+    const middle = (low + high) / 2;
+    const inverse = 1 - middle;
+    const pointY =
+      inverse * inverse * start.y +
+      2 * inverse * middle * control.y +
+      middle * middle * end.y;
+    if (pointY < y) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  const progress = (low + high) / 2;
+  const inverse = 1 - progress;
+  return (
+    inverse * inverse * start.x +
+    2 * inverse * progress * control.x +
+    progress * progress * end.x
+  );
+};
+
+const createBackgrounds = (
+  rows: CircuitRow[],
+  segments: CircuitSegment[],
+  rootRect: DOMRect,
+  halfStroke: number,
+  radius: number,
+  rtl: boolean,
+) =>
+  Object.fromEntries(
+    rows.map((row) => {
+      const bounds = row.link.getBoundingClientRect();
+      const extension = row.x - halfStroke;
+      const corner = Math.min(radius, (row.bottom - row.top) / 2);
+      const xAt = (y: number) => circuitXAt(segments, y);
+      const topX = xAt(row.top);
+      const bottomX = xAt(row.bottom);
+      let path = `M ${topX + corner} ${row.top} L ${rootRect.width} ${row.top} L ${rootRect.width} ${row.bottom} L ${bottomX + corner} ${row.bottom}`;
+      path += ` Q ${bottomX} ${row.bottom} ${xAt(row.bottom - corner)} ${row.bottom - corner}`;
+      for (let y = row.bottom - corner - 2; y > row.top + corner; y -= 2) {
+        path += ` L ${xAt(y)} ${y}`;
+      }
+      path += ` L ${xAt(row.top + corner)} ${row.top + corner} Q ${topX} ${row.top} ${topX + corner} ${row.top} Z`;
+      return [
+        row.id,
+        {
+          bounds: `${bounds.left - rootRect.left - (rtl ? 0 : extension)} ${row.top} ${bounds.width + extension} ${bounds.height}`,
+          path,
+        },
+      ];
+    }),
+  );
+
 const tableOfContents = useTemplateRef<HTMLElement>("tableOfContents");
 const marker = useTemplateRef<SVGPathElement>("marker");
 const reducedMotion = usePreferredReducedMotion();
@@ -220,146 +368,34 @@ const updateCircuit = async () => {
     ".table-of-contents__track",
   )!;
   const halfStroke = Number.parseFloat(getComputedStyle(track).strokeWidth) / 2;
-  const x = halfStroke;
   const rtl = getComputedStyle(root).direction === "rtl";
   const gap =
     Number.parseFloat(
       getComputedStyle(root).getPropertyValue("--table-of-contents-gap"),
     ) + halfStroke;
   const bend = rem * 0.375;
-  const firstBounds = links[0]!.getBoundingClientRect();
-  const firstStart = rtl
-    ? rootRect.right - firstBounds.right
-    : firstBounds.left - rootRect.left;
-  const nextRows = links.map((link) => {
-    const bounds = link.getBoundingClientRect();
-    const start = rtl
-      ? rootRect.right - bounds.right
-      : bounds.left - rootRect.left;
-    return {
-      link,
-      id: link.getAttribute("href")?.slice(1) ?? "",
-      top: bounds.top - rootRect.top,
-      bottom: bounds.bottom - rootRect.top,
-      x: x + start - firstStart,
-    };
-  });
-  const points = [{ x: nextRows[0]!.x, y: nextRows[0]!.top }];
-  for (const [index, row] of nextRows.entries()) {
-    if (index && nextRows[index - 1]!.x !== row.x) {
-      points.push({
-        x: row.x,
-        y: row.top + Math.min(bend, (row.bottom - row.top) / 2),
-      });
-    }
-    const next = nextRows[index + 1];
-    points.push({
-      x: row.x,
-      y:
-        row.bottom -
-        (next && next.x !== row.x
-          ? Math.min(bend, (row.bottom - row.top) / 2)
-          : 0),
-    });
-  }
   const radius = Number.parseFloat(
     getComputedStyle(links[0]!).borderTopLeftRadius,
   );
-  let d = `M ${points[0]!.x} ${points[0]!.y}`;
-  let cursor = points[0]!;
-  const segments: CircuitSegment[] = [];
-  const lineTo = (end: CircuitPoint) => {
-    d += ` L ${end.x} ${end.y}`;
-    segments.push({ start: cursor, end });
-    cursor = end;
-  };
-  const curveTo = (control: CircuitPoint, end: CircuitPoint) => {
-    d += ` Q ${control.x} ${control.y} ${end.x} ${end.y}`;
-    segments.push({ start: cursor, control, end });
-    cursor = end;
-  };
-  for (let index = 1; index < points.length - 1; index++) {
-    const previous = points[index - 1]!;
-    const point = points[index]!;
-    const next = points[index + 1]!;
-    const before = Math.hypot(point.x - previous.x, point.y - previous.y);
-    const after = Math.hypot(next.x - point.x, next.y - point.y);
-    const distance = Math.min(radius, before / 2, after / 2);
-    if (!distance) {
-      lineTo(point);
-      continue;
-    }
-    lineTo({
-      x: point.x + ((previous.x - point.x) * distance) / before,
-      y: point.y + ((previous.y - point.y) * distance) / before,
-    });
-    curveTo(point, {
-      x: point.x + ((next.x - point.x) * distance) / after,
-      y: point.y + ((next.y - point.y) * distance) / after,
-    });
-  }
-  const last = points.at(-1)!;
-  lineTo(last);
-  const xAt = (y: number) => {
-    const segment =
-      segments.find((item) => item.end.y >= y) ?? segments.at(-1)!;
-    const { start, end, control } = segment;
-    if (!control) {
-      const progress =
-        end.y === start.y ? 0 : (y - start.y) / (end.y - start.y);
-      return start.x + (end.x - start.x) * progress;
-    }
-    let low = 0;
-    let high = 1;
-    for (let index = 0; index < 16; index++) {
-      const middle = (low + high) / 2;
-      const inverse = 1 - middle;
-      const pointY =
-        inverse * inverse * start.y +
-        2 * inverse * middle * control.y +
-        middle * middle * end.y;
-      if (pointY < y) {
-        low = middle;
-      } else {
-        high = middle;
-      }
-    }
-    const progress = (low + high) / 2;
-    const inverse = 1 - progress;
-    return (
-      inverse * inverse * start.x +
-      2 * inverse * progress * control.x +
-      progress * progress * end.x
-    );
-  };
-  backgrounds.value = Object.fromEntries(
-    nextRows.map((row) => {
-      const bounds = row.link.getBoundingClientRect();
-      const extension = row.x - x;
-      const corner = Math.min(radius, (row.bottom - row.top) / 2);
-      const topX = xAt(row.top);
-      const bottomX = xAt(row.bottom);
-      let path = `M ${topX + corner} ${row.top} L ${rootRect.width} ${row.top} L ${rootRect.width} ${row.bottom} L ${bottomX + corner} ${row.bottom}`;
-      path += ` Q ${bottomX} ${row.bottom} ${xAt(row.bottom - corner)} ${row.bottom - corner}`;
-      for (let y = row.bottom - corner - 2; y > row.top + corner; y -= 2) {
-        path += ` L ${xAt(y)} ${y}`;
-      }
-      path += ` L ${xAt(row.top + corner)} ${row.top + corner} Q ${topX} ${row.top} ${topX + corner} ${row.top} Z`;
-      return [
-        row.id,
-        {
-          bounds: `${bounds.left - rootRect.left - (rtl ? 0 : extension)} ${row.top} ${bounds.width + extension} ${bounds.height}`,
-          path,
-        },
-      ];
-    }),
+  const nextRows = measureRows(links, rootRect, halfStroke, rtl);
+  const { path, segments } = createCircuit(
+    circuitPoints(nextRows, bend),
+    radius,
+  );
+  backgrounds.value = createBackgrounds(
+    nextRows,
+    segments,
+    rootRect,
+    halfStroke,
+    radius,
+    rtl,
   );
   backgroundTransform.value = rtl
     ? `translate(${rootRect.width} 0) scale(-1 1) translate(${gap} 0)`
     : `translate(${gap} 0)`;
   rows.value = nextRows;
   circuitHeight.value = root.clientHeight;
-  circuitPath.value = d;
+  circuitPath.value = path;
   await nextTick();
   animateToLink(pointerLink ?? focusedLink ?? currentHeadingLink(), true);
 };
@@ -521,7 +557,6 @@ onBeforeUnmount(() => {
 }
 
 .table-of-contents__content {
-  overflow: visible;
   padding-inline-start: calc(
     var(--global-border-width-3) + var(--table-of-contents-gap)
   );
@@ -589,9 +624,7 @@ onBeforeUnmount(() => {
     var(--global-space-fixed-2);
   position: relative;
   text-decoration: none;
-  transition:
-    opacity var(--global-duration-1) var(--ease-in-out-cubic),
-    text-decoration-color var(--global-duration-3) var(--ease-in-out-cubic);
+  transition: opacity var(--global-duration-1) var(--ease-in-out-cubic);
 }
 
 .table-of-contents__link-background {
@@ -641,10 +674,12 @@ onBeforeUnmount(() => {
 }
 
 @media (forced-colors: none) {
-  .table-of-contents--adaptive .table-of-contents__link:hover,
-  .table-of-contents--adaptive .table-of-contents__link:focus-visible,
   .table-of-contents--adaptive
-    .table-of-contents__link.table-of-contents__link--pressed {
+    .table-of-contents__link:is(
+      :hover,
+      :focus-visible,
+      .table-of-contents__link--pressed
+    ) {
     background-color: transparent;
   }
 
