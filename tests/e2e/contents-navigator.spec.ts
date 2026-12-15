@@ -120,7 +120,7 @@ test("The circuit highlight follows hovered and focused links", async ({
     .toBeLessThan(2);
 });
 
-test("Contents labels sit near the circuit and show a clear focus indicator", async ({
+test("Contents labels have space from the circuit and clear hover and focus states", async ({
   page,
 }) => {
   for (const width of [320, 1280]) {
@@ -162,31 +162,35 @@ test("Contents labels sit near the circuit and show a clear focus indicator", as
           Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
         );
       });
-      expect(gap).toBeGreaterThan(0);
-      expect(gap).toBeLessThan(1);
+      expect(gap).toBeGreaterThan(1);
+      expect(gap).toBeLessThan(1.5);
     }
 
     const first = contents.getByRole("link", {
       name: "Standards",
       exact: true,
     });
+    const matchesHighlight = () =>
+      first.evaluate((element) => {
+        const marker = element
+          .closest("nav")!
+          .querySelector<SVGPathElement>(".contents-navigator__marker")!;
+        return (
+          getComputedStyle(element).color === getComputedStyle(marker).stroke
+        );
+      });
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.mouse.move(0, 0);
       await first.hover();
       await expect(first).toHaveCSS("text-decoration-line", "none");
       await expect(first).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-      await expect
-        .poll(() =>
-          first.evaluate(
-            (element) =>
-              getComputedStyle(element).color ===
-              getComputedStyle(document.body).color,
-          ),
-        )
-        .toBe(true);
+      await expect.poll(matchesHighlight).toBe(true);
       await first.focus();
+      await page.mouse.move(0, 0);
       await expect(first).toHaveCSS("outline-style", "solid");
+      await expect(first).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect.poll(matchesHighlight).toBe(true);
       await page.emulateMedia({ forcedColors: "active" });
       await expect(first).toHaveCSS("outline-style", "solid");
       await page.emulateMedia({ forcedColors: "none" });

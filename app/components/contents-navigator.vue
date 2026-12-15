@@ -350,7 +350,9 @@ onBeforeUnmount(() => {
 
 .contents-navigator__content {
   overflow: visible;
-  padding-inline-start: var(--global-space-fixed-4);
+  padding-inline-start: calc(
+    var(--global-space-fixed-4) + var(--global-space-fixed-2)
+  );
 }
 
 .contents-navigator__circuit {
@@ -424,7 +426,7 @@ onBeforeUnmount(() => {
 .contents-navigator__link:hover,
 .contents-navigator__link:focus-visible {
   background-color: var(--global-border-color);
-  color: var(--global-body-color);
+  color: var(--global-link-color);
   opacity: 1;
 }
 
