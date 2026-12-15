@@ -27,6 +27,7 @@ export default defineNuxtConfig({
 
   modules: [
     "@nuxt/content",
+    "@nuxt/ui",
     "@nuxt/icon",
     "@nuxt/image",
     "@nuxt/scripts",
@@ -42,6 +43,14 @@ export default defineNuxtConfig({
   colorMode: {
     storageKey: "theme",
     dataValue: "theme",
+  },
+
+  ui: {
+    prefix: "Ui",
+    prose: false,
+    fonts: false,
+    colorMode: false,
+    theme: { prefix: "tw" },
   },
 
   eslint: {
@@ -62,7 +71,7 @@ export default defineNuxtConfig({
     clientBundle: {
       scan: false,
       includeCustomCollections: true,
-      sizeLimitKb: 48,
+      sizeLimitKb: 50,
       icons: [
         "fa-solid:play",
         "fa-solid:pause",
@@ -375,7 +384,7 @@ export default defineNuxtConfig({
     },
   ],
 
-  css: ["~/assets/style/index.scss"],
+  css: ["~/assets/style/nuxt-ui.css", "~/assets/style/index.scss"],
 
   app: {
     viewTransition: true,

@@ -51,6 +51,7 @@ const { data } = await useAsyncData(`post-${permalink}`, () =>
       "author",
       "body",
       "comments",
+      "contentsNavigator",
       "date",
       "dateModified",
       "description",

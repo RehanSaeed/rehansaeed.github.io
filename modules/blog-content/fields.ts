@@ -1,6 +1,8 @@
 import { posix } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { visit } from "unist-util-visit";
+import { generateToc } from "@nuxtjs/mdc/runtime/parser/toc";
+import type { MDCNode, Toc } from "@nuxtjs/mdc";
 import { keepTagPrefix } from "./markdown";
 import { contentImagesBaseURL } from "./paths";
 import { stripFrontMatter } from "./scan";
@@ -122,6 +124,39 @@ export function headings(markdown: string): { depth: number; value: string }[] {
     result.push({ depth: node.depth, value });
   });
   return result;
+}
+
+/** Generate Nuxt's TOC from restored headings while preserving their IDs and relative depth. */
+export function contentsToc(nodes: MinimarkNode[] | undefined): Toc {
+  const children: MDCNode[] = [];
+  const depths = (nodes ?? [])
+    .filter((node) => typeof node !== "string" && /^h[1-6]$/.test(node[0]))
+    .map((node) => Number(node[0][1]));
+  const firstDepth = Math.min(...depths);
+  for (const node of nodes ?? []) {
+    if (typeof node === "string" || !/^h[1-6]$/.test(node[0])) {
+      continue;
+    }
+    const id = node[1].id;
+    const label = node[2];
+    if (typeof id !== "string" || !Array.isArray(label)) {
+      throw new Error(
+        "Cannot build contents: a heading is missing its ID or text.",
+      );
+    }
+    const text: string[] = [];
+    collectText(label.slice(2) as MinimarkNode[], text);
+    children.push({
+      type: "element",
+      tag: `h${Math.min(6, Number(node[0][1]) - firstDepth + 2)}`,
+      props: { id },
+      children: [{ type: "text", value: text.join("") }],
+    });
+  }
+  return generateToc(
+    { type: "root", children },
+    { title: "", depth: 5, searchDepth: 2, links: [] },
+  );
 }
 
 export const contentImagePattern = /\.(png|jpe?g|gif|svg|webp|avif)$/i;

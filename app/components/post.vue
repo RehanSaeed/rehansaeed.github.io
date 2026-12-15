@@ -20,6 +20,10 @@
         :preload="{ fetchPriority: 'high' }" />
     </header>
 
+    <u-contents-navigator
+      v-if="showContentsNavigator"
+      :links="post.body.toc?.links ?? []" />
+
     <ContentRenderer
       class="post__content e-content"
       :components="{ figure: ProseFigure }"
@@ -53,13 +57,24 @@ const props = defineProps({
     type: Object as PropType<
       Pick<
         PostsCollectionItem,
-        "body" | "stem" | "extension" | "title" | "tags" | "heroImage"
+        | "body"
+        | "stem"
+        | "extension"
+        | "title"
+        | "tags"
+        | "heroImage"
+        | "contentsNavigator"
       >
     >,
     required: true,
   },
 });
 const imageMeta = computed(() => getImageMetadata(props.post.heroImage));
+const showContentsNavigator = computed(
+  () =>
+    props.post.contentsNavigator &&
+    (props.post.body.toc?.links.length ?? 0) > 0,
+);
 </script>
 
 <style lang="scss">
