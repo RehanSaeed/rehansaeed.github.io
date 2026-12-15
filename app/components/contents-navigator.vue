@@ -179,7 +179,14 @@ const updateCircuit = async () => {
     getComputedStyle(document.documentElement).fontSize,
   );
   const x = rem * 0.625 + 0.5;
-  const nestedX = x + rem * 0.625;
+  const nestedList = root.querySelector<HTMLElement>(
+    ".contents-navigator__list .contents-navigator__list",
+  );
+  const nestedX =
+    x +
+    (nestedList
+      ? Number.parseFloat(getComputedStyle(nestedList).paddingInlineStart)
+      : 0);
   const bend = rem * 0.375;
   const nextRows = links.map((link) => {
     const bounds = link.getBoundingClientRect();
@@ -396,9 +403,7 @@ onBeforeUnmount(() => {
 }
 
 .contents-navigator__list .contents-navigator__list {
-  padding-inline-start: calc(
-    var(--global-space-fixed-4) - var(--global-space-fixed-2)
-  );
+  padding-inline-start: calc(var(--global-space-fixed-4) * 0.875);
 }
 
 .contents-navigator__list .contents-navigator__item {

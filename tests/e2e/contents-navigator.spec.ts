@@ -130,6 +130,7 @@ test("Contents labels have space from the circuit and clear hover and focus stat
     const contents = page.getByRole("navigation", { name: "Contents" });
     await expect(contents).toHaveClass(/contents-navigator--adaptive/);
 
+    const gaps: number[] = [];
     for (const name of ["Standards", "CSS Type Selectors"]) {
       const link = contents.getByRole("link", { name, exact: true });
       const gap = await link.evaluate((element) => {
@@ -164,7 +165,20 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       });
       expect(gap).toBeGreaterThan(1);
       expect(gap).toBeLessThan(1.5);
+      gaps.push(gap);
     }
+    expect(Math.abs(gaps[0]! - gaps[1]!)).toBeLessThan(0.05);
+    const indent = await contents.evaluate((element) => {
+      const links = element.querySelectorAll<HTMLElement>(
+        ".contents-navigator__link-text",
+      );
+      return (
+        (links[1]!.getBoundingClientRect().left -
+          links[0]!.getBoundingClientRect().left) /
+        Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+      );
+    });
+    expect(indent).toBeCloseTo(0.875, 2);
 
     const first = contents.getByRole("link", {
       name: "Standards",
