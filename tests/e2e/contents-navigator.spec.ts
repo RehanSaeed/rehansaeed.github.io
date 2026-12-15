@@ -170,13 +170,28 @@ test("Contents labels sit near the circuit and show a clear focus indicator", as
       name: "Standards",
       exact: true,
     });
-    await first.hover();
-    await expect(first).toHaveCSS("text-decoration-line", "underline");
-    await expect(first).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await first.focus();
-    await expect(first).toHaveCSS("outline-style", "solid");
-    await page.emulateMedia({ forcedColors: "active" });
-    await expect(first).toHaveCSS("outline-style", "solid");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.mouse.move(0, 0);
+      await first.hover();
+      await expect(first).toHaveCSS("text-decoration-line", "none");
+      await expect(first).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect
+        .poll(() =>
+          first.evaluate(
+            (element) =>
+              getComputedStyle(element).color ===
+              getComputedStyle(document.body).color,
+          ),
+        )
+        .toBe(true);
+      await first.focus();
+      await expect(first).toHaveCSS("outline-style", "solid");
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(first).toHaveCSS("outline-style", "solid");
+      await page.emulateMedia({ forcedColors: "none" });
+      await first.blur();
+    }
   }
 });
 

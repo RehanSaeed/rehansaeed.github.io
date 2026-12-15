@@ -423,9 +423,9 @@ onBeforeUnmount(() => {
 
 .contents-navigator__link:hover,
 .contents-navigator__link:focus-visible {
+  background-color: var(--global-border-color);
+  color: var(--global-body-color);
   opacity: 1;
-  text-decoration: underline;
-  text-decoration-color: currentColor;
 }
 
 .contents-navigator__link:focus-visible {
@@ -442,6 +442,12 @@ onBeforeUnmount(() => {
   .contents-navigator__track,
   .contents-navigator__marker {
     forced-color-adjust: none;
+  }
+
+  .contents-navigator__link:hover,
+  .contents-navigator__link:focus-visible {
+    background-color: Highlight;
+    color: HighlightText;
   }
 }
 </style>
