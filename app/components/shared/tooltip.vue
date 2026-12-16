@@ -375,4 +375,34 @@ watch(
     display: none;
   }
 }
+
+@supports (border-shape: polygon(0 0, 100% 0, 50% 100%)) {
+  // Keep the popup's squircle; only its decorative pointer changes shape.
+  .tooltip .tooltip__arrow {
+    border: var(--global-border-width-2) solid
+      var(--tooltip-border-color, var(--global-accent-color));
+    background: var(--tooltip-background, var(--global-background-color));
+    transform: none;
+  }
+
+  .tooltip[data-placement="top"] .tooltip__arrow {
+    border-shape: polygon(0 0, 100% 0, 50% 100%);
+    bottom: -10px;
+  }
+
+  .tooltip[data-placement="bottom"] .tooltip__arrow {
+    border-shape: polygon(0 100%, 100% 100%, 50% 0);
+    top: -10px;
+  }
+
+  .tooltip[data-placement="left"] .tooltip__arrow {
+    border-shape: polygon(0 0, 100% 50%, 0 100%);
+    right: -10px;
+  }
+
+  .tooltip[data-placement="right"] .tooltip__arrow {
+    border-shape: polygon(100% 0, 100% 100%, 0 50%);
+    left: -10px;
+  }
+}
 </style>

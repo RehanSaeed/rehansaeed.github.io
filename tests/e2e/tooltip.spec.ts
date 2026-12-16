@@ -26,7 +26,16 @@ for (const colorScheme of ["light", "dark"] as const) {
       probe.remove();
       const arrow = getComputedStyle(element.querySelector(".tooltip__arrow")!);
       return {
+        borderShapeSupported: CSS.supports(
+          "border-shape",
+          "polygon(0 0, 100% 0, 50% 100%)",
+        ),
+        borderShapeActive:
+          arrow.getPropertyValue("border-shape") !== "" &&
+          arrow.getPropertyValue("border-shape") !== "none",
+        cornerShapeSupported: CSS.supports("corner-shape", "squircle"),
         background: style.backgroundColor,
+        cornerShape: style.getPropertyValue("corner-shape"),
         pageBackground: getComputedStyle(document.body).backgroundColor,
         border: style.borderTopColor,
         accent,
@@ -37,7 +46,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       };
     });
     expect(colours.topLayer).toBe(true);
-    expect(colours.arrowTransform).not.toBe("none");
+    expect(colours.borderShapeActive).toBe(colours.borderShapeSupported);
+    expect(colours.arrowTransform === "none").toBe(
+      colours.borderShapeSupported,
+    );
+    expect(colours.cornerShape === "squircle").toBe(
+      colours.cornerShapeSupported,
+    );
     expect(colours.background).toBe(colours.pageBackground);
     expect(colours.border).toBe(colours.accent);
     expect(colours.arrowBackground).toBe(colours.background);

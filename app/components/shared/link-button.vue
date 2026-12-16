@@ -337,6 +337,33 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   }
 }
 
+@supports (border-shape: polygon(0 0, 100% 0, 50% 100%)) {
+  .link-button__tag-surface,
+  .link-button__tag-shadow {
+    &::before {
+      z-index: 1;
+      inset-inline-start: var(--link-button-tag-point);
+      border: var(--global-border-width-1) solid var(--link-button-tag-edge);
+      border-inline-start: 0;
+      background: var(--link-button-tag-surface);
+      clip-path: none;
+    }
+
+    &::after {
+      z-index: 0;
+      inset-block: 0;
+      inset-inline: 0 auto;
+      inline-size: calc(
+        var(--link-button-tag-point) + var(--global-border-width-1)
+      );
+      border: var(--global-border-width-1) solid var(--link-button-tag-edge);
+      background: var(--link-button-tag-surface);
+      border-shape: polygon(100% 0, 100% 100%, 0 50%);
+      clip-path: none;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .link-button.link-button--tag {
     transform: none;
