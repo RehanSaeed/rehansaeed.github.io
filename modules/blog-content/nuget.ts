@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { load } from "cheerio";
 import { useLogger } from "nuxt/kit";
 import { z } from "zod";
+import seedData from "./nuget-seed.json";
 import type { ContentEntry } from "./scan";
 
 const packageSchema = z.object({
@@ -11,9 +12,11 @@ const packageSchema = z.object({
   createdAt: z.iso.datetime({ offset: true }).optional(),
 });
 export const cacheSchema = z.object({
-  updated: z.number(),
+  updated: z.number().int().nonnegative(),
   snapshots: z.record(z.string(), packageSchema),
 });
+// Verified cold-start baseline, never a fresh observation of the live API.
+const seed = cacheSchema.parse(seedData);
 const downloadCountSchema = z
   .string()
   .regex(/^\d+$/)
@@ -62,6 +65,7 @@ export async function portfolioDownloads(
   }
   const fresh =
     cached &&
+    cached.updated <= Date.now() &&
     Date.now() - cached.updated < 60 * 60 * 1000 &&
     ids.every(
       (id) =>
@@ -71,7 +75,9 @@ export async function portfolioDownloads(
   const snapshots: z.infer<typeof cacheSchema>["snapshots"] = {};
   let complete = true;
   for (const id of ids) {
-    const saved = cached?.snapshots[id];
+    const candidate = cached?.snapshots[id];
+    const saved =
+      candidate?.id.toLowerCase() === id ? candidate : seed.snapshots[id];
     if (fresh && saved) {
       snapshots[id] = saved;
       continue;

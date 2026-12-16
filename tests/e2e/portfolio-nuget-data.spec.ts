@@ -1,8 +1,14 @@
+import { once } from "node:events";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
-import { portfolioDownloads } from "../../modules/blog-content/nuget";
-import type { ContentEntry } from "../../modules/blog-content/scan";
+import {
+  cacheSchema as downloadsCacheSchema,
+  portfolioDownloads,
+} from "../../modules/blog-content/nuget";
+import { scanContent, type ContentEntry } from "../../modules/blog-content/scan";
+import seed from "../../modules/blog-content/nuget-seed.json";
 import { cacheSchema, requestUrl } from "./data";
 
 const originalFetch = globalThis.fetch;
@@ -122,6 +128,160 @@ test("NuGet failures preserve validated saved counts and schedule another refres
   expect(
     cacheSchema.parse(JSON.parse(await readFile(file, "utf8"))).updated,
   ).toBe(0);
+});
+
+test("A cold checkout can build all current portfolio counts during a NuGet timeout", async ({}, info) => {
+  const dir = info.outputPath("cache");
+  await mkdir(dir, { recursive: true });
+  const entries = (await scanContent("content")).filter(
+    ({ collection, data }) =>
+      collection === "portfolio" && data.kind !== "microsoft",
+  );
+  const ids = [
+    ...new Set(
+      entries.flatMap(({ data }) =>
+        data.nugetPackages.map(({ id }) => id.toLowerCase()),
+      ),
+    ),
+  ].sort();
+  expect(Object.keys(seed.snapshots).sort()).toEqual(ids);
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls++;
+    return Promise.reject(new DOMException("Timed out", "TimeoutError"));
+  };
+  const snapshots = await portfolioDownloads(dir, entries);
+  expect(calls).toBe(ids.length);
+  const saved = downloadsCacheSchema.parse(
+    JSON.parse(await readFile(info.outputPath("cache", "blog-nuget.json"), "utf8")),
+  );
+  expect(saved.updated).toBe(0);
+  for (const { data } of entries) {
+    expect(snapshots[data.permalink]?.nugetDownloads).toBe(
+      data.nugetPackages.reduce(
+        (total, { id }) => total + saved.snapshots[id.toLowerCase()]!.downloads,
+        0,
+      ),
+    );
+  }
+  // A fallback is not a fresh observation and must not suppress the next refresh.
+  await portfolioDownloads(dir, entries);
+  expect(calls).toBe(ids.length * 2);
+});
+
+test("A real stalled request reaches the production deadline and uses the cold-start seed", async ({}, info) => {
+  test.setTimeout(30_000);
+  const dir = info.outputPath("cache");
+  await mkdir(dir, { recursive: true });
+  let accepted = 0;
+  const server = createServer(() => {
+    accepted++;
+    // Accept the connection without responding, as a stalled upstream would.
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const address = z.object({ port: z.number() }).parse(server.address());
+    const signals: AbortSignal[] = [];
+    globalThis.fetch = (_input, options) => {
+      signals.push(z.instanceof(AbortSignal).parse(options?.signal));
+      return originalFetch(`http://127.0.0.1:${address.port}`, options);
+    };
+    const entry = project("Boxed.Templates");
+    const started = performance.now();
+    const snapshots = await portfolioDownloads(dir, [entry]);
+    expect(accepted).toBe(1);
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(true);
+    expect(signals[0]?.reason).toMatchObject({ name: "TimeoutError" });
+    expect(performance.now() - started).toBeGreaterThanOrEqual(14_000);
+    expect(snapshots[entry.data.permalink]?.nugetDownloads).toBe(
+      seed.snapshots["boxed.templates"].downloads,
+    );
+    expect(
+      downloadsCacheSchema.parse(
+        JSON.parse(
+          await readFile(info.outputPath("cache", "blog-nuget.json"), "utf8"),
+        ),
+      ).updated,
+    ).toBe(0);
+  } finally {
+    server.closeAllConnections();
+    const closed = once(server, "close");
+    server.close();
+    await closed;
+  }
+});
+
+test("Invalid and mismatched restored snapshots cannot replace the verified seed", async ({}, info) => {
+  const dir = info.outputPath("cache");
+  await mkdir(dir, { recursive: true });
+  const entry = project("Boxed.Templates");
+  globalThis.fetch = () =>
+    Promise.resolve(new Response(null, { status: 503 }));
+  for (const restored of [
+    "{invalid",
+    JSON.stringify({
+      updated: Date.now(),
+      snapshots: {
+        "boxed.templates": { id: "Boxed.Templates", downloads: -1 },
+      },
+    }),
+    JSON.stringify({
+      updated: Date.now(),
+      snapshots: {
+        "boxed.templates": { id: "Other.Package", downloads: 123 },
+      },
+    }),
+  ]) {
+    await writeFile(info.outputPath("cache", "blog-nuget.json"), restored);
+    const snapshots = await portfolioDownloads(dir, [entry]);
+    expect(snapshots[entry.data.permalink]?.nugetDownloads).toBe(
+      seed.snapshots["boxed.templates"].downloads,
+    );
+  }
+  const newerCount = seed.snapshots["boxed.templates"].downloads + 100;
+  await writeFile(
+    info.outputPath("cache", "blog-nuget.json"),
+    JSON.stringify({
+      updated: 0,
+      snapshots: {
+        "boxed.templates": {
+          ...seed.snapshots["boxed.templates"],
+          downloads: newerCount,
+        },
+      },
+    }),
+  );
+  const snapshots = await portfolioDownloads(dir, [entry]);
+  expect(snapshots[entry.data.permalink]?.nugetDownloads).toBe(newerCount);
+});
+
+test("Future-dated snapshots are refreshed rather than treated as fresh indefinitely", async ({}, info) => {
+  const dir = info.outputPath("cache");
+  await mkdir(dir, { recursive: true });
+  const entry = project("Example.Package");
+  await writeFile(
+    info.outputPath("cache", "blog-nuget.json"),
+    JSON.stringify({
+      updated: Date.now() + 24 * 60 * 60 * 1000,
+      snapshots: {
+        "example.package": {
+          id: "Example.Package",
+          downloads: 100,
+          createdAt: "2016-01-01T00:00:00Z",
+        },
+      },
+    }),
+  );
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls++;
+    return Promise.resolve(response("Example.Package", 200));
+  };
+  const snapshots = await portfolioDownloads(dir, [entry]);
+  expect(calls).toBe(1);
+  expect(snapshots[entry.data.permalink]?.nugetDownloads).toBe(200);
 });
 
 test("Missing, malformed and mismatched NuGet counts fail instead of inventing popularity", async ({}, info) => {
