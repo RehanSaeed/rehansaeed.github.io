@@ -3,15 +3,18 @@
     <u-author compact :class="{ 'posts__author--home': page === 1 }" />
     <u-arrows class="posts__arrows" size="compact" />
 
-    <u-card-shape-picker class="posts__shape-picker" />
-
     <div class="posts__items">
       <u-post-card
         data-view-transition-source
-        v-for="(post, index) of posts"
+        :key="posts[0]!.id"
+        :post="posts[0]!"
+        priority />
+      <u-card-shape-picker class="posts__shape-picker" />
+      <u-post-card
+        data-view-transition-source
+        v-for="post of remainingPosts"
         :key="post.id"
-        :post="post"
-        :priority="index === 0" />
+        :post="post" />
     </div>
 
     <u-pager class="posts__pager" :page-info="pageInfo" />
@@ -67,6 +70,7 @@ if (!data.value?.posts.length || props.page > totalPages) {
 }
 
 const posts = computed(() => data.value!.posts);
+const remainingPosts = computed(() => posts.value.slice(1));
 const pageInfo = {
   totalPages,
   currentPage: props.page,
@@ -168,7 +172,7 @@ useHead({
 }
 
 .posts__shape-picker {
-  margin-block-start: var(--global-space-fluid-5);
+  grid-column: 1 / -1;
 }
 
 .posts__items > .post-card {

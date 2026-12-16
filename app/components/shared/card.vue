@@ -269,24 +269,7 @@ const shapeClasses = computed(() =>
       --card-ticket-notch-center: calc(
         100% - var(--global-border-radius-2) - 2 * var(--card-ticket-notch)
       );
-
-      position: relative;
-      background: transparent;
-      box-shadow: none;
-      isolation: isolate;
-    }
-
-    .card--ticket:not(.card--shape-preview)::before {
-      content: none;
-    }
-
-    .card--ticket:not(.card--shape-preview)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: var(--global-content-background-color);
-      clip-path: polygon(
+      --card-ticket-fallback-shape: polygon(
         0 0,
         100% 0,
         100% calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
@@ -306,6 +289,24 @@ const shapeClasses = computed(() =>
           calc(var(--card-ticket-notch-center) - var(--card-ticket-notch) * 0.7),
         0 calc(var(--card-ticket-notch-center) - var(--card-ticket-notch))
       );
+
+      position: relative;
+      background: transparent;
+      box-shadow: none;
+      isolation: isolate;
+    }
+
+    .card--ticket:not(.card--shape-preview)::before {
+      content: none;
+    }
+
+    .card--ticket:not(.card--shape-preview)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--global-content-background-color);
+      clip-path: var(--card-ticket-fallback-shape);
       pointer-events: none;
     }
 
@@ -314,14 +315,22 @@ const shapeClasses = computed(() =>
       position: absolute;
       inset: 0;
       z-index: -2;
-      border-radius: var(--global-border-radius-2);
-      box-shadow: var(--global-shadow-1);
+      filter: drop-shadow(var(--global-drop-shadow-1));
       pointer-events: none;
+      transition: filter var(--global-duration-2) var(--ease-in-out-cubic);
+    }
+
+    .card--ticket:not(.card--shape-preview) > .card__ticket-shadow::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--global-content-background-color);
+      clip-path: var(--card-ticket-fallback-shape);
     }
 
     .card--ticket:not(.card--shape-preview):is(:hover, :focus-within)
       > .card__ticket-shadow {
-      box-shadow: var(--global-shadow-3);
+      filter: drop-shadow(var(--global-drop-shadow-2-middle));
     }
   }
 }

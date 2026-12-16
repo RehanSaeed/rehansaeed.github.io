@@ -280,6 +280,57 @@ test("the card shape picker offers 50 distinct rendered shapes", async ({
   expect(shapes.size).toBe(50);
 });
 
+test("shape preview shadows follow the card instead of its rectangular bounds", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/portfolio/");
+  await waitForHydration(page);
+  await page.addStyleTag({
+    content: `
+      :root { --global-shadow-color: black; }
+      .card--ticket.card--shape-preview > .card__ticket-shadow {
+        border-shape: none !important;
+        transition: none !important;
+      }
+    `,
+  });
+  await page.getByLabel("Try a card shape").selectOption("bevel");
+  const card = page.locator(".portfolio-card").first();
+  await expect(card).toHaveClass(/card--shape-bevel/);
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    window.scrollBy(0, 300);
+  });
+  const box = await card.boundingBox();
+  expect(box).not.toBeNull();
+  const shadow = card.locator(".card__ticket-shadow");
+  const before = await page.screenshot();
+  await shadow.evaluate((element) => {
+    element.style.visibility = "hidden";
+  });
+  const after = await page.screenshot();
+  const { data: first, info } = await sharp(before)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const second = await sharp(after).removeAlpha().raw().toBuffer();
+  const difference = (fraction: number) => {
+    const scale = info.width / 1440;
+    const y = Math.floor((box!.y + box!.height * fraction) * scale);
+    const x = Math.floor(box!.x * scale) - 4;
+    const start = (y * info.width + x) * 3;
+    return first
+      .subarray(start, start + 12)
+      .reduce(
+        (sum, value, index) => sum + Math.abs(value - second[start + index]!),
+        0,
+      );
+  };
+  expect(difference(0.98)).toBeLessThan(3);
+  expect(difference(0.5)).toBeGreaterThan(10);
+});
+
 for (const [path, selector] of [
   ["/", "post-card"],
   ["/portfolio/", "portfolio-card"],

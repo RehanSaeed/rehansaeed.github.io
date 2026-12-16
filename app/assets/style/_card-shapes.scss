@@ -215,26 +215,30 @@ $card-shapes: (
     position: absolute;
     inset: 0;
     z-index: -2;
-    border-radius: var(--global-border-radius-2);
-    corner-shape: squircle;
-    box-shadow: var(--global-shadow-1);
+    border-shape: none;
+    box-shadow: none;
+    filter: drop-shadow(var(--global-drop-shadow-1));
     pointer-events: none;
-    transition: box-shadow var(--global-duration-2) var(--ease-in-out-cubic);
+    transition: filter var(--global-duration-2) var(--ease-in-out-cubic);
+  }
+
+  .card--ticket.card--shape-preview > .card__ticket-shadow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--global-content-background-color);
+    clip-path: var(--card-preview-shape);
   }
 
   .card--ticket.card--shape-preview:is(:hover, :focus-within)
     > .card__ticket-shadow {
-    box-shadow: var(--global-shadow-3);
+    filter: drop-shadow(var(--global-drop-shadow-2-middle));
   }
 
   @supports (border-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%)) {
     .card--ticket.card--shape-preview::after {
       border-shape: var(--card-preview-shape);
       clip-path: none;
-    }
-
-    .card--ticket.card--shape-preview > .card__ticket-shadow {
-      border-shape: var(--card-preview-shape);
     }
   }
 }
