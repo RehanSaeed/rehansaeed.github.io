@@ -99,6 +99,7 @@ const timestamp = computed(() => webMentionTimestamp(props.reply));
 
 .webmention-reply__content {
   grid-area: content;
+  margin-trim: block-end;
 
   > p:last-of-type {
     margin-block-end: 0;
