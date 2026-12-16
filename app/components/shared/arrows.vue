@@ -64,6 +64,26 @@ const props = defineProps({
   block-size: var(--arrow-height);
 }
 
+@supports (
+  clip-path: shape(
+      from 0 0,
+      curve to 50% 100% with 20% 0 from origin / 40% 100% from origin,
+      curve to 100% 0 with 60% 100% from origin / 80% 0 from origin,
+      close
+    )
+) {
+  .arrows__arrow::after {
+    clip-path: shape(
+      from 0 0,
+      curve to 50% 100% with 20% 0 from origin / 40% 100% from origin,
+      curve to 100% 0 with 60% 100% from origin / 80% 0 from origin,
+      close
+    );
+    mask: none;
+    -webkit-mask: none;
+  }
+}
+
 .arrows__arrow-1 {
   background: transparent;
   margin-block-start: calc(var(--arrow-height) * -1);
