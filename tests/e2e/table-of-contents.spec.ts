@@ -17,9 +17,28 @@ test("Opt-in contents links navigate to article headings", async ({ page }) => {
 
   const contents = page.getByRole("navigation", { name: "Contents" });
   await expect(contents).toBeVisible();
-  await expect(
-    contents.getByRole("heading", { level: 2, name: "Contents" }),
-  ).toBeVisible();
+  const contentsHeading = contents.getByRole("heading", {
+    level: 2,
+    name: "Contents",
+  });
+  await expect(contentsHeading).toBeVisible();
+  const articleHeading = page.locator(".post__content h2").first();
+  const headingTypography = (heading: Locator) =>
+    heading.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        color: style.color,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        letterSpacing: style.letterSpacing,
+        lineHeight: style.lineHeight,
+        textShadow: style.textShadow,
+      };
+    });
+  expect(await headingTypography(contentsHeading)).toEqual(
+    await headingTypography(articleHeading),
+  );
   const section = contents.getByRole("link", {
     name: "Standards",
     exact: true,

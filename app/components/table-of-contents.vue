@@ -327,8 +327,6 @@ onBeforeUnmount(() => {
 }
 
 .table-of-contents__title {
-  color: var(--global-title-color);
-  font-weight: var(--global-font-weight-semi-bold);
   margin-block: 0 var(--global-space-fixed-2);
 }
 
