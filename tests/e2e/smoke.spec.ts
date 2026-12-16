@@ -1,5 +1,13 @@
 import { load } from "cheerio";
+import type { NuxtApp } from "nuxt/app";
+import type { Router } from "vue-router";
 import { expect, test } from "./fixtures";
+
+type NuxtRoot = HTMLElement & {
+  __vue_app__: {
+    config: { globalProperties: { $nuxt: NuxtApp & { $router: Router } } };
+  };
+};
 
 test.describe("Smoke", () => {
   test("Auto-imported components render without unresolved custom elements", async ({
@@ -146,4 +154,40 @@ test.describe("Smoke", () => {
       page.locator("h1").filter({ hasText: "404 Not Found" }),
     ).toBeVisible();
   });
+
+  for (const path of [
+    "/this-post-does-not-exist/",
+    "/tag/this-tag-does-not-exist/",
+    "/999999/",
+  ]) {
+    test(`Client navigation to ${path} renders the 404 page`, async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await expect(
+        page.getByRole("button", { name: "Open search", exact: true }),
+      ).toBeEnabled();
+      await page.evaluate(async (destination) => {
+        const root = document.querySelector<NuxtRoot>("#__nuxt");
+        await root!.__vue_app__.config.globalProperties.$nuxt.$router.push(
+          destination,
+        );
+      }, path);
+      await expect(
+        page.getByRole("heading", { name: "404 Not Found" }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => {
+          const error =
+            document.querySelector<NuxtRoot>("#__nuxt")!.__vue_app__.config
+              .globalProperties.$nuxt.payload.error;
+          return {
+            status: error?.status,
+            statusText: error?.statusText,
+            fatal: error?.fatal,
+          };
+        }),
+      ).toEqual({ status: 404, statusText: "Page Not Found", fatal: true });
+    });
+  }
 });
