@@ -70,6 +70,7 @@ watch(
 </script>
 
 <style lang="scss">
+@use "~/assets/style/abstracts/button-lift";
 @use "~/assets/style/abstracts/visually-hidden";
 
 .carousel-arrows {
@@ -93,6 +94,8 @@ watch(
 }
 
 .carousel-arrows__shell {
+  @include button-lift.button-lift();
+
   border-radius: 50%;
   background-color: rgb(0 0 0 / 65%);
 
@@ -135,10 +138,21 @@ watch(
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .carousel-arrows__shell {
-    transition: var(
-      --carousel-arrows-transition,
-      opacity var(--global-duration-1) var(--ease-in-out-cubic)
-    );
+    transition:
+      opacity var(--carousel-arrows-opacity-duration, var(--global-duration-1))
+        var(--ease-in-out-cubic),
+      transform var(--global-duration-1) var(--ease-in-out-cubic);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-arrows__shell {
+    &:hover,
+    &:focus,
+    &:focus-within,
+    &:active {
+      transform: none;
+    }
   }
 }
 
