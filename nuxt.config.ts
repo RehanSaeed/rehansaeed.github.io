@@ -619,6 +619,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   $production: {
+    ignore: ["**/callout-designs-preview.vue"],
     sourcemap: { client: false },
   },
 
