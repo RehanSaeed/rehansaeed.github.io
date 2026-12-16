@@ -1,15 +1,11 @@
 <template>
   <div class="callout-gallery">
     <header class="callout-gallery__header">
-      <h1 class="callout-gallery__title">20 shaped callout accents</h1>
+      <h1 class="callout-gallery__title">20 full-callout shapes</h1>
       <p class="callout-gallery__introduction">
-        Twenty different silhouettes, not twenty variations in line thickness.
-        Each shape replaces only the left accent; the content stays rectangular.
+        Each option changes the silhouette of the entire callout: its background
+        and outline, not just its left border. The original is shown separately.
         Use the site's theme button to compare light and dark.
-      </p>
-      <p class="callout-gallery__introduction">
-        The accents are deliberately wider here so their shapes are easy to
-        compare. We can make your favourite more subtle afterwards.
       </p>
     </header>
 
@@ -22,8 +18,8 @@
       <div class="callout-gallery__sample callout-gallery__sample--original">
         <p class="callout-gallery__sample-title">A useful update</p>
         <p class="callout-gallery__sample-body">
-          The existing callout has a straight left border. All twenty
-          alternatives below change that silhouette.
+          The existing callout has a rectangular background and a straight left
+          border. Compare it with the twenty complete shapes below.
         </p>
       </div>
     </section>
@@ -60,116 +56,119 @@ if (!import.meta.dev) {
   throw createError({ status: 404, statusText: "Page Not Found" });
 }
 
-useHead({ title: "20 shaped callout accents" });
+useHead({ title: "20 full-callout shapes" });
 useRobotsRule("noindex, nofollow");
 
 const options = [
   {
+    id: "rounded",
+    name: "Rounded rectangle",
+    description: "Soft corners on the whole panel.",
+  },
+  {
     id: "capsule",
     name: "Capsule",
-    description: "An inset bar with fully rounded ends.",
-  },
-  {
-    id: "leaf",
-    name: "Leaf",
-    description: "A broad curved middle, tapering to opposite corners.",
-  },
-  {
-    id: "spindle",
-    name: "Spindle",
-    description: "A long diamond with a sharp point at either end.",
-  },
-  {
-    id: "hourglass",
-    name: "Hourglass",
-    description: "Wide ends drawn into a narrow waist.",
-  },
-  {
-    id: "lightning",
-    name: "Lightning",
-    description: "A single angular bolt down the left edge.",
-  },
-  {
-    id: "sawtooth",
-    name: "Sawtooth",
-    description: "A straight outside edge with four deep triangular teeth.",
-  },
-  {
-    id: "wave",
-    name: "Wave",
-    description: "A flowing ribbon that bends from side to side.",
-  },
-  {
-    id: "scallops",
-    name: "Scallops",
-    description: "Three broad, rounded lobes along the inside edge.",
-  },
-  {
-    id: "bracket",
-    name: "Square bracket",
-    description: "A fine vertical stem with long square arms.",
-  },
-  {
-    id: "flag",
-    name: "Heading flag",
-    description: "A prominent triangular flag above a slender stem.",
-  },
-  {
-    id: "arrow",
-    name: "Centre arrow",
-    description: "A large central arrow pointing into the callout.",
-  },
-  {
-    id: "steps",
-    name: "Staircase",
-    description: "A stepped silhouette that widens towards the bottom.",
+    description: "Deeply rounded ends for a pill-shaped panel.",
   },
   {
     id: "chamfer",
-    name: "Chamfer",
-    description: "A solid bar with four strongly cut corners.",
+    name: "Chamfered panel",
+    description: "All four corners cut diagonally.",
+  },
+  {
+    id: "corner",
+    name: "Single cut",
+    description: "A pronounced cut across the top-right corner.",
+  },
+  {
+    id: "opposite",
+    name: "Opposite cuts",
+    description: "Diagonal cuts at top-left and bottom-right.",
+  },
+  {
+    id: "tag",
+    name: "Arrow tag",
+    description: "The whole right edge comes to a point.",
+  },
+  {
+    id: "hexagon",
+    name: "Hexagonal label",
+    description: "Both ends taper into broad points.",
+  },
+  {
+    id: "speech-left",
+    name: "Left-tail bubble",
+    description: "A complete panel with a lower-left speech tail.",
+  },
+  {
+    id: "speech-right",
+    name: "Right-tail bubble",
+    description: "A complete panel with a lower-right speech tail.",
+  },
+  {
+    id: "ticket",
+    name: "Ticket",
+    description: "Deep notches in the middle of both sides.",
+  },
+  {
+    id: "inset-corners",
+    name: "Inset corners",
+    description: "Square cut-outs at all four corners.",
   },
   {
     id: "ribbon",
-    name: "Bookmark ribbon",
-    description: "A broad ribbon with a deep V cut into its foot.",
+    name: "Ribbon banner",
+    description: "A full-width banner with a V cut in its right end.",
   },
   {
-    id: "fishtail",
-    name: "Fishtail",
-    description: "A narrow stem that flares into a split tail.",
+    id: "fold",
+    name: "Folded note",
+    description: "A paper-like panel with a folded bottom-right silhouette.",
   },
   {
-    id: "diamonds",
-    name: "Diamond chain",
-    description: "Three diamonds joined at their tips.",
+    id: "slant",
+    name: "Slanted panel",
+    description: "Parallel diagonal sides, with upright text.",
   },
   {
-    id: "chevrons",
-    name: "Chevron stack",
-    description: "Three connected arrowheads pointing right.",
+    id: "organic",
+    name: "Organic panel",
+    description: "Alternating deep and shallow curved corners.",
   },
   {
-    id: "comb",
-    name: "Comb",
-    description: "Four square teeth projecting from a slim spine.",
+    id: "wave",
+    name: "Wave edge",
+    description: "A panel with an undulating lower edge.",
   },
   {
-    id: "concave",
-    name: "Concave ends",
-    description: "A solid bar with deep inward cuts at both ends.",
+    id: "torn",
+    name: "Torn paper",
+    description: "An irregular zigzag across the entire bottom.",
   },
   {
-    id: "parenthesis",
-    name: "Parenthesis",
-    description: "A curved bracket opening towards the text.",
+    id: "steps",
+    name: "Stepped panel",
+    description: "Stair-step corners on opposite sides.",
+  },
+  {
+    id: "tab",
+    name: "Folder tab",
+    description: "A raised tab built into the panel's top edge.",
+  },
+  {
+    id: "plaque",
+    name: "Plaque",
+    description: "A broad central body with shoulders at both ends.",
   },
 ];
 </script>
 
 <style lang="scss" scoped>
 .callout-gallery {
-  --callout-accent-width: 1.5rem;
+  --callout-cut: 1.5rem;
+  --callout-cut-double: calc(var(--callout-cut) * 2);
+  --callout-cut-half: calc(var(--callout-cut) / 2);
+  --callout-padding: 2.5rem;
 
   max-inline-size: calc(var(--global-content-width-maximum) * 2);
   margin-inline: auto;
@@ -217,21 +216,17 @@ const options = [
 
 .callout-gallery__sample {
   position: relative;
-  padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
-  padding-inline-start: calc(
-    var(--callout-accent-width) + var(--global-space-fixed-4)
-  );
-  background-color: var(--global-info-background-color);
+  isolation: isolate;
+  padding: var(--callout-padding);
   color: var(--global-info-body-color);
 
-  &::before {
+  &::before,
+  &::after {
     content: "";
 
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: var(--callout-accent-width);
-    background-color: var(--global-info-border-color);
+    inset: 0;
+    z-index: 0;
     clip-path: var(--callout-shape);
     pointer-events: none;
 
@@ -241,12 +236,19 @@ const options = [
     }
   }
 
-  &:dir(rtl)::before {
-    scale: -1 1;
+  &::before {
+    background-color: var(--global-info-border-color);
+  }
+
+  &::after {
+    inset: var(--global-border-width-2);
+    background-color: var(--global-info-background-color);
   }
 }
 
 .callout-gallery__sample-title {
+  position: relative;
+  z-index: 1;
   min-inline-size: 0;
   margin-block-end: var(--global-space-fixed-3);
   color: var(--global-info-title-color);
@@ -255,297 +257,267 @@ const options = [
 }
 
 .callout-gallery__sample-body {
+  position: relative;
+  z-index: 1;
   min-inline-size: 0;
   margin: 0;
 }
 
 .callout-gallery__sample--original {
-  padding-inline-start: var(--global-space-fixed-5);
+  padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
   border-inline-start: var(--global-border-width-5) solid
     var(--global-info-border-color);
+  background-color: var(--global-info-background-color);
 
-  &::before {
+  &::before,
+  &::after {
     content: none;
   }
 }
 
-.callout-gallery__sample--capsule {
-  --callout-shape: inset(8% 0 round 2rem);
+.callout-gallery__sample--rounded {
+  --callout-shape: inset(0 round var(--global-border-radius-2));
 }
 
-.callout-gallery__sample--leaf {
+.callout-gallery__sample--capsule {
+  --callout-shape: inset(0 round var(--callout-cut-double));
+}
+
+.callout-gallery__sample--chamfer {
+  --callout-shape: polygon(
+    var(--callout-cut) 0,
+    calc(100% - var(--callout-cut)) 0,
+    100% var(--callout-cut),
+    100% calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) 100%,
+    var(--callout-cut) 100%,
+    0 calc(100% - var(--callout-cut)),
+    0 var(--callout-cut)
+  );
+}
+
+.callout-gallery__sample--corner {
   --callout-shape: polygon(
     0 0,
-    35% 5%,
-    65% 15%,
-    85% 30%,
-    100% 50%,
+    calc(100% - var(--callout-cut-double)) 0,
+    100% var(--callout-cut-double),
     100% 100%,
-    65% 95%,
-    35% 85%,
-    15% 70%,
+    0 100%
+  );
+}
+
+.callout-gallery__sample--opposite {
+  --callout-shape: polygon(
+    var(--callout-cut) 0,
+    100% 0,
+    100% calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) 100%,
+    0 100%,
+    0 var(--callout-cut)
+  );
+}
+
+.callout-gallery__sample--tag {
+  --callout-shape: polygon(
+    0 0,
+    calc(100% - var(--callout-cut)) 0,
+    100% 50%,
+    calc(100% - var(--callout-cut)) 100%,
+    0 100%
+  );
+}
+
+.callout-gallery__sample--hexagon {
+  --callout-shape: polygon(
+    var(--callout-cut) 0,
+    calc(100% - var(--callout-cut)) 0,
+    100% 50%,
+    calc(100% - var(--callout-cut)) 100%,
+    var(--callout-cut) 100%,
     0 50%
   );
 }
 
-.callout-gallery__sample--spindle {
-  --callout-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-}
-
-.callout-gallery__sample--hourglass {
-  --callout-shape: polygon(0 0, 100% 0, 65% 50%, 100% 100%, 0 100%, 35% 50%);
-}
-
-.callout-gallery__sample--lightning {
+.callout-gallery__sample--speech-left {
   --callout-shape: polygon(
-    45% 0,
+    0 0,
     100% 0,
-    55% 40%,
-    100% 40%,
-    15% 100%,
-    40% 55%,
-    0 55%
+    100% calc(100% - var(--callout-cut)),
+    var(--callout-cut-double) calc(100% - var(--callout-cut)),
+    var(--callout-cut) 100%,
+    var(--callout-cut) calc(100% - var(--callout-cut)),
+    0 calc(100% - var(--callout-cut))
   );
 }
 
-.callout-gallery__sample--sawtooth {
+.callout-gallery__sample--speech-right {
   --callout-shape: polygon(
     0 0,
-    35% 0,
-    100% 12.5%,
-    35% 25%,
-    100% 37.5%,
-    35% 50%,
-    100% 62.5%,
-    35% 75%,
-    100% 87.5%,
-    35% 100%,
+    100% 0,
+    100% calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) 100%,
+    calc(100% - var(--callout-cut-double)) calc(100% - var(--callout-cut)),
+    0 calc(100% - var(--callout-cut))
+  );
+}
+
+.callout-gallery__sample--ticket {
+  --callout-shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(50% - var(--callout-cut-half)),
+    calc(100% - var(--callout-cut)) 50%,
+    100% calc(50% + var(--callout-cut-half)),
+    100% 100%,
+    0 100%,
+    0 calc(50% + var(--callout-cut-half)),
+    var(--callout-cut) 50%,
+    0 calc(50% - var(--callout-cut-half))
+  );
+}
+
+.callout-gallery__sample--inset-corners {
+  --callout-shape: polygon(
+    var(--callout-cut) 0,
+    calc(100% - var(--callout-cut)) 0,
+    calc(100% - var(--callout-cut)) var(--callout-cut),
+    100% var(--callout-cut),
+    100% calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) 100%,
+    var(--callout-cut) 100%,
+    var(--callout-cut) calc(100% - var(--callout-cut)),
+    0 calc(100% - var(--callout-cut)),
+    0 var(--callout-cut),
+    var(--callout-cut) var(--callout-cut)
+  );
+}
+
+.callout-gallery__sample--ribbon {
+  --callout-shape: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--callout-cut)) 50%,
+    100% 100%,
     0 100%
+  );
+}
+
+.callout-gallery__sample--fold {
+  --callout-shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--callout-cut-double)),
+    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut-double)),
+    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut-double)) 100%,
+    0 100%
+  );
+}
+
+.callout-gallery__sample--slant {
+  --callout-shape: polygon(
+    var(--callout-cut) 0,
+    100% 0,
+    calc(100% - var(--callout-cut)) 100%,
+    0 100%
+  );
+}
+
+.callout-gallery__sample--organic {
+  --callout-shape: inset(
+    0 round var(--callout-cut-double) var(--callout-cut-half)
   );
 }
 
 .callout-gallery__sample--wave {
   --callout-shape: polygon(
-    25% 0,
-    65% 0,
-    85% 10%,
-    100% 20%,
-    90% 30%,
-    65% 40%,
-    40% 50%,
-    35% 60%,
-    45% 70%,
-    70% 80%,
-    90% 90%,
-    100% 100%,
-    60% 100%,
-    50% 90%,
-    30% 80%,
-    5% 70%,
-    0 60%,
-    5% 50%,
-    30% 40%,
-    55% 30%,
-    60% 20%,
-    45% 10%
-  );
-}
-
-.callout-gallery__sample--scallops {
-  --callout-shape: polygon(
     0 0,
-    35% 0,
-    70% 3%,
-    95% 9%,
-    100% 16.5%,
-    95% 24%,
-    70% 30%,
-    35% 33%,
-    70% 36%,
-    95% 42%,
-    100% 50%,
-    95% 58%,
-    70% 64%,
-    35% 67%,
-    70% 70%,
-    95% 76%,
-    100% 83.5%,
-    95% 91%,
-    70% 97%,
-    35% 100%,
-    0 100%
+    100% 0,
+    100% calc(100% - var(--callout-cut-half)),
+    90% calc(100% - var(--callout-cut)),
+    80% calc(100% - var(--callout-cut-half)),
+    70% 100%,
+    60% calc(100% - var(--callout-cut-half)),
+    50% calc(100% - var(--callout-cut)),
+    40% calc(100% - var(--callout-cut-half)),
+    30% 100%,
+    20% calc(100% - var(--callout-cut-half)),
+    10% calc(100% - var(--callout-cut)),
+    0 calc(100% - var(--callout-cut-half))
   );
 }
 
-.callout-gallery__sample--bracket {
+.callout-gallery__sample--torn {
   --callout-shape: polygon(
     0 0,
     100% 0,
-    100% 7%,
-    22% 7%,
-    22% 93%,
-    100% 93%,
     100% 100%,
-    0 100%
-  );
-}
-
-.callout-gallery__sample--flag {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    55% 14%,
-    100% 28%,
-    25% 28%,
+    90% calc(100% - var(--callout-cut-half)),
+    82% 100%,
+    73% calc(100% - var(--callout-cut)),
+    65% 100%,
+    52% calc(100% - var(--callout-cut-half)),
+    44% 100%,
+    35% calc(100% - var(--callout-cut)),
     25% 100%,
-    0 100%
-  );
-}
-
-.callout-gallery__sample--arrow {
-  --callout-shape: polygon(
-    0 0,
-    25% 0,
-    25% 33%,
-    100% 50%,
-    25% 67%,
-    25% 100%,
+    12% calc(100% - var(--callout-cut-half)),
     0 100%
   );
 }
 
 .callout-gallery__sample--steps {
   --callout-shape: polygon(
-    0 0,
-    25% 0,
-    25% 25%,
-    50% 25%,
-    50% 50%,
-    75% 50%,
-    75% 75%,
-    100% 75%,
-    100% 100%,
-    0 100%
+    var(--callout-cut) 0,
+    100% 0,
+    100% calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut-half)) calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut-half)) calc(100% - var(--callout-cut-half)),
+    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut-half)),
+    calc(100% - var(--callout-cut)) 100%,
+    0 100%,
+    0 var(--callout-cut),
+    var(--callout-cut-half) var(--callout-cut),
+    var(--callout-cut-half) var(--callout-cut-half),
+    var(--callout-cut) var(--callout-cut-half)
   );
 }
 
-.callout-gallery__sample--chamfer {
+.callout-gallery__sample--tab {
   --callout-shape: polygon(
+    0 0,
     40% 0,
-    60% 0,
-    100% 10%,
-    100% 90%,
-    60% 100%,
-    40% 100%,
-    0 90%,
-    0 10%
-  );
-}
-
-.callout-gallery__sample--ribbon {
-  --callout-shape: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-}
-
-.callout-gallery__sample--fishtail {
-  --callout-shape: polygon(
-    35% 0,
-    65% 0,
-    65% 60%,
-    100% 100%,
-    50% 85%,
-    0 100%,
-    35% 60%
-  );
-}
-
-.callout-gallery__sample--diamonds {
-  --callout-shape: polygon(
-    50% 0,
-    100% 16.5%,
-    50% 33%,
-    100% 50%,
-    50% 67%,
-    100% 83.5%,
-    50% 100%,
-    0 83.5%,
-    50% 67%,
-    0 50%,
-    50% 33%,
-    0 16.5%
-  );
-}
-
-.callout-gallery__sample--chevrons {
-  --callout-shape: polygon(
-    0 0,
-    100% 16.5%,
-    30% 33%,
-    100% 50%,
-    30% 67%,
-    100% 83.5%,
-    0 100%,
-    0 90%,
-    55% 83.5%,
-    0 77%,
-    0 57%,
-    55% 50%,
-    0 43%,
-    0 23%,
-    55% 16.5%,
-    0 10%
-  );
-}
-
-.callout-gallery__sample--comb {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% 14%,
-    25% 14%,
-    25% 28%,
-    100% 28%,
-    100% 42%,
-    25% 42%,
-    25% 57%,
-    100% 57%,
-    100% 71%,
-    25% 71%,
-    25% 86%,
-    100% 86%,
+    45% var(--callout-cut),
+    100% var(--callout-cut),
     100% 100%,
     0 100%
   );
 }
 
-.callout-gallery__sample--concave {
-  --callout-shape: polygon(0 0, 50% 15%, 100% 0, 100% 100%, 50% 85%, 0 100%);
-}
-
-.callout-gallery__sample--parenthesis {
+.callout-gallery__sample--plaque {
   --callout-shape: polygon(
-    100% 0,
-    65% 10%,
-    40% 25%,
-    25% 40%,
-    25% 60%,
-    40% 75%,
-    65% 90%,
-    100% 100%,
-    55% 100%,
-    25% 90%,
-    5% 70%,
-    0 50%,
-    5% 30%,
-    25% 10%,
-    55% 0
+    var(--callout-cut) 0,
+    calc(100% - var(--callout-cut)) 0,
+    calc(100% - var(--callout-cut)) var(--callout-cut-half),
+    100% var(--callout-cut),
+    100% calc(100% - var(--callout-cut)),
+    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut-half)),
+    calc(100% - var(--callout-cut)) 100%,
+    var(--callout-cut) 100%,
+    var(--callout-cut) calc(100% - var(--callout-cut-half)),
+    0 calc(100% - var(--callout-cut)),
+    0 var(--callout-cut),
+    var(--callout-cut) var(--callout-cut-half)
   );
 }
 
 @media (forced-colors: active) {
   .callout-gallery__sample {
-    border-inline-start: var(--global-border-width-5) solid CanvasText;
+    border: var(--global-border-width-2) solid CanvasText;
 
-    &::before {
+    &::before,
+    &::after {
       content: none;
     }
   }
