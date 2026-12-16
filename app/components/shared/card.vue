@@ -9,6 +9,7 @@
       'card--ticket': ticket,
     }">
     <slot />
+    <span v-if="ticket" class="card__ticket-shadow" aria-hidden="true" />
   </component>
 </template>
 
@@ -90,6 +91,10 @@ defineProps({
   opacity: 1;
 }
 
+.card__ticket-shadow {
+  display: none;
+}
+
 @supports (border-shape: shape(from 0 0, line to 100% 100%, close)) {
   @media (forced-colors: none) {
     .card--ticket {
@@ -150,16 +155,23 @@ defineProps({
       (inset-block-start: anchor(--card-ticket-tag center)) {
       .card--ticket {
         anchor-scope: --card-ticket-tag;
-        filter: drop-shadow(var(--global-drop-shadow-1));
-        transition:
-          translate var(--global-duration-2) var(--ease-in-out-cubic),
-          filter var(--global-duration-2) var(--ease-in-out-cubic);
       }
 
-      .card--ticket.card--hoverable:hover,
-      .card--ticket.card--focusable:focus-within {
-        filter: drop-shadow(var(--global-drop-shadow-1))
-          drop-shadow(var(--global-shadow-2-middle));
+      .card__ticket-shadow {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        border-radius: var(--card-ticket-corner);
+        corner-shape: squircle;
+        box-shadow: var(--global-shadow-1);
+        pointer-events: none;
+        transition: box-shadow var(--global-duration-2) var(--ease-in-out-cubic);
+      }
+
+      .card--hoverable:hover .card__ticket-shadow,
+      .card--focusable:focus-within .card__ticket-shadow {
+        box-shadow: var(--global-shadow-3);
       }
 
       .card--ticket::before,

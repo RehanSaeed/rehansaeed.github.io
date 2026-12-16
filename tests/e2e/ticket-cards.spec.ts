@@ -1,5 +1,10 @@
 import sharp from "sharp";
+import type { NuxtApp } from "nuxt/app";
 import { expect, test } from "./fixtures";
+
+type NuxtRoot = HTMLElement & {
+  __vue_app__?: { config: { globalProperties: { $nuxt: NuxtApp } } };
+};
 
 const notchAlignment = (
   supported: boolean,
@@ -182,6 +187,12 @@ test("ticket notches follow the last tag row when a tag wraps", async ({
   ] as const) {
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto(path, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => {
+      const app =
+        document.querySelector<NuxtRoot>("#__nuxt")?.__vue_app__?.config
+          .globalProperties.$nuxt;
+      return app && !app.isHydrating;
+    });
     const card = page.locator(`.${selector}`).first();
     const tag = card.locator(".tags__link").last();
     await tag.locator("[data-tag-transition-label]").evaluate((label) => {
