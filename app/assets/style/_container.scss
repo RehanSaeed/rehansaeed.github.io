@@ -23,10 +23,10 @@
   }
 
   &.tip {
-    --custom-block-background-color: var(--global-info-background-color);
+    --custom-block-border-color: var(--global-info-border-color);
 
-    background-color: var(--custom-block-background-color);
-    border-color: var(--global-info-border-color);
+    background-color: var(--global-info-background-color);
+    border-color: var(--custom-block-border-color);
     color: var(--global-info-body-color);
 
     .custom-block-title {
@@ -35,10 +35,10 @@
   }
 
   &.warning {
-    --custom-block-background-color: var(--global-warning-background-color);
+    --custom-block-border-color: var(--global-warning-border-color);
 
-    background-color: var(--custom-block-background-color);
-    border-color: var(--global-warning-border-color);
+    background-color: var(--global-warning-background-color);
+    border-color: var(--custom-block-border-color);
     color: var(--global-warning-body-color);
 
     .custom-block-title {
@@ -47,10 +47,10 @@
   }
 
   &.danger {
-    --custom-block-background-color: var(--global-danger-background-color);
+    --custom-block-border-color: var(--global-danger-border-color);
 
-    background-color: var(--custom-block-background-color);
-    border-color: var(--global-danger-border-color);
+    background-color: var(--global-danger-background-color);
+    border-color: var(--custom-block-border-color);
     color: var(--global-danger-body-color);
 
     .custom-block-title {
@@ -63,8 +63,7 @@
     &.warning,
     &.danger {
       position: relative;
-      isolation: isolate;
-      background-color: transparent;
+      border-inline-start-color: transparent;
 
       &::before {
         content: "";
@@ -72,23 +71,23 @@
         position: absolute;
         inset-block: 0;
         inset-inline-start: calc(var(--global-border-width-5) * -1);
-        inset-inline-end: 0;
-        z-index: -1;
-        border: var(--global-border-width-1) solid;
-        border-color: inherit;
+        inline-size: var(--global-border-width-5);
         border-shape: polygon(
           0 0,
-          calc(100% - var(--global-space-fixed-4)) 0,
-          100% var(--global-space-fixed-4),
-          100% 100%,
+          100% var(--global-space-fixed-3),
+          100% calc(100% - var(--global-space-fixed-3)),
           0 100%
         );
-        background-color: var(--custom-block-background-color);
+        background-color: var(--custom-block-border-color);
         pointer-events: none;
       }
 
+      &:dir(rtl)::before {
+        scale: -1 1;
+      }
+
       @media (forced-colors: active) {
-        background-color: var(--custom-block-background-color);
+        border-inline-start-color: var(--custom-block-border-color);
 
         &::before {
           content: none;

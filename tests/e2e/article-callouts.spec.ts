@@ -26,9 +26,17 @@ for (const width of [320, 1280]) {
       const state = await callout.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
         const frame = getComputedStyle(element, "::before");
+        const style = getComputedStyle(element);
         return {
           left: bounds.left,
           right: bounds.right,
+          accentWidth: Number.parseFloat(style.borderInlineStartWidth),
+          frameWidth: Number.parseFloat(frame.width) || 0,
+          otherBorders: [
+            style.borderBlockStartWidth,
+            style.borderInlineEndWidth,
+            style.borderBlockEndWidth,
+          ].map(Number.parseFloat),
           shape: frame.getPropertyValue("border-shape"),
           supportsShape: CSS.supports(
             "border-shape",
@@ -38,7 +46,12 @@ for (const width of [320, 1280]) {
       });
       expect(state.left).toBeGreaterThanOrEqual(0);
       expect(state.right).toBeLessThanOrEqual(width);
+      expect(state.accentWidth).toBeGreaterThan(0);
+      expect(state.otherBorders).toEqual([0, 0, 0]);
       expect(state.shape.includes("polygon")).toBe(state.supportsShape);
+      expect(state.frameWidth).toBe(
+        Number(state.supportsShape) * state.accentWidth,
+      );
       await expect(link).toBeInViewport();
       await link.click({ trial: true });
       await link.focus();
@@ -51,6 +64,7 @@ for (const width of [320, 1280]) {
       (element) => getComputedStyle(element, "::before").content,
     );
     expect(["none", "normal"]).toContain(frameContent);
+    await expect(callout).toHaveCSS("border-inline-start-style", "solid");
     await link.focus();
     await expect(link).toBeFocused();
   });
