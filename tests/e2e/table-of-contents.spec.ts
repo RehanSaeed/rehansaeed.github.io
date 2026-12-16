@@ -97,9 +97,9 @@ test("The circuit highlight follows hovered and focused links", async ({
   const contents = page.getByRole("navigation", { name: "Contents" });
   const first = contents.getByRole("link", { name: "Standards", exact: true });
   const last = contents.getByRole("link", { name: "Closing Thoughts" });
-  const marker = contents.locator(".table-of-contents__marker");
+  const marker = contents.locator(".table-of-contents-circuit__marker");
   await expect(contents).toHaveClass(/table-of-contents--adaptive/);
-  const track = contents.locator(".table-of-contents__track");
+  const track = contents.locator(".table-of-contents-circuit__track");
   await expect(track).toHaveCSS("stroke-width", "4px");
   await expect(track).toHaveCSS("stroke-linecap", "round");
   await expect(marker).toHaveCSS("stroke-linecap", "round");
@@ -158,7 +158,7 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       const gap = await link.evaluate((element) => {
         const nav = element.closest("nav")!;
         const track = nav.querySelector<SVGPathElement>(
-          ".table-of-contents__track",
+          ".table-of-contents-circuit__track",
         )!;
         const text = element.querySelector<HTMLElement>(
           ".table-of-contents__link-text",
@@ -206,7 +206,7 @@ test("Contents labels have space from the circuit and clear hover and focus stat
       first.evaluate((element) => {
         const marker = element
           .closest("nav")!
-          .querySelector<SVGPathElement>(".table-of-contents__marker")!;
+          .querySelector<SVGPathElement>(".table-of-contents-circuit__marker")!;
         return (
           getComputedStyle(element).color === getComputedStyle(marker).stroke
         );
@@ -254,7 +254,7 @@ test("Contents highlights follow the circuit through nesting transitions", async
     const geometry = await link.evaluate((element) => {
       const nav = element.closest("nav")!;
       const track = nav.querySelector<SVGPathElement>(
-        ".table-of-contents__track",
+        ".table-of-contents-circuit__track",
       )!;
       const fill = element.querySelector<SVGPathElement>(
         ".table-of-contents__link-background path",
@@ -313,7 +313,7 @@ test("Contents labels have room inside highlights without crowding the circuit",
     const spacing = await link.evaluate((element) => {
       const nav = element.closest("nav")!;
       const track = nav.querySelector<SVGPathElement>(
-        ".table-of-contents__track",
+        ".table-of-contents-circuit__track",
       )!;
       const fill = element.querySelector<SVGPathElement>(
         ".table-of-contents__link-background path",
@@ -388,7 +388,7 @@ test("Contents link text changes colour immediately on hover and press", async (
     await link.evaluate((element) => {
       const marker = element
         .closest("nav")!
-        .querySelector<SVGPathElement>(".table-of-contents__marker")!;
+        .querySelector<SVGPathElement>(".table-of-contents-circuit__marker")!;
       return (
         getComputedStyle(element).color === getComputedStyle(marker).stroke
       );
@@ -497,7 +497,7 @@ test("Wrapped contents links keep their circuit aligned after resizing", async (
             ".table-of-contents__link:focus",
           );
           const marker = root.querySelector<SVGPathElement>(
-            ".table-of-contents__marker",
+            ".table-of-contents-circuit__marker",
           );
           if (!target || !marker) {
             return Number.POSITIVE_INFINITY;
@@ -529,7 +529,7 @@ test("The circuit aligns with the article edge and every heading depth", async (
       .poll(() =>
         contents.evaluate((nav) => {
           const track = nav.querySelector<SVGPathElement>(
-            ".table-of-contents__track",
+            ".table-of-contents-circuit__track",
           )!;
           const title = nav.querySelector<HTMLElement>(
             ".table-of-contents__title",

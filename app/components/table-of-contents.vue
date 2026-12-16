@@ -13,27 +13,15 @@
     <div class="table-of-contents__content">
       <TableOfContentsList :links="links" />
     </div>
-    <svg
-      class="table-of-contents__circuit"
+    <u-table-of-contents-circuit
+      ref="circuit"
       :height="circuitHeight"
-      aria-hidden="true"
-      focusable="false">
-      <path class="table-of-contents__track" :d="circuitPath" />
-      <path
-        ref="marker"
-        class="table-of-contents__marker"
-        :class="{ 'table-of-contents__marker--visible': markerVisible }"
-        :d="circuitPath" />
-    </svg>
+      :path="circuitPath" />
   </nav>
 </template>
 
 <script setup lang="ts">
-import {
-  useEventListener,
-  usePreferredReducedMotion,
-  useResizeObserver,
-} from "@vueuse/core";
+import { useEventListener, useResizeObserver } from "@vueuse/core";
 import type { TocLink } from "@nuxtjs/mdc";
 import {
   circuitPoints,
@@ -47,6 +35,13 @@ const props = defineProps<{
   /** Nested links to the article's headings. */
   links: TocLink[];
 }>();
+
+interface CircuitAnimationTarget {
+  animateToRow: (
+    row: Pick<CircuitRow, "id" | "top" | "bottom"> | undefined,
+    force?: boolean,
+  ) => void;
+}
 
 const titleId = `table-of-contents-title-${useId()}`;
 const activeHeading = ref("");
@@ -115,16 +110,12 @@ const TableOfContentsList = defineComponent({
 });
 
 const tableOfContents = useTemplateRef<HTMLElement>("tableOfContents");
-const marker = useTemplateRef<SVGPathElement>("marker");
-const reducedMotion = usePreferredReducedMotion();
+const circuit = useTemplateRef<CircuitAnimationTarget>("circuit");
 const observedLinks = shallowRef<HTMLElement[]>([]);
 const rows = shallowRef<CircuitRow[]>([]);
 const circuitPath = ref("");
 const circuitHeight = ref(0);
-const markerVisible = ref(false);
 let frame = 0;
-let animation: Animation | undefined;
-let selectedLink: HTMLElement | undefined;
 let pointerLink: HTMLElement | undefined;
 let focusedLink: HTMLElement | undefined;
 let pressedBy: "pointer" | "keyboard" | undefined;
@@ -133,61 +124,8 @@ const currentHeadingLink = () =>
   rows.value.find((row) => row.id === activeHeading.value)?.link;
 
 const animateToLink = (link: HTMLElement | undefined, force = false) => {
-  if (!link) {
-    animation?.cancel();
-    animation = undefined;
-    selectedLink = undefined;
-    markerVisible.value = false;
-    return;
-  }
-  if (!force && selectedLink === link) {
-    return;
-  }
   const row = rows.value.find((item) => item.link === link);
-  const path = marker.value;
-  if (!row || !path || !circuitPath.value) {
-    return;
-  }
-  const length = path.getTotalLength();
-  const lengthAt = (y: number) => {
-    let low = 0;
-    let high = length;
-    for (let index = 0; index < 20; index++) {
-      const middle = (low + high) / 2;
-      if (path.getPointAtLength(middle).y < y) {
-        low = middle;
-      } else {
-        high = middle;
-      }
-    }
-    return (low + high) / 2;
-  };
-  const start = lengthAt(row.top);
-  const end = lengthAt(row.bottom);
-  const targetOffset = `${-start}px`;
-  const targetDash = `${end - start}px ${length}px`;
-  const style = getComputedStyle(path);
-  const previousOffset = markerVisible.value
-    ? style.strokeDashoffset
-    : targetOffset;
-  const previousDash = markerVisible.value ? style.strokeDasharray : targetDash;
-  animation?.cancel();
-  animation = path.animate(
-    [
-      { strokeDashoffset: previousOffset, strokeDasharray: previousDash },
-      { strokeDashoffset: targetOffset, strokeDasharray: targetDash },
-    ],
-    {
-      duration:
-        reducedMotion.value === "reduce" || force
-          ? 0
-          : Number.parseFloat(style.getPropertyValue("--global-duration-3")),
-      easing: style.getPropertyValue("--ease-out-cubic").trim(),
-      fill: "forwards",
-    },
-  );
-  selectedLink = link;
-  markerVisible.value = true;
+  circuit.value?.animateToRow(row, force);
 };
 
 const updateCircuit = async () => {
@@ -205,10 +143,10 @@ const updateCircuit = async () => {
   const rem = Number.parseFloat(
     getComputedStyle(document.documentElement).fontSize,
   );
-  const track = root.querySelector<SVGPathElement>(
-    ".table-of-contents__track",
-  )!;
-  const halfStroke = Number.parseFloat(getComputedStyle(track).strokeWidth) / 2;
+  const halfStroke =
+    Number.parseFloat(
+      getComputedStyle(root).getPropertyValue("--global-border-width-3"),
+    ) / 2;
   const rtl = getComputedStyle(root).direction === "rtl";
   const gap =
     Number.parseFloat(
@@ -375,17 +313,14 @@ const resetFocus = (event: FocusEvent) => {
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame);
-  animation?.cancel();
 });
 </script>
 
 <style lang="scss">
 .table-of-contents {
   --table-of-contents-gap: var(--global-border-width-3);
-  --table-of-contents-highlight: var(--global-link-color);
   --table-of-contents-indent: calc(var(--global-space-fixed-4) * 0.875);
   --table-of-contents-text-padding: 14px;
-  --table-of-contents-track: var(--global-placeholder-color);
 
   margin-block-end: var(--global-space-fixed-5);
   position: relative;
@@ -401,40 +336,6 @@ onBeforeUnmount(() => {
   padding-inline-start: calc(
     var(--global-border-width-3) + var(--table-of-contents-gap)
   );
-}
-
-.table-of-contents__circuit {
-  inline-size: var(--global-space-fixed-5);
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  overflow: visible;
-  pointer-events: none;
-  position: absolute;
-
-  &:dir(rtl) {
-    transform: scaleX(-1);
-  }
-}
-
-.table-of-contents__track,
-.table-of-contents__marker {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: var(--global-border-width-3);
-}
-
-.table-of-contents__track {
-  stroke: var(--table-of-contents-track);
-}
-
-.table-of-contents__marker {
-  opacity: 0;
-  stroke: var(--table-of-contents-highlight);
-}
-
-.table-of-contents__marker--visible {
-  opacity: 1;
 }
 
 .table-of-contents__list {
@@ -544,16 +445,6 @@ onBeforeUnmount(() => {
 }
 
 @media (forced-colors: active) {
-  .table-of-contents {
-    --table-of-contents-highlight: Highlight;
-    --table-of-contents-track: CanvasText;
-  }
-
-  .table-of-contents__track,
-  .table-of-contents__marker {
-    forced-color-adjust: none;
-  }
-
   .table-of-contents__link-text {
     background-color: inherit;
     forced-color-adjust: none;
