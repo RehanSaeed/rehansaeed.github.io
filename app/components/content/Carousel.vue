@@ -501,7 +501,7 @@ onBeforeUnmount(() => {
   }
 
   .carousel:focus-within {
-    --carousel-arrows-transition: none;
+    --carousel-arrows-opacity-duration: 0s;
   }
 }
 

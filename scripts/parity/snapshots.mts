@@ -1,4 +1,4 @@
-export interface PageSnapshot<Schema> {
+export interface IPageSnapshot<Schema> {
     /** HTTP response status. */
     status: number;
     /** Language declared by the document. */
@@ -22,7 +22,7 @@ export interface PageSnapshot<Schema> {
     cards: string[];
 }
 
-interface AtomSnapshot {
+interface IAtomSnapshot {
     /** Feed entries in publication order. */
     entries: {
         /** Canonical article identifier. */
@@ -34,9 +34,9 @@ interface AtomSnapshot {
     }[];
 }
 
-export interface ArtifactSnapshots<Schema> {
+export interface IArtifactSnapshots<Schema> {
     /** Captured response for /404. */
-    "/404": PageSnapshot<Schema>;
+    "/404": IPageSnapshot<Schema>;
     /** Captured response for /rss.xml. */
     "/rss.xml": {
         /** Snapshot link value. */
@@ -64,9 +64,9 @@ export interface ArtifactSnapshots<Schema> {
         }[];
     };
     /** Captured response for /atom.xml. */
-    "/atom.xml": AtomSnapshot;
+    "/atom.xml": IAtomSnapshot;
     /** Captured response for /atom.xml.atom. */
-    "/atom.xml.atom": AtomSnapshot;
+    "/atom.xml.atom": IAtomSnapshot;
     /** Captured response for /sitemap.xml. */
     "/sitemap.xml": {
         /** Snapshot urls value. */

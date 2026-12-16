@@ -429,7 +429,6 @@ test("Generate alone saves validated public snapshots; every Nuxt prepare restor
         expect(cache.with?.path?.split("\n").filter(Boolean)).toEqual([
             ".data/blog-comments.json",
             ".data/blog-portfolio.json",
-            ".data/blog-nuget.json",
             ".data/blog-github-watchers.json",
         ]);
         expect(cache.with?.key).toContain("'modules/blog-content/**'");
@@ -445,6 +444,31 @@ test("Generate alone saves validated public snapshots; every Nuxt prepare restor
             )}\n`,
         );
         expect(requireStep(job.steps, "NPM Install").run).toBe("npm ci");
+        return cache;
+    });
+    for (const cache of caches.slice(1)) {
+        expect(cache.with).toEqual(caches[0]?.with);
+    }
+});
+
+test("NuGet snapshots survive dependency changes and restore before every Nuxt prepare", () => {
+    const workflow = readBuildWorkflow();
+    const caches = ["build", "quality", "test"].map((name) => {
+        const job = requireJob(workflow, name);
+        const cache = requireStep(job.steps, "Cache NuGet Snapshot");
+        expect(job.steps.indexOf(cache)).toBeLessThan(
+            job.steps.indexOf(requireStep(job.steps, "NPM Install")),
+        );
+        expect(cache.uses).toBe(
+            name === "build"
+                ? "actions/cache@v6.1.0"
+                : "actions/cache/restore@v6.1.0",
+        );
+        expect(cache.with).toEqual({
+            path: ".data/blog-nuget.json",
+            key: "nuget-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}",
+            "restore-keys": "nuget-v1-${{ runner.os }}-\n",
+        });
         return cache;
     });
     for (const cache of caches.slice(1)) {
