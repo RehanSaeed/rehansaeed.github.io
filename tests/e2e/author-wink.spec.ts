@@ -11,6 +11,9 @@ for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await page.addStyleTag({
+      content: ".author__eyelid { animation-duration: 15s !important; }",
+    });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const portrait = page.getByRole("main").locator(".author__portrait");
     const image = portrait.getByRole("img", { name: "Muhammad Rehan Saeed" });
@@ -124,6 +127,31 @@ for (const width of [375, 1280]) {
     await expect(verifyAuthorWink({ page }, testInfo)).resolves.toBeUndefined();
   });
 }
+
+test("Wink interval uses a bounded random duration when supported", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const timing = await page
+    .getByRole("main")
+    .locator(".author__eyelid")
+    .evaluate((element) => {
+      const animation = element.getAnimations()[0];
+      if (!animation?.effect) {
+        throw new Error("Expected one wink animation");
+      }
+      return {
+        supportsRandom: CSS.supports("animation-duration", "random(12s, 18s)"),
+        timing: animation.effect.getTiming(),
+      };
+    });
+  expect(timing.timing.delay).toBe(15_000);
+  expect(timing.timing.duration).toEqual(expect.any(Number));
+  const variation = Number(timing.supportsRandom) * 3_000;
+  expect(timing.timing.duration).toBeGreaterThanOrEqual(15_000 - variation);
+  expect(timing.timing.duration).toBeLessThanOrEqual(15_000 + variation);
+});
 
 test("Reduced motion keeps the eye open, including after a preference change", async ({
   page,

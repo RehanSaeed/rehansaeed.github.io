@@ -81,6 +81,8 @@ const winkGradientId = `${useId()}-wink-skin`;
 </script>
 
 <style lang="scss">
+@use "sass:string";
+
 .author {
   --author-portrait-size: 7rem;
 
@@ -119,8 +121,9 @@ const winkGradientId = `${useId()}-wink-skin`;
   transform: scaleY(0);
 
   @media (prefers-reduced-motion: no-preference) {
-    // A 360ms wink starts after 15 seconds, then repeats every 15 seconds.
     animation: author-wink 15s linear 15s infinite;
+    // Keep Sass from interpreting CSS random() as its own function.
+    animation-duration: string.unquote("random(12s, 18s)");
   }
 }
 
