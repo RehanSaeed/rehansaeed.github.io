@@ -141,6 +141,7 @@ const imageMeta = computed(() => getImageMetadata(props.portfolio.heroImage));
 }
 
 .portfolio-card__header {
+  clip-path: var(--card-header-shape, none);
   border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0 0;
   corner-shape: squircle;
   margin-inline: calc(var(--card-space) * -1);

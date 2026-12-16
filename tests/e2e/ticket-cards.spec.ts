@@ -1,10 +1,19 @@
 import sharp from "sharp";
+import type { Page } from "@playwright/test";
 import type { NuxtApp } from "nuxt/app";
 import { expect, test } from "./fixtures";
 
 type NuxtRoot = HTMLElement & {
   __vue_app__?: { config: { globalProperties: { $nuxt: NuxtApp } } };
 };
+
+const waitForHydration = (page: Page) =>
+  page.waitForFunction(() => {
+    const app =
+      document.querySelector<NuxtRoot>("#__nuxt")?.__vue_app__?.config
+        .globalProperties.$nuxt;
+    return app && !app.isHydrating;
+  });
 
 const notchAlignment = (
   supported: boolean,
@@ -138,7 +147,7 @@ for (const { theme, width, path, selector } of [
       { length: Math.max(0, end - start) },
       (_, i) => start + i,
     ).find((y) => !pixel(1, y).equals(pixel(20, y)));
-    expect(!shape.supported || notchY !== undefined).toBe(true);
+    expect(notchY).toBeDefined();
     expect(
       notchAlignment(
         shape.supported && shape.anchorSupported,
@@ -170,10 +179,7 @@ for (const { theme, width, path, selector } of [
     await restoredCard.scrollIntoViewIfNeeded();
     const box = await restoredCard.boundingBox();
     expect(box).not.toBeNull();
-    await page.mouse.click(
-      box!.x + 2,
-      box!.y + (shape.supported ? notchY! / scale : box!.height / 2),
-    );
+    await page.mouse.click(box!.x + 2, box!.y + notchY! / scale);
     await expect(page).toHaveURL(titleHref!);
   });
 }
@@ -187,12 +193,7 @@ test("ticket notches follow the last tag row when a tag wraps", async ({
   ] as const) {
     await page.setViewportSize({ width: 390, height: 900 });
     await page.goto(path, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => {
-      const app =
-        document.querySelector<NuxtRoot>("#__nuxt")?.__vue_app__?.config
-          .globalProperties.$nuxt;
-      return app && !app.isHydrating;
-    });
+    await waitForHydration(page);
     const card = page.locator(`.${selector}`).first();
     const tag = card.locator(".tags__link").last();
     await tag.locator("[data-tag-transition-label]").evaluate((label) => {
@@ -247,6 +248,89 @@ test("ticket cards without tags keep a visible fallback notch", async ({
     value: getComputedStyle(element, "::after").getPropertyValue(
       "border-shape",
     ),
+    clip: getComputedStyle(element, "::after").clipPath,
   }));
   expect(shape.value.includes("shape(")).toBe(shape.supported);
+  expect(shape.supported || shape.clip.includes("polygon(")).toBe(true);
+});
+
+test("the card shape picker offers 50 distinct rendered shapes", async ({
+  page,
+}) => {
+  await page.goto("/tag/microsoft/");
+  await waitForHydration(page);
+  const picker = page.getByLabel("Try a card shape");
+  const options = await picker
+    .locator("option")
+    .evaluateAll((elements) =>
+      elements.map((element) => (element as HTMLOptionElement).value),
+    );
+  expect(options).toHaveLength(50);
+  const card = page.locator(".post-card").first();
+  const shapes = new Set<string>();
+
+  for (const option of options) {
+    await picker.selectOption(option);
+    const shape = await card.evaluate((element) => {
+      const style = getComputedStyle(element, "::after");
+      return `${style.getPropertyValue("border-shape")}|${style.clipPath}`;
+    });
+    shapes.add(shape);
+  }
+  expect(shapes.size).toBe(50);
+});
+
+for (const [path, selector] of [
+  ["/", "post-card"],
+  ["/portfolio/", "portfolio-card"],
+  ["/tag/microsoft/", "post-card"],
+] as const) {
+  test(`shape picker changes all listing cards on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await waitForHydration(page);
+    const picker = page.getByLabel("Try a card shape");
+    const cards = page.locator(`.${selector}`);
+    await picker.selectOption("tag-left");
+    await expect(cards.first()).toHaveClass(/card--shape-tag-left/);
+    expect(
+      await cards.evaluateAll((elements) =>
+        elements.every((element) =>
+          element.classList.contains("card--shape-tag-left"),
+        ),
+      ),
+    ).toBe(true);
+
+    const title = cards.first().locator(`.${selector}__title a`);
+    await title.focus();
+    await expect(title).toBeFocused();
+    await expect(title).toHaveAttribute("href", /.+/);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(
+      page.getByText("Shape previews are hidden in high contrast mode."),
+    ).toBeVisible();
+    await expect
+      .poll(() =>
+        cards
+          .first()
+          .evaluate((element) => getComputedStyle(element, "::after").content),
+      )
+      .toBe("none");
+  });
+}
+
+test("the chosen shape follows client navigation between listings", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForHydration(page);
+  await page.getByLabel("Try a card shape").selectOption("tag-left");
+  await page.locator(".post-card .tags__link").first().click();
+  await expect(page).toHaveURL(/\/tag\//);
+  await expect(page.getByLabel("Try a card shape")).toHaveValue("tag-left");
+  await page.getByRole("link", { name: "Portfolio", exact: true }).click();
+  await expect(page).toHaveURL(/\/portfolio\/$/);
+  await expect(page.getByLabel("Try a card shape")).toHaveValue("tag-left");
 });

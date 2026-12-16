@@ -2,20 +2,25 @@
   <component
     class="card"
     :is="tag"
-    :class="{
-      'card--compact': compact,
-      'card--hoverable': hoverable,
-      'card--focusable': focusable,
-      'card--ticket': ticket,
-    }">
+    :class="[
+      {
+        'card--compact': compact,
+        'card--hoverable': hoverable,
+        'card--focusable': focusable,
+        'card--ticket': ticket,
+      },
+      shapeClasses,
+    ]">
     <slot />
     <span v-if="ticket" class="card__ticket-shadow" aria-hidden="true" />
   </component>
 </template>
 
 <script setup lang="ts">
+import { useCardShape } from "~/composables/use-card-shape";
+
 defineOptions({ name: "u-card" });
-defineProps({
+const props = defineProps({
   /** Whether the card uses compact spacing. */ compact: {
     type: Boolean,
   },
@@ -33,10 +38,17 @@ defineProps({
     type: Boolean,
   },
 });
+const shape = useCardShape();
+const shapeClasses = computed(() =>
+  props.ticket && shape.value !== "ticket"
+    ? ["card--shape-preview", `card--shape-${shape.value}`]
+    : [],
+);
 </script>
 
 <style lang="scss">
 @use "~/assets/style/abstracts/type";
+@use "~/assets/style/card-shapes";
 
 .card {
   --card-space: var(--global-space-fluid-6);
@@ -207,6 +219,12 @@ defineProps({
           arc to var(--card-ticket-corner) 0 of var(--card-ticket-corner) cw,
           close
         );
+        box-shadow: var(--global-shadow-1);
+        clip-path: inset(
+          calc(-1 * var(--global-space-fixed-5))
+            calc(-1 * var(--global-space-fixed-5)) 0
+            calc(-1 * var(--global-space-fixed-5))
+        );
       }
 
       .card--ticket::after {
@@ -233,7 +251,77 @@ defineProps({
           arc to var(--card-ticket-notch) 0 of var(--card-ticket-notch) ccw,
           close
         );
+        box-shadow: var(--global-shadow-1);
+        clip-path: inset(
+          0 calc(-1 * var(--global-space-fixed-5))
+            calc(-1 * var(--global-space-fixed-5))
+            calc(-1 * var(--global-space-fixed-5))
+        );
       }
+    }
+  }
+}
+
+@supports not (border-shape: shape(from 0 0, line to 100% 100%, close)) {
+  @media (forced-colors: none) {
+    .card--ticket:not(.card--shape-preview) {
+      --card-ticket-notch: var(--global-space-fixed-3);
+      --card-ticket-notch-center: calc(
+        100% - var(--global-border-radius-2) - 2 * var(--card-ticket-notch)
+      );
+
+      position: relative;
+      background: transparent;
+      box-shadow: none;
+      isolation: isolate;
+    }
+
+    .card--ticket:not(.card--shape-preview)::before {
+      content: none;
+    }
+
+    .card--ticket:not(.card--shape-preview)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--global-content-background-color);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
+        calc(100% - var(--card-ticket-notch) * 0.7)
+          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch) * 0.7),
+        calc(100% - var(--card-ticket-notch)) var(--card-ticket-notch-center),
+        calc(100% - var(--card-ticket-notch) * 0.7)
+          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch) * 0.7),
+        100% calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
+        100% 100%,
+        0 100%,
+        0 calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
+        calc(var(--card-ticket-notch) * 0.7)
+          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch) * 0.7),
+        var(--card-ticket-notch) var(--card-ticket-notch-center),
+        calc(var(--card-ticket-notch) * 0.7)
+          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch) * 0.7),
+        0 calc(var(--card-ticket-notch-center) - var(--card-ticket-notch))
+      );
+      pointer-events: none;
+    }
+
+    .card--ticket:not(.card--shape-preview) > .card__ticket-shadow {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      border-radius: var(--global-border-radius-2);
+      box-shadow: var(--global-shadow-1);
+      pointer-events: none;
+    }
+
+    .card--ticket:not(.card--shape-preview):is(:hover, :focus-within)
+      > .card__ticket-shadow {
+      box-shadow: var(--global-shadow-3);
     }
   }
 }

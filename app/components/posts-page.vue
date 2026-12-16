@@ -3,6 +3,8 @@
     <u-author compact :class="{ 'posts__author--home': page === 1 }" />
     <u-arrows class="posts__arrows" size="compact" />
 
+    <u-card-shape-picker class="posts__shape-picker" />
+
     <div class="posts__items">
       <u-post-card
         data-view-transition-source
@@ -163,6 +165,10 @@ useHead({
   );
   justify-content: center;
   margin-block-start: var(--global-space-fixed-5);
+}
+
+.posts__shape-picker {
+  margin-block-start: var(--global-space-fluid-5);
 }
 
 .posts__items > .post-card {

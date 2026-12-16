@@ -1,0 +1,240 @@
+$card-shapes: (
+  "rectangle": polygon(0 0, 100% 0, 100% 100%, 0 100%),
+  "bevel": polygon(
+      6% 0,
+      94% 0,
+      100% 8%,
+      100% 92%,
+      94% 100%,
+      6% 100%,
+      0 92%,
+      0 8%
+    ),
+  "bevel-top": polygon(6% 0, 94% 0, 100% 8%, 100% 100%, 0 100%, 0 8%),
+  "bevel-bottom": polygon(0 0, 100% 0, 100% 92%, 94% 100%, 6% 100%, 0 92%),
+  "bevel-diagonal": polygon(8% 0, 100% 0, 100% 90%, 92% 100%, 0 100%, 0 10%),
+  "bevel-reverse": polygon(0 0, 92% 0, 100% 10%, 100% 100%, 8% 100%, 0 90%),
+  "tag-left": polygon(8% 0, 100% 0, 100% 100%, 8% 100%, 0 50%),
+  "tag-right": polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%),
+  "tag-top": polygon(0 10%, 50% 0, 100% 10%, 100% 100%, 0 100%),
+  "tag-bottom": polygon(0 0, 100% 0, 100% 90%, 50% 100%, 0 90%),
+  "flag-left": polygon(0 0, 100% 0, 100% 100%, 0 100%, 8% 50%),
+  "flag-right": polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%),
+  "bookmark": polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%),
+  "banner": polygon(0 10%, 50% 0, 100% 10%, 100% 90%, 50% 100%, 0 90%),
+  "ribbon": polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%),
+  "fold-left": polygon(0 0, 100% 0, 100% 100%, 8% 100%, 0 90%),
+  "fold-right": polygon(0 0, 100% 0, 100% 90%, 92% 100%, 0 100%),
+  "shield": polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%),
+  "keystone": polygon(8% 0, 92% 0, 100% 100%, 0 100%),
+  "trapezoid": polygon(0 0, 100% 0, 92% 100%, 8% 100%),
+  "trapezoid-inverse": polygon(8% 0, 92% 0, 100% 100%, 0 100%, 2% 50%),
+  "slant-left": polygon(8% 0, 100% 0, 92% 100%, 0 100%),
+  "slant-right": polygon(0 0, 92% 0, 100% 100%, 8% 100%),
+  "chevron-left": polygon(8% 0, 100% 0, 92% 50%, 100% 100%, 8% 100%, 0 50%),
+  "chevron-right": polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 8% 50%),
+  "arrow-both": polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%),
+  "bowtie": polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%, 10% 50%),
+  "hexagon": polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%),
+  "hexagon-tall": polygon(0 8%, 50% 0, 100% 8%, 100% 92%, 50% 100%, 0 92%),
+  "octagon": polygon(
+      8% 0,
+      92% 0,
+      100% 12%,
+      100% 88%,
+      92% 100%,
+      8% 100%,
+      0 88%,
+      0 12%
+    ),
+  "slant-top": polygon(0 8%, 100% 0, 100% 100%, 0 100%),
+  "slant-bottom": polygon(0 0, 100% 0, 100% 92%, 0 100%),
+  "slant-both": polygon(0 8%, 100% 0, 100% 92%, 0 100%),
+  "notch-left": polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 62%, 5% 50%, 0 38%),
+  "notch-right": polygon(
+      0 0,
+      100% 0,
+      100% 38%,
+      95% 50%,
+      100% 62%,
+      100% 100%,
+      0 100%
+    ),
+  "notch-sides": polygon(
+      0 0,
+      100% 0,
+      100% 38%,
+      95% 50%,
+      100% 62%,
+      100% 100%,
+      0 100%,
+      0 62%,
+      5% 50%,
+      0 38%
+    ),
+  "notch-top": polygon(0 0, 42% 0, 50% 8%, 58% 0, 100% 0, 100% 100%, 0 100%),
+  "notch-bottom": polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      58% 100%,
+      50% 92%,
+      42% 100%,
+      0 100%
+    ),
+  "notch-vertical": polygon(
+      0 0,
+      42% 0,
+      50% 8%,
+      58% 0,
+      100% 0,
+      100% 100%,
+      58% 100%,
+      50% 92%,
+      42% 100%,
+      0 100%
+    ),
+  "clip-top-left": polygon(10% 0, 100% 0, 100% 100%, 0 100%, 0 12%),
+  "clip-top-right": polygon(0 0, 90% 0, 100% 12%, 100% 100%, 0 100%),
+  "clip-bottom-left": polygon(0 0, 100% 0, 100% 100%, 10% 100%, 0 88%),
+  "clip-bottom-right": polygon(0 0, 100% 0, 100% 88%, 90% 100%, 0 100%),
+  "step-left": polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 70%,
+      4% 70%,
+      4% 30%,
+      0 30%
+    ),
+  "step-right": polygon(
+      0 0,
+      100% 0,
+      100% 30%,
+      96% 30%,
+      96% 70%,
+      100% 70%,
+      100% 100%,
+      0 100%
+    ),
+  "step-sides": polygon(
+      0 0,
+      100% 0,
+      100% 30%,
+      96% 30%,
+      96% 70%,
+      100% 70%,
+      100% 100%,
+      0 100%,
+      0 70%,
+      4% 70%,
+      4% 30%,
+      0 30%
+    ),
+  "saw-bottom": polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      90% 94%,
+      80% 100%,
+      70% 94%,
+      60% 100%,
+      50% 94%,
+      40% 100%,
+      30% 94%,
+      20% 100%,
+      10% 94%,
+      0 100%
+    ),
+  "saw-sides": polygon(
+      0 0,
+      100% 0,
+      96% 25%,
+      100% 50%,
+      96% 75%,
+      100% 100%,
+      0 100%,
+      4% 75%,
+      0 50%,
+      4% 25%
+    ),
+  "scallop": polygon(
+      0 0,
+      100% 0,
+      100% 25%,
+      97% 30%,
+      96% 40%,
+      97% 50%,
+      100% 55%,
+      100% 100%,
+      0 100%,
+      0 55%,
+      3% 50%,
+      4% 40%,
+      3% 30%,
+      0 25%
+    ),
+);
+
+@each $name, $shape in $card-shapes {
+  .card--shape-#{$name} {
+    --card-preview-shape: #{$shape};
+  }
+}
+
+@media (forced-colors: none) {
+  .card--ticket.card--shape-preview {
+    --card-header-shape: var(--card-preview-shape);
+
+    position: relative;
+    background: transparent;
+    box-shadow: none;
+    isolation: isolate;
+  }
+
+  .card--ticket.card--shape-preview::before {
+    content: none;
+  }
+
+  .card--ticket.card--shape-preview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--global-content-background-color);
+    border-shape: none;
+    box-shadow: none;
+    clip-path: var(--card-preview-shape);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .card--ticket.card--shape-preview > .card__ticket-shadow {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: var(--global-border-radius-2);
+    corner-shape: squircle;
+    box-shadow: var(--global-shadow-1);
+    pointer-events: none;
+    transition: box-shadow var(--global-duration-2) var(--ease-in-out-cubic);
+  }
+
+  .card--ticket.card--shape-preview:is(:hover, :focus-within)
+    > .card__ticket-shadow {
+    box-shadow: var(--global-shadow-3);
+  }
+
+  @supports (border-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%)) {
+    .card--ticket.card--shape-preview::after {
+      border-shape: var(--card-preview-shape);
+      clip-path: none;
+    }
+
+    .card--ticket.card--shape-preview > .card__ticket-shadow {
+      border-shape: var(--card-preview-shape);
+    }
+  }
+}

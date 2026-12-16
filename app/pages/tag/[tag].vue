@@ -12,6 +12,8 @@
 
     <u-arrows class="tag-page__arrows" />
 
+    <u-card-shape-picker />
+
     <div class="tag-page__items">
       <u-post-card
         v-for="(post, index) of posts"
