@@ -17,6 +17,9 @@ test("Opt-in contents links navigate to article headings", async ({ page }) => {
 
   const contents = page.getByRole("navigation", { name: "Contents" });
   await expect(contents).toBeVisible();
+  await expect(
+    contents.getByRole("heading", { level: 2, name: "Contents" }),
+  ).toBeVisible();
   const section = contents.getByRole("link", {
     name: "Standards",
     exact: true,
@@ -40,8 +43,12 @@ test("Opt-in contents links navigate to article headings", async ({ page }) => {
 test("Contents stays expanded without an internal scrollbar", async ({
   page,
 }) => {
-  for (const width of [320, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
+  for (const viewport of [
+    { width: 320, height: 900 },
+    { width: 640, height: 450 },
+    { width: 1280, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
     await page.goto("/css-general-rules-of-thumb/");
     const contents = page.getByRole("navigation", { name: "Contents" });
     await expect(contents.getByRole("button")).toHaveCount(0);
