@@ -243,7 +243,8 @@ test("Webmention links are user-generated without changing editorial links", asy
     supported: CSS.supports("margin-trim", "block-end"),
     gap:
       element.getBoundingClientRect().bottom -
-      element.lastElementChild!.getBoundingClientRect().bottom,
+      element.lastElementChild!.getBoundingClientRect().bottom -
+      Number.parseFloat(getComputedStyle(element).paddingBlockEnd),
     paragraphMargin: getComputedStyle(
       element.querySelector(":scope > p:last-of-type")!,
     ).marginBlockEnd,
@@ -270,6 +271,71 @@ test("Webmention links are user-generated without changing editorial links", asy
   await expect(
     page.locator(".post-page__content a[href]").first(),
   ).not.toHaveAttribute("rel", /ugc/);
+});
+
+test("Reply callouts keep their links usable at narrow widths and in forced colours", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.route(api, (route) =>
+    route.fulfill({
+      json: {
+        links: [
+          {
+            id: "callout",
+            activity: { type: "reply" },
+            data: {
+              url: "https://example.com/reply",
+              author: { name: "Reader" },
+              published,
+              content:
+                '<p>A reply with <a href="https://example.com/reply-link">a link that wraps across multiple lines on a narrow screen</a>.</p>',
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto(postPath);
+  const mentions = page.locator(".webmentions");
+  await mentions.scrollIntoViewIfNeeded();
+  await expect(mentions).toHaveAttribute("aria-busy", "false");
+  const reply = mentions.locator(".webmention-reply__content");
+  const link = reply.getByRole("link", { name: /a link that wraps/ });
+  await expect(link).toBeVisible();
+  await link.focus();
+  await expect(link).toBeFocused();
+  const dimensions = await reply.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const linkBounds = element.querySelector("a")!.getBoundingClientRect();
+    const style = getComputedStyle(element, "::before");
+    return {
+      supported: CSS.supports(
+        "border-shape",
+        "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
+      ),
+      shape: style.getPropertyValue("border-shape"),
+      pointerEvents: style.pointerEvents,
+      contained:
+        linkBounds.left >= bounds.left &&
+        linkBounds.right <= bounds.right &&
+        linkBounds.top >= bounds.top &&
+        linkBounds.bottom <= bounds.bottom,
+    };
+  });
+  expect(dimensions.contained).toBe(true);
+  if (dimensions.supported) {
+    expect(dimensions.shape).toContain("polygon");
+    expect(dimensions.pointerEvents).toBe("none");
+  }
+  await expect(link).toHaveAttribute("href", "https://example.com/reply-link");
+  await expect(link).toBeInViewport();
+  await page.route("https://example.com/reply-link", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Reply destination" }),
+  );
+  await link.click();
+  await expect(page).toHaveURL("https://example.com/reply-link");
 });
 
 async function verifyTwitterOrigins({ page }: Pick<E2EFixtures, "page">) {

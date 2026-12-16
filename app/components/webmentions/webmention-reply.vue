@@ -105,4 +105,33 @@ const timestamp = computed(() => webMentionTimestamp(props.reply));
     margin-block-end: 0;
   }
 }
+
+@supports (border-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%)) {
+  .webmention-reply__content {
+    position: relative;
+    isolation: isolate;
+    padding: var(--global-space-fixed-3);
+    padding-inline-start: var(--global-space-fixed-5);
+    overflow-wrap: anywhere;
+  }
+
+  .webmention-reply__content::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: var(--global-border-width-1) solid var(--global-border-color);
+    background: var(--global-content-background-color);
+    border-shape: polygon(
+      var(--global-space-fixed-3) 0,
+      100% 0,
+      100% 100%,
+      var(--global-space-fixed-3) 100%,
+      var(--global-space-fixed-3) var(--global-space-fixed-5),
+      0 var(--global-space-fixed-3),
+      var(--global-space-fixed-3) 0
+    );
+    content: "";
+    pointer-events: none;
+  }
+}
 </style>
