@@ -169,23 +169,6 @@ const shapeClasses = computed(() =>
         anchor-scope: --card-ticket-tag;
       }
 
-      .card__ticket-shadow {
-        display: block;
-        position: absolute;
-        inset: 0;
-        z-index: -2;
-        border-radius: var(--card-ticket-corner);
-        corner-shape: squircle;
-        box-shadow: var(--global-shadow-1);
-        pointer-events: none;
-        transition: box-shadow var(--global-duration-2) var(--ease-in-out-cubic);
-      }
-
-      .card--hoverable:hover .card__ticket-shadow,
-      .card--focusable:focus-within .card__ticket-shadow {
-        box-shadow: var(--global-shadow-3);
-      }
-
       .card--ticket::before,
       .card--ticket::after {
         content: "";

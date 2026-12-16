@@ -331,6 +331,23 @@ test("shape preview shadows follow the card instead of its rectangular bounds", 
   expect(difference(0.5)).toBeGreaterThan(10);
 });
 
+test("the default ticket does not paint a second rectangular shadow", async ({
+  page,
+}) => {
+  await page.goto("/portfolio/");
+  await waitForHydration(page);
+  const card = page.locator(".portfolio-card").first();
+  await card.scrollIntoViewIfNeeded();
+  const before = await card.screenshot({ animations: "disabled" });
+  await card.locator(".card__ticket-shadow").evaluate((element) => {
+    element.style.boxShadow = "none";
+  });
+  const after = await card.screenshot({ animations: "disabled" });
+  const first = await sharp(before).raw().toBuffer();
+  const second = await sharp(after).raw().toBuffer();
+  expect(first.equals(second)).toBe(true);
+});
+
 for (const [path, selector] of [
   ["/", "post-card"],
   ["/portfolio/", "portfolio-card"],
