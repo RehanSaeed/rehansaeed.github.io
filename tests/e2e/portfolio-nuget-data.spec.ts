@@ -7,7 +7,10 @@ import {
   cacheSchema as downloadsCacheSchema,
   portfolioDownloads,
 } from "../../modules/blog-content/nuget";
-import { scanContent, type ContentEntry } from "../../modules/blog-content/scan";
+import {
+  scanContent,
+  type IContentEntry,
+} from "../../modules/blog-content/scan";
 import seed from "../../modules/blog-content/nuget-seed.json";
 import { cacheSchema, requestUrl } from "./data";
 
@@ -17,7 +20,7 @@ test.afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-const project = (...ids: string[]): ContentEntry => ({
+const project = (...ids: string[]): IContentEntry => ({
   path: "portfolio/example/index.md",
   collection: "portfolio",
   data: {
@@ -153,7 +156,9 @@ test("A cold checkout can build all current portfolio counts during a NuGet time
   const snapshots = await portfolioDownloads(dir, entries);
   expect(calls).toBe(ids.length);
   const saved = downloadsCacheSchema.parse(
-    JSON.parse(await readFile(info.outputPath("cache", "blog-nuget.json"), "utf8")),
+    JSON.parse(
+      await readFile(info.outputPath("cache", "blog-nuget.json"), "utf8"),
+    ),
   );
   expect(saved.updated).toBe(0);
   for (const { data } of entries) {
@@ -217,8 +222,7 @@ test("Invalid and mismatched restored snapshots cannot replace the verified seed
   const dir = info.outputPath("cache");
   await mkdir(dir, { recursive: true });
   const entry = project("Boxed.Templates");
-  globalThis.fetch = () =>
-    Promise.resolve(new Response(null, { status: 503 }));
+  globalThis.fetch = () => Promise.resolve(new Response(null, { status: 503 }));
   for (const restored of [
     "{invalid",
     JSON.stringify({

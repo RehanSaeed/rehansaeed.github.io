@@ -1,4 +1,4 @@
-export interface ImageDimensions {
+export interface IImageDimensions {
   /** Image width in pixels. */ width: number;
   /** Image height in pixels. */ height: number;
 }
