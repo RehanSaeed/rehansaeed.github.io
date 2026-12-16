@@ -12,7 +12,7 @@ test("Print keeps article headings with the following content without making cod
 
   await expect(heading).toHaveCSS("break-after", "auto");
   await page.emulateMedia({ media: "print" });
-  await expect(heading).toHaveCSS("break-after", "avoid-page");
+  await expect(heading).toHaveCSS("break-after", "avoid");
   await expect(code).toHaveCSS("break-inside", "auto");
   await expect(table).toHaveCSS("break-inside", "auto");
   await expect(page.locator(".navigation")).toBeHidden();
