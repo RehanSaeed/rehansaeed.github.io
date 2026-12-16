@@ -1,6 +1,31 @@
 import sharp from "sharp";
 import { expect, test } from "./fixtures";
 
+const notchAlignment = (
+  supported: boolean,
+  centre: number,
+  start: number,
+  end: number,
+  pixel: (x: number, y: number) => Buffer,
+) => {
+  if (!supported) {
+    return true;
+  }
+  const isNotch = (y: number) => !pixel(1, y).equals(pixel(20, y));
+  if (!isNotch(centre)) {
+    return false;
+  }
+  let first = centre;
+  let last = centre;
+  while (first > start && isNotch(first - 1)) {
+    first--;
+  }
+  while (last < end && isNotch(last + 1)) {
+    last++;
+  }
+  return Math.abs((first + last) / 2 - centre) <= 2;
+};
+
 for (const { theme, width, path, selector } of [
   { theme: "light", width: 1440, path: "/", selector: "post-card" },
   { theme: "dark", width: 390, path: "/", selector: "post-card" },
@@ -81,6 +106,15 @@ for (const { theme, width, path, selector } of [
           getComputedStyle(element).borderBottomLeftRadius,
         ),
         height: element.getBoundingClientRect().height,
+        anchorSupported:
+          CSS.supports("anchor-scope", "--card-ticket-tag") &&
+          CSS.supports("inset-block-start", "anchor(--card-ticket-tag center)"),
+        tagCenter: (() => {
+          const tag = element
+            .querySelector(`.${selector}__tags a:last-child`)!
+            .getBoundingClientRect();
+          return tag.top + tag.height / 2 - element.getBoundingClientRect().top;
+        })(),
       }),
       selector,
     );
@@ -100,6 +134,15 @@ for (const { theme, width, path, selector } of [
       (_, i) => start + i,
     ).find((y) => !pixel(1, y).equals(pixel(20, y)));
     expect(!shape.supported || notchY !== undefined).toBe(true);
+    expect(
+      notchAlignment(
+        shape.supported && shape.anchorSupported,
+        Math.round(shape.tagCenter * scale),
+        start,
+        end,
+        pixel,
+      ),
+    ).toBe(true);
 
     await page.emulateMedia({ forcedColors: "active" });
     await expect
@@ -129,3 +172,70 @@ for (const { theme, width, path, selector } of [
     await expect(page).toHaveURL(titleHref!);
   });
 }
+
+test("ticket notches follow the last tag row when a tag wraps", async ({
+  page,
+}) => {
+  for (const [path, selector] of [
+    ["/", "post-card"],
+    ["/portfolio/", "portfolio-card"],
+  ] as const) {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const card = page.locator(`.${selector}`).first();
+    const tag = card.locator(".tags__link").last();
+    await tag.locator("[data-tag-transition-label]").evaluate((label) => {
+      label.textContent =
+        "An exceptionally long tag that wraps over several lines";
+    });
+    const geometry = await card.evaluate((element) => {
+      const cardBounds = element.getBoundingClientRect();
+      const tagBounds = element
+        .querySelector(".tags__link:last-child")!
+        .getBoundingClientRect();
+      const upperEnd =
+        cardBounds.height -
+        Number.parseFloat(getComputedStyle(element, "::before").bottom);
+      const lowerStart = Number.parseFloat(
+        getComputedStyle(element, "::after").top,
+      );
+      return {
+        supported:
+          CSS.supports(
+            "border-shape",
+            "shape(from 0 0, line to 100% 100%, close)",
+          ) &&
+          CSS.supports("anchor-scope", "--card-ticket-tag") &&
+          CSS.supports("inset-block-start", "anchor(--card-ticket-tag center)"),
+        tagHeight: tagBounds.height,
+        tagCenter: tagBounds.top + tagBounds.height / 2 - cardBounds.top,
+        notchCenter: (upperEnd + lowerStart) / 2,
+      };
+    });
+
+    expect(geometry.tagHeight).toBeGreaterThan(45);
+    expect(
+      geometry.supported
+        ? Math.abs(geometry.notchCenter - geometry.tagCenter)
+        : 0,
+    ).toBeLessThan(1);
+  }
+});
+
+test("ticket cards without tags keep a visible fallback notch", async ({
+  page,
+}) => {
+  await page.goto("/tag/microsoft/", { waitUntil: "domcontentloaded" });
+  const card = page.locator(".post-card").first();
+  await expect(card.locator(".tags__link")).toHaveCount(0);
+  const shape = await card.evaluate((element) => ({
+    supported: CSS.supports(
+      "border-shape",
+      "shape(from 0 0, line to 100% 100%, close)",
+    ),
+    value: getComputedStyle(element, "::after").getPropertyValue(
+      "border-shape",
+    ),
+  }));
+  expect(shape.value.includes("shape(")).toBe(shape.supported);
+});

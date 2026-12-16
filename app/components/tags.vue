@@ -31,4 +31,8 @@ defineProps({
   gap: calc(var(--global-space-fixed-4) / 2);
   flex-wrap: wrap;
 }
+
+.tags__link:last-child {
+  anchor-name: --card-ticket-tag;
+}
 </style>
