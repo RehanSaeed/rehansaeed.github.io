@@ -86,6 +86,74 @@ const imageMeta = computed(() =>
   position: relative;
 }
 
+@supports (border-shape: shape(from 0 0, line to 100% 100%, close)) {
+  @media (forced-colors: none) {
+    .post-card {
+      --post-card-ticket-corner: var(--global-border-radius-2);
+      --post-card-ticket-notch: var(--global-space-fixed-3);
+      --post-card-ticket-notch-center: calc(
+        100% - var(--post-card-ticket-corner) - 2 *
+          var(--post-card-ticket-notch)
+      );
+      --post-card-ticket-shape: shape(
+        from var(--post-card-ticket-corner) 0,
+        hline to calc(100% - var(--post-card-ticket-corner)),
+        arc to 100% var(--post-card-ticket-corner) of
+          var(--post-card-ticket-corner) cw,
+        vline to
+          calc(
+            var(--post-card-ticket-notch-center) - var(--post-card-ticket-notch)
+          ),
+        arc to 100%
+          calc(
+            var(--post-card-ticket-notch-center) + var(--post-card-ticket-notch)
+          )
+          of var(--post-card-ticket-notch) ccw,
+        vline to calc(100% - var(--post-card-ticket-corner)),
+        arc to calc(100% - var(--post-card-ticket-corner)) 100% of
+          var(--post-card-ticket-corner) cw,
+        hline to var(--post-card-ticket-corner),
+        arc to 0 calc(100% - var(--post-card-ticket-corner)) of
+          var(--post-card-ticket-corner) cw,
+        vline to
+          calc(
+            var(--post-card-ticket-notch-center) + var(--post-card-ticket-notch)
+          ),
+        arc to 0
+          calc(
+            var(--post-card-ticket-notch-center) - var(--post-card-ticket-notch)
+          )
+          of var(--post-card-ticket-notch) ccw,
+        vline to var(--post-card-ticket-corner),
+        arc to var(--post-card-ticket-corner) 0 of
+          var(--post-card-ticket-corner) cw,
+        close
+      );
+
+      background: transparent;
+      box-shadow: none;
+      isolation: isolate;
+    }
+
+    .post-card::before,
+    .post-card::after {
+      border-shape: var(--post-card-ticket-shape);
+      pointer-events: none;
+    }
+
+    .post-card::after {
+      content: "";
+
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+
+      background: var(--global-content-background-color);
+      box-shadow: var(--global-shadow-1);
+    }
+  }
+}
+
 .post-card__header {
   border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0 0;
   corner-shape: squircle;
