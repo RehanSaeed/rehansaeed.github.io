@@ -177,7 +177,10 @@ test("a real WebGPU adapter renders the depth map without downloading a model wh
   // WebGPU is optional and is unavailable on some browser and CI hosts.
   // eslint-disable-next-line playwright/no-skipped-test
   test.skip(!supported, "No WebGPU adapter is available in this browser.");
-  for (const figure of [".parallax-preview__hero", ".parallax-preview__photo"]) {
+  for (const figure of [
+    ".parallax-preview__hero",
+    ".parallax-preview__photo",
+  ]) {
     const enhancement = page.locator(`${figure} img-auto-parallax`);
     await page.locator(`${figure} img`).scrollIntoViewIfNeeded();
     await expect(enhancement).toHaveAttribute("data-state", "ready");
@@ -186,7 +189,10 @@ test("a real WebGPU adapter renders the depth map without downloading a model wh
     const viewport = page.viewportSize();
     expect(viewport).not.toBeNull();
     const visibleTop = Math.max(bounds!.y, 0);
-    const visibleBottom = Math.min(bounds!.y + bounds!.height, viewport!.height);
+    const visibleBottom = Math.min(
+      bounds!.y + bounds!.height,
+      viewport!.height,
+    );
     await page.mouse.move(
       bounds!.x + bounds!.width * 0.9,
       (visibleTop + visibleBottom) / 2,
