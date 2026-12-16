@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { visit } from "unist-util-visit";
+import type { Toc, TocLink } from "@nuxtjs/mdc";
 import { keepTagPrefix } from "./markdown";
 import { contentImagesBaseURL } from "./paths";
 import { stripFrontMatter } from "./scan";
@@ -122,6 +123,42 @@ export function headings(markdown: string): { depth: number; value: string }[] {
     result.push({ depth: node.depth, value });
   });
   return result;
+}
+
+/** Build a Nuxt-compatible TOC from restored headings, including all six levels. */
+export function buildTableOfContents(nodes: MinimarkNode[] | undefined): Toc {
+  const links: TocLink[] = [];
+  const ancestors: TocLink[] = [];
+  for (const node of nodes ?? []) {
+    if (typeof node === "string" || !/^h[1-6]$/.test(node[0])) {
+      continue;
+    }
+    const id = node[1].id;
+    const label = node[2];
+    if (typeof id !== "string" || !Array.isArray(label)) {
+      throw new Error(
+        "Cannot build contents: a heading is missing its ID or text.",
+      );
+    }
+    const text: string[] = [];
+    collectText(label.slice(2) as MinimarkNode[], text);
+    const link: TocLink = {
+      id,
+      depth: Number(node[0][1]),
+      text: text.join(""),
+    };
+    while (ancestors.length && ancestors.at(-1)!.depth >= link.depth) {
+      ancestors.pop();
+    }
+    const parent = ancestors.at(-1);
+    if (parent) {
+      (parent.children ??= []).push(link);
+    } else {
+      links.push(link);
+    }
+    ancestors.push(link);
+  }
+  return { title: "", depth: 6, searchDepth: 2, links };
 }
 
 export const contentImagePattern = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
