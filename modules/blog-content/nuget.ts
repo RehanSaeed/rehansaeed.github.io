@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { load } from "cheerio";
 import { useLogger } from "nuxt/kit";
 import { z } from "zod";
-import type { ContentEntry } from "./scan";
+import type { IContentEntry } from "./scan";
 
 const packageSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/),
@@ -23,7 +23,7 @@ const logger = useLogger("blog-content:nuget");
 
 export async function portfolioDownloads(
   dataDir: string,
-  entries: ContentEntry[],
+  entries: IContentEntry[],
 ) {
   const projects = entries
     .filter(

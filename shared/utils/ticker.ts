@@ -1,4 +1,4 @@
-export interface CounterGrowth {
+export interface ICounterGrowth {
   /** Snapshot timestamp in milliseconds, or null when unavailable. */
   observedAt: number | null;
   /** Average change per second, or null when it cannot be calculated. */
@@ -10,8 +10,8 @@ export const maximumProjectionAge = 14 * 24 * 60 * 60 * 1000;
 export const lifetimeCounterGrowth = (
   items: { count: number; createdAt?: string }[],
   observedAt: number,
-): CounterGrowth => {
-  const unavailable: CounterGrowth = {
+): ICounterGrowth => {
+  const unavailable: ICounterGrowth = {
     observedAt: observedAt > 0 ? observedAt : null,
     perSecond: null,
   };
@@ -32,7 +32,7 @@ export const lifetimeCounterGrowth = (
 };
 
 export const canProjectCounter = (
-  growth: CounterGrowth,
+  growth: ICounterGrowth,
   now: number,
 ): boolean => {
   return (

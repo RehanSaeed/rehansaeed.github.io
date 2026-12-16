@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 import { portfolioDownloads } from "../../modules/blog-content/nuget";
-import type { ContentEntry } from "../../modules/blog-content/scan";
+import type { IContentEntry } from "../../modules/blog-content/scan";
 import { cacheSchema, requestUrl } from "./data";
 
 const originalFetch = globalThis.fetch;
@@ -11,7 +11,7 @@ test.afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-const project = (...ids: string[]): ContentEntry => ({
+const project = (...ids: string[]): IContentEntry => ({
   path: "portfolio/example/index.md",
   collection: "portfolio",
   data: {
