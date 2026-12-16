@@ -378,7 +378,7 @@ watch(
 
 @supports (border-shape: polygon(0 0, 100% 0, 50% 100%)) {
   // Keep the popup's squircle; only its decorative pointer changes shape.
-  .tooltip .tooltip__arrow {
+  .tooltip[data-placement] .tooltip__arrow {
     border: var(--global-border-width-2) solid
       var(--tooltip-border-color, var(--global-accent-color));
     background: var(--tooltip-background, var(--global-background-color));
