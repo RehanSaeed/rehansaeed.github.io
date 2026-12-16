@@ -1,5 +1,6 @@
 export const cardShapes = [
   ["ticket", "Ticket"],
+  ["ticket-interlocking", "Ticket - interlocking"],
   ["rectangle", "Rectangle"],
   ["bevel", "Bevelled corners"],
   ["bevel-top", "Bevelled top"],

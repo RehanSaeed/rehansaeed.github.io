@@ -254,7 +254,7 @@ test("ticket cards without tags keep a visible fallback notch", async ({
   expect(shape.supported || shape.clip.includes("polygon(")).toBe(true);
 });
 
-test("the card shape picker offers 50 distinct rendered shapes", async ({
+test("the card shape picker offers 51 distinct rendered shapes", async ({
   page,
 }) => {
   await page.goto("/tag/microsoft/");
@@ -265,7 +265,8 @@ test("the card shape picker offers 50 distinct rendered shapes", async ({
     .evaluateAll((elements) =>
       elements.map((element) => (element as HTMLOptionElement).value),
     );
-  expect(options).toHaveLength(50);
+  expect(options).toHaveLength(51);
+  expect(options.slice(0, 2)).toEqual(["ticket", "ticket-interlocking"]);
   const card = page.locator(".post-card").first();
   const shapes = new Set<string>();
 
@@ -277,7 +278,48 @@ test("the card shape picker offers 50 distinct rendered shapes", async ({
     });
     shapes.add(shape);
   }
-  expect(shapes.size).toBe(50);
+  expect(shapes.size).toBe(51);
+});
+
+test("interlocking tickets have matching points and cutouts with flat outer edges", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/tag/microsoft/");
+  await waitForHydration(page);
+  await page.getByLabel("Try a card shape").selectOption("ticket-interlocking");
+  await page.addStyleTag({
+    content: `
+      .card::before, .card::after { box-shadow: none !important; }
+      .card__ticket-shadow { filter: none !important; }
+    `,
+  });
+  const cards = page.locator(".post-card");
+  await expect(cards).toHaveCount(2);
+  const edges = [];
+  for (const card of [cards.first(), cards.last()]) {
+    const screenshot = await card.screenshot({ animations: "disabled" });
+    const { data, info } = await sharp(screenshot)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const pixel = (x: number, y: number) => {
+      const start = (y * info.width + x) * 3;
+      return [...data.subarray(start, start + 3)];
+    };
+    const centre = Math.floor(info.width / 2);
+    const side = Math.floor(info.width * 0.05);
+    edges.push({
+      topCentre: pixel(centre, 2),
+      topSide: pixel(side, 2),
+      bottomCentre: pixel(centre, info.height - 3),
+      bottomSide: pixel(side, info.height - 3),
+    });
+  }
+  expect(edges[0]!.topCentre).toEqual(edges[0]!.topSide);
+  expect(edges[0]!.bottomCentre).not.toEqual(edges[0]!.bottomSide);
+  expect(edges[1]!.topCentre).not.toEqual(edges[1]!.topSide);
+  expect(edges[1]!.bottomCentre).toEqual(edges[1]!.bottomSide);
 });
 
 test("shape preview shadows follow the card instead of its rectangular bounds", async ({

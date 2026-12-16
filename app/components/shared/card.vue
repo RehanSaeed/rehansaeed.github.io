@@ -41,7 +41,10 @@ const props = defineProps({
 const shape = useCardShape();
 const shapeClasses = computed(() =>
   props.ticket && shape.value !== "ticket"
-    ? ["card--shape-preview", `card--shape-${shape.value}`]
+    ? [
+        { "card--shape-preview": shape.value !== "ticket-interlocking" },
+        `card--shape-${shape.value}`,
+      ]
     : [],
 );
 </script>
@@ -52,6 +55,8 @@ const shapeClasses = computed(() =>
 
 .card {
   --card-space: var(--global-space-fluid-6);
+  --card-ticket-top-depth: 0px;
+  --card-ticket-bottom-depth: 0px;
 
   background-color: var(--global-content-background-color);
   border-radius: var(--global-border-radius-2);
@@ -117,19 +122,29 @@ const shapeClasses = computed(() =>
       );
       --card-ticket-shape: shape(
         from var(--card-ticket-corner) 0,
-        hline to calc(100% - var(--card-ticket-corner)),
+        line to 50% var(--card-ticket-top-depth),
+        line to calc(100% - var(--card-ticket-corner)) 0,
         arc to 100% var(--card-ticket-corner) of var(--card-ticket-corner) cw,
         vline to
           calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
         arc to 100%
           calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)) of
           var(--card-ticket-notch) ccw,
-        vline to calc(100% - var(--card-ticket-corner)),
-        arc to calc(100% - var(--card-ticket-corner)) 100% of
+        vline to
+          calc(
+            100% - var(--card-ticket-corner) - var(--card-ticket-bottom-depth)
+          ),
+        arc to calc(100% - var(--card-ticket-corner))
+          calc(100% - var(--card-ticket-bottom-depth)) of
           var(--card-ticket-corner) cw,
-        hline to var(--card-ticket-corner),
-        arc to 0 calc(100% - var(--card-ticket-corner)) of
-          var(--card-ticket-corner) cw,
+        line to 50% 100%,
+        line to var(--card-ticket-corner)
+          calc(100% - var(--card-ticket-bottom-depth)),
+        arc to 0
+          calc(
+            100% - var(--card-ticket-corner) - var(--card-ticket-bottom-depth)
+          )
+          of var(--card-ticket-corner) cw,
         vline to
           calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
         arc to 0
@@ -190,7 +205,8 @@ const shapeClasses = computed(() =>
         );
         border-shape: shape(
           from var(--card-ticket-corner) 0,
-          hline to calc(100% - var(--card-ticket-corner)),
+          line to 50% var(--card-ticket-top-depth),
+          line to calc(100% - var(--card-ticket-corner)) 0,
           arc to 100% var(--card-ticket-corner) of var(--card-ticket-corner) cw,
           vline to calc(100% - var(--card-ticket-notch)),
           arc to calc(100% - var(--card-ticket-notch)) 100% of
@@ -224,12 +240,21 @@ const shapeClasses = computed(() =>
           from var(--card-ticket-notch) 0,
           hline to calc(100% - var(--card-ticket-notch)),
           arc to 100% var(--card-ticket-notch) of var(--card-ticket-notch) ccw,
-          vline to calc(100% - var(--card-ticket-corner)),
-          arc to calc(100% - var(--card-ticket-corner)) 100% of
+          vline to
+            calc(
+              100% - var(--card-ticket-corner) - var(--card-ticket-bottom-depth)
+            ),
+          arc to calc(100% - var(--card-ticket-corner))
+            calc(100% - var(--card-ticket-bottom-depth)) of
             var(--card-ticket-corner) cw,
-          hline to var(--card-ticket-corner),
-          arc to 0 calc(100% - var(--card-ticket-corner)) of
-            var(--card-ticket-corner) cw,
+          line to 50% 100%,
+          line to var(--card-ticket-corner)
+            calc(100% - var(--card-ticket-bottom-depth)),
+          arc to 0
+            calc(
+              100% - var(--card-ticket-corner) - var(--card-ticket-bottom-depth)
+            )
+            of var(--card-ticket-corner) cw,
           vline to var(--card-ticket-notch),
           arc to var(--card-ticket-notch) 0 of var(--card-ticket-notch) ccw,
           close
@@ -254,6 +279,7 @@ const shapeClasses = computed(() =>
       );
       --card-ticket-fallback-shape: polygon(
         0 0,
+        50% var(--card-ticket-top-depth),
         100% 0,
         100% calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
         calc(100% - var(--card-ticket-notch) * 0.7)
@@ -262,8 +288,9 @@ const shapeClasses = computed(() =>
         calc(100% - var(--card-ticket-notch) * 0.7)
           calc(var(--card-ticket-notch-center) + var(--card-ticket-notch) * 0.7),
         100% calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
-        100% 100%,
-        0 100%,
+        100% calc(100% - var(--card-ticket-bottom-depth)),
+        50% 100%,
+        0 calc(100% - var(--card-ticket-bottom-depth)),
         0 calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
         calc(var(--card-ticket-notch) * 0.7)
           calc(var(--card-ticket-notch-center) + var(--card-ticket-notch) * 0.7),
@@ -315,6 +342,30 @@ const shapeClasses = computed(() =>
       > .card__ticket-shadow {
       filter: drop-shadow(var(--global-drop-shadow-2-middle));
     }
+  }
+}
+
+@media (forced-colors: none) {
+  .card--ticket.card--shape-ticket-interlocking {
+    --card-ticket-corner: 0px;
+    --card-header-corner: 0px;
+    --card-header-shape: polygon(
+      0 0,
+      50% var(--card-ticket-top-depth),
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+
+    border-radius: 0;
+  }
+
+  .card--shape-ticket-interlocking ~ .card--shape-ticket-interlocking {
+    --card-ticket-top-depth: var(--global-space-fixed-3);
+  }
+
+  .card--shape-ticket-interlocking:has(~ .card--shape-ticket-interlocking) {
+    --card-ticket-bottom-depth: var(--global-space-fixed-3);
   }
 }
 </style>
