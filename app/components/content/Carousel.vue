@@ -432,6 +432,18 @@ onBeforeUnmount(() => {
   }
 }
 
+@scope (.carousel__track) to (.carousel__track) {
+  :scope .prose-image__image {
+    cursor: grab;
+  }
+}
+
+@scope (.carousel__track--dragging) to (.carousel__track) {
+  :scope .prose-image__image {
+    cursor: grabbing;
+  }
+}
+
 .carousel__slide {
   min-inline-size: 0;
   scroll-snap-align: center;
