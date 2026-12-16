@@ -298,6 +298,9 @@ test("Reply callouts keep their links usable at narrow widths and in forced colo
     }),
   );
   await page.goto(postPath);
+  await expect(
+    page.getByRole("button", { name: "Open search", exact: true }),
+  ).toBeEnabled({ timeout: 60_000 });
   const mentions = page.locator(".webmentions");
   await mentions.scrollIntoViewIfNeeded();
   await expect(mentions).toHaveAttribute("aria-busy", "false");
@@ -325,10 +328,10 @@ test("Reply callouts keep their links usable at narrow widths and in forced colo
     };
   });
   expect(dimensions.contained).toBe(true);
-  if (dimensions.supported) {
-    expect(dimensions.shape).toContain("polygon");
-    expect(dimensions.pointerEvents).toBe("none");
-  }
+  expect(dimensions.shape.includes("polygon")).toBe(dimensions.supported);
+  expect(dimensions.supported && dimensions.pointerEvents !== "none").toBe(
+    false,
+  );
   await expect(link).toHaveAttribute("href", "https://example.com/reply-link");
   await expect(link).toBeInViewport();
   await page.route("https://example.com/reply-link", (route) =>
