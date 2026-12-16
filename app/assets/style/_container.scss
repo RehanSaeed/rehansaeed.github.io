@@ -23,7 +23,9 @@
   }
 
   &.tip {
-    background-color: var(--global-info-background-color);
+    --custom-block-background-color: var(--global-info-background-color);
+
+    background-color: var(--custom-block-background-color);
     border-color: var(--global-info-border-color);
     color: var(--global-info-body-color);
 
@@ -33,7 +35,9 @@
   }
 
   &.warning {
-    background-color: var(--global-warning-background-color);
+    --custom-block-background-color: var(--global-warning-background-color);
+
+    background-color: var(--custom-block-background-color);
     border-color: var(--global-warning-border-color);
     color: var(--global-warning-body-color);
 
@@ -43,12 +47,53 @@
   }
 
   &.danger {
-    background-color: var(--global-danger-background-color);
+    --custom-block-background-color: var(--global-danger-background-color);
+
+    background-color: var(--custom-block-background-color);
     border-color: var(--global-danger-border-color);
     color: var(--global-danger-body-color);
 
     .custom-block-title {
       color: var(--global-danger-title-color);
+    }
+  }
+
+  @supports (border-shape: polygon(0 0, 100% 0, 100% 100%)) {
+    &.tip,
+    &.warning,
+    &.danger {
+      position: relative;
+      isolation: isolate;
+      background-color: transparent;
+
+      &::before {
+        content: "";
+
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--global-border-width-5) * -1);
+        inset-inline-end: 0;
+        z-index: -1;
+        border: var(--global-border-width-1) solid;
+        border-color: inherit;
+        border-shape: polygon(
+          0 0,
+          calc(100% - var(--global-space-fixed-4)) 0,
+          100% var(--global-space-fixed-4),
+          100% 100%,
+          0 100%
+        );
+        background-color: var(--custom-block-background-color);
+        pointer-events: none;
+      }
+
+      @media (forced-colors: active) {
+        background-color: var(--custom-block-background-color);
+
+        &::before {
+          content: none;
+        }
+      }
     }
   }
 
