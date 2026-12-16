@@ -5,7 +5,24 @@
       Move your pointer over the image to explore the effect. The original image
       remains available when motion is reduced or WebGPU is unavailable.
     </p>
-    <figure class="parallax-preview__figure">
+    <h2>AI-generated blog hero</h2>
+    <figure class="parallax-preview__figure parallax-preview__hero">
+      <u-parallax-image
+        src="/images/hero/AI-Agents-Upgrading-a-Blog-With-Human-Code-Review-1600x900.png"
+        depth="/images/parallax/ai-agents-hero-depth.svg"
+        alt="A person reviews web pages at a desk while a black cat plays beside a basket"
+        :width="1600"
+        :height="900"
+        sizes="320:100vw 480:100vw sm:100vw md:640px"
+        legacy-format="png" />
+      <figcaption>
+        An existing AI-generated blog hero, with an experimental hand-drawn
+        depth map. Move your pointer across the illustration to see the layers
+        shift.
+      </figcaption>
+    </figure>
+    <h2>Photograph</h2>
+    <figure class="parallax-preview__figure parallax-preview__photo">
       <u-parallax-image
         src="/images/parallax/arch-window.jpg"
         depth="/images/parallax/arch-window-depth.svg"

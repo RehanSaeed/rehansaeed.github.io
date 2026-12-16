@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const preview = "/parallax-preview/";
-const image = ".parallax-image img";
-const effect = "img-auto-parallax";
+const image = ".parallax-preview__photo .parallax-image img";
+const effect = ".parallax-preview__photo img-auto-parallax";
 const waitForHydration = (page: import("@playwright/test").Page) =>
   page.waitForFunction(
     () =>
@@ -27,9 +27,47 @@ test("the responsive image is available without JavaScript", async ({
     "alt",
     "A seagull overlooking the sea, seen through an arched window",
   );
-  await expect(page.locator(".parallax-image source")).not.toHaveCount(0);
-  await expect(page.locator(effect)).toHaveCount(0);
+  await expect(page.locator(".parallax-preview__photo source")).not.toHaveCount(
+    0,
+  );
+  const hero = page.locator(".parallax-preview__hero img");
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveAttribute(
+    "alt",
+    "A person reviews web pages at a desk while a black cat plays beside a basket",
+  );
+  await expect(page.locator("img-auto-parallax")).toHaveCount(0);
   await context.close();
+});
+
+test("the hero uses its own depth map and retains its accessible image", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "gpu", { configurable: true, value: {} });
+    customElements.define(
+      "img-auto-parallax",
+      class extends HTMLElement {
+        connectedCallback() {
+          this.dataset.state = "ready";
+        }
+      },
+    );
+  });
+  await page.goto(preview);
+  const hero = page.locator(".parallax-preview__hero");
+  await expect(hero.locator("img")).toBeVisible();
+  const enhancement = hero.locator("img-auto-parallax");
+  await expect(enhancement).toHaveAttribute("data-state", "ready");
+  await expect(enhancement).toHaveAttribute(
+    "src-depth",
+    "/images/parallax/ai-agents-hero-depth.svg",
+  );
+  await expect(enhancement).toHaveAttribute("aria-hidden", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(enhancement).toHaveCount(0);
+  await expect(hero.locator("img")).toBeVisible();
 });
 
 test("the preview is not included in public discovery", async ({ request }) => {
@@ -139,27 +177,29 @@ test("a real WebGPU adapter renders the depth map without downloading a model wh
   // WebGPU is optional and is unavailable on some browser and CI hosts.
   // eslint-disable-next-line playwright/no-skipped-test
   test.skip(!supported, "No WebGPU adapter is available in this browser.");
-  const enhancement = page.locator(effect);
-  await page.locator(image).scrollIntoViewIfNeeded();
-  await expect(enhancement).toHaveAttribute("data-state", "ready");
-  const bounds = await enhancement.boundingBox();
-  expect(bounds).not.toBeNull();
-  const viewport = page.viewportSize();
-  expect(viewport).not.toBeNull();
-  const visibleTop = Math.max(bounds!.y, 0);
-  const visibleBottom = Math.min(bounds!.y + bounds!.height, viewport!.height);
-  await page.mouse.move(
-    bounds!.x + bounds!.width * 0.9,
-    (visibleTop + visibleBottom) / 2,
-  );
-  await expect
-    .poll(() =>
-      enhancement.evaluate((node) =>
-        Number.parseFloat(
-          getComputedStyle(node).getPropertyValue("--img-auto-parallax-x"),
+  for (const figure of [".parallax-preview__hero", ".parallax-preview__photo"]) {
+    const enhancement = page.locator(`${figure} img-auto-parallax`);
+    await page.locator(`${figure} img`).scrollIntoViewIfNeeded();
+    await expect(enhancement).toHaveAttribute("data-state", "ready");
+    const bounds = await enhancement.boundingBox();
+    expect(bounds).not.toBeNull();
+    const viewport = page.viewportSize();
+    expect(viewport).not.toBeNull();
+    const visibleTop = Math.max(bounds!.y, 0);
+    const visibleBottom = Math.min(bounds!.y + bounds!.height, viewport!.height);
+    await page.mouse.move(
+      bounds!.x + bounds!.width * 0.9,
+      (visibleTop + visibleBottom) / 2,
+    );
+    await expect
+      .poll(() =>
+        enhancement.evaluate((node) =>
+          Number.parseFloat(
+            getComputedStyle(node).getPropertyValue("--img-auto-parallax-x"),
+          ),
         ),
-      ),
-    )
-    .toBeGreaterThan(0.1);
+      )
+      .toBeGreaterThan(0.1);
+  }
   expect(modelRequests).toEqual([]);
 });
