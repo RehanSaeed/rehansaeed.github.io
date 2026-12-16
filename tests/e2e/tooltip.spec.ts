@@ -50,7 +50,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(colours.arrowTransform === "none").toBe(
       colours.borderShapeSupported,
     );
-    expect(colours.cornerShape === "squircle").toBe(
+    expect(["squircle", "superellipse(2)"].includes(colours.cornerShape)).toBe(
       colours.cornerShapeSupported,
     );
     expect(colours.background).toBe(colours.pageBackground);

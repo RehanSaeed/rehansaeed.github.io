@@ -70,9 +70,9 @@ for (const { theme, width, minimumRows } of [
       };
     });
     expect(["", "none"]).toContain(shapeStyles.controlBorderShape);
-    expect(shapeStyles.bodyCornerShape === "squircle").toBe(
-      shapeStyles.cornerShapeSupported,
-    );
+    expect(
+      ["squircle", "superellipse(2)"].includes(shapeStyles.bodyCornerShape),
+    ).toBe(shapeStyles.cornerShapeSupported);
     expect(
       shapeStyles.pointBorderShape !== "" &&
         shapeStyles.pointBorderShape !== "none",

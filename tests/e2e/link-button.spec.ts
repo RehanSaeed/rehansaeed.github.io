@@ -257,9 +257,9 @@ for (const theme of ["light", "dark"]) {
       };
     });
     expect(["", "none"]).toContain(shapeStyles.controlBorderShape);
-    expect(shapeStyles.bodyCornerShape === "squircle").toBe(
-      shapeStyles.cornerShapeSupported,
-    );
+    expect(
+      ["squircle", "superellipse(2)"].includes(shapeStyles.bodyCornerShape),
+    ).toBe(shapeStyles.cornerShapeSupported);
     expect(shapeStyles.bodyClipPath === "none").toBe(shapeStyles.supported);
     expect(
       shapeStyles.pointBorderShape !== "" &&
