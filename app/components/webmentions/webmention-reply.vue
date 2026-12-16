@@ -7,18 +7,20 @@
       :label="name"
       :alt="name"
       :src="photo" />
-    <u-heading
-      class="webmention-reply__author"
-      :id="id"
-      :href="url"
-      rel="ugc nofollow"
-      level="3"
-      size="6"
-      >{{ name }}</u-heading
-    >
-    <u-time class="webmention-reply__timestamp" :datetime="timestamp" />
-    <!-- eslint-disable-next-line vue/no-v-html -- Preserve the configured aggregator's HTML reply format. -->
-    <div class="webmention-reply__content" v-ugc-links v-html="content"></div>
+    <div class="webmention-reply__bubble">
+      <u-heading
+        class="webmention-reply__author"
+        :id="id"
+        :href="url"
+        rel="ugc nofollow"
+        level="3"
+        size="6"
+        >{{ name }}</u-heading
+      >
+      <u-time class="webmention-reply__timestamp" :datetime="timestamp" />
+      <!-- eslint-disable-next-line vue/no-v-html -- Preserve the configured aggregator's HTML reply format. -->
+      <div class="webmention-reply__content" v-ugc-links v-html="content"></div>
+    </div>
   </article>
 </template>
 
@@ -68,22 +70,26 @@ const timestamp = computed(() => webMentionTimestamp(props.reply));
 .webmention-reply {
   display: grid;
   column-gap: var(--global-space-fixed-3);
-  grid-template-areas:
-    "avatar author"
-    "avatar timestamp"
-    "avatar content";
-  grid-template-columns: auto 1fr;
-
-  @include breakpoints.respond-above(md) {
-    grid-template-areas:
-      "avatar author timestamp"
-      "avatar content content";
-    grid-template-columns: auto auto 1fr;
-  }
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
-.webmention-reply__avatar {
-  grid-area: avatar;
+.webmention-reply__bubble {
+  display: grid;
+  column-gap: var(--global-space-fixed-3);
+  grid-template-areas:
+    "author"
+    "timestamp"
+    "content";
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@include breakpoints.respond-above(md) {
+  .webmention-reply__bubble {
+    grid-template-areas:
+      "author timestamp"
+      "content content";
+    grid-template-columns: auto minmax(0, 1fr);
+  }
 }
 
 .webmention-reply__author {
@@ -107,7 +113,7 @@ const timestamp = computed(() => webMentionTimestamp(props.reply));
 }
 
 @supports (border-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%)) {
-  .webmention-reply__content {
+  .webmention-reply__bubble {
     position: relative;
     isolation: isolate;
     padding: var(--global-space-fixed-3);
@@ -115,7 +121,7 @@ const timestamp = computed(() => webMentionTimestamp(props.reply));
     overflow-wrap: anywhere;
   }
 
-  .webmention-reply__content::before {
+  .webmention-reply__bubble::before {
     position: absolute;
     z-index: -1;
     inset: 0;

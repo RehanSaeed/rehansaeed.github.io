@@ -304,15 +304,31 @@ test("Reply callouts keep their links usable at narrow widths and in forced colo
   const mentions = page.locator(".webmentions");
   await mentions.scrollIntoViewIfNeeded();
   await expect(mentions).toHaveAttribute("aria-busy", "false");
-  const reply = mentions.locator(".webmention-reply__content");
-  const link = reply.getByRole("link", { name: /a link that wraps/ });
+  const bubble = mentions.locator(".webmention-reply__bubble");
+  const author = bubble.getByRole("link", { name: "Reader" });
+  const link = bubble.getByRole("link", { name: /a link that wraps/ });
+  await expect(author).toBeVisible();
+  await author.focus();
+  await expect(author).toBeFocused();
   await expect(link).toBeVisible();
   await link.focus();
   await expect(link).toBeFocused();
-  const dimensions = await reply.evaluate((element) => {
+  const dimensions = await bubble.evaluate((element) => {
     const bounds = element.getBoundingClientRect();
-    const linkBounds = element.querySelector("a")!.getBoundingClientRect();
     const style = getComputedStyle(element, "::before");
+    const contained = [
+      ".webmention-reply__author",
+      ".webmention-reply__timestamp",
+      ".webmention-reply__content",
+    ].every((selector) => {
+      const child = element.querySelector(selector)!.getBoundingClientRect();
+      return (
+        child.left >= bounds.left &&
+        child.right <= bounds.right &&
+        child.top >= bounds.top &&
+        child.bottom <= bounds.bottom
+      );
+    });
     return {
       supported: CSS.supports(
         "border-shape",
@@ -320,11 +336,7 @@ test("Reply callouts keep their links usable at narrow widths and in forced colo
       ),
       shape: style.getPropertyValue("border-shape"),
       pointerEvents: style.pointerEvents,
-      contained:
-        linkBounds.left >= bounds.left &&
-        linkBounds.right <= bounds.right &&
-        linkBounds.top >= bounds.top &&
-        linkBounds.bottom <= bounds.bottom,
+      contained,
     };
   });
   expect(dimensions.contained).toBe(true);
