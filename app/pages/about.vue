@@ -416,12 +416,57 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
 
 .about__portrait {
   inline-size: 320px;
+  max-inline-size: 100%;
+
+  @supports (border-shape: polygon(0 0, 100% 0, 100% 100%)) {
+    position: relative;
+    isolation: isolate;
+    padding: var(--global-space-fixed-4);
+
+    &::before {
+      content: "";
+
+      position: absolute;
+      inset: var(--global-space-fixed-1);
+      z-index: -1;
+      border: var(--global-border-width-3) solid var(--global-title-color);
+      border-shape: polygon(
+        4% 0%,
+        96% 1%,
+        100% 4%,
+        98% 20%,
+        100% 40%,
+        98% 60%,
+        100% 80%,
+        97% 98%,
+        4% 100%,
+        0% 97%,
+        2% 80%,
+        0% 60%,
+        2% 40%,
+        0% 20%,
+        2% 4%
+      );
+      background: var(--global-background-color);
+      pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+      padding: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
 }
 
 .about__image {
   border-radius: var(--global-border-radius-1);
   corner-shape: squircle;
   display: block;
+  inline-size: 100%;
+  block-size: auto;
   max-inline-size: 320px;
 }
 
