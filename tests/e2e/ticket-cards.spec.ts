@@ -281,7 +281,7 @@ test("the card shape picker offers 51 distinct rendered shapes", async ({
   expect(shapes.size).toBe(51);
 });
 
-test("interlocking tickets have matching points and cutouts with flat outer edges", async ({
+test("interlocking tickets have matching edges and rounded corners", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -310,16 +310,20 @@ test("interlocking tickets have matching points and cutouts with flat outer edge
     const centre = Math.floor(info.width / 2);
     const side = Math.floor(info.width * 0.05);
     edges.push({
+      topCorner: pixel(1, 1),
       topCentre: pixel(centre, 2),
       topSide: pixel(side, 2),
+      bottomCorner: pixel(1, info.height - 2),
       bottomCentre: pixel(centre, info.height - 3),
       bottomSide: pixel(side, info.height - 3),
     });
   }
   expect(edges[0]!.topCentre).toEqual(edges[0]!.topSide);
+  expect(edges[0]!.topCorner).not.toEqual(edges[0]!.topCentre);
   expect(edges[0]!.bottomCentre).not.toEqual(edges[0]!.bottomSide);
   expect(edges[1]!.topCentre).not.toEqual(edges[1]!.topSide);
   expect(edges[1]!.bottomCentre).toEqual(edges[1]!.bottomSide);
+  expect(edges[1]!.bottomCorner).not.toEqual(edges[1]!.bottomCentre);
 });
 
 test("shape preview shadows follow the card instead of its rectangular bounds", async ({
