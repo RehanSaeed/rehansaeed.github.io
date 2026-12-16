@@ -60,8 +60,8 @@ const forceClientContentQuery = (page: Page) =>
     route.fulfill({ json: [{ data: 1 }, {}] }),
   );
 const activators = {
-  mouse: (link: Locator) => link.click({ noWaitAfter: true }),
-  Enter: (link: Locator) => link.press("Enter", { noWaitAfter: true }),
+  mouse: (link: Locator) => link.click(),
+  Enter: (link: Locator) => link.press("Enter"),
 };
 const instrument = async (page: Page) => {
   await page.addInitScript(() => {
@@ -238,9 +238,7 @@ const prepare = async (page: Page, warm = true) => {
     await page
       .locator(".post__photo")
       .evaluate((image: HTMLImageElement) => image.decode());
-    await page
-      .getByRole("link", { name: "Blog", exact: true })
-      .click({ noWaitAfter: true });
+    await page.getByRole("link", { name: "Blog", exact: true }).click();
   }
   await expect(page.locator(".posts")).toBeVisible();
   await expect(
@@ -652,7 +650,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
     ).toBeEnabled();
     const anchor = page.locator(".post__content a.anchor-link").first();
     await anchor.scrollIntoViewIfNeeded();
-    await anchor.click({ noWaitAfter: true });
+    await anchor.click();
     await expect(page).toHaveURL(/#.+$/);
     expect(
       await page.evaluate(() => window.postViewTransitionProbe.starts),
@@ -914,9 +912,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       await expect
         .poll(() => page.evaluate(() => window.postViewTransitionProbe.skipped))
         .toBeGreaterThan(0);
-      await page
-        .getByRole("link", { name: "About", exact: true })
-        .click({ noWaitAfter: true });
+      await page.getByRole("link", { name: "About", exact: true }).click();
       await expect(page).toHaveURL(/\/about\/$/);
       await expect
         .poll(() =>
@@ -954,9 +950,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       await page.evaluate(() => window.postViewTransitionProbe.ready),
     ).toBe(0);
     await expectClean(page, 1);
-    await page
-      .getByRole("link", { name: "Go Home", exact: true })
-      .click({ noWaitAfter: true });
+    await page.getByRole("link", { name: "Go Home", exact: true }).click();
     await expect(page.locator(".posts")).toBeVisible();
   });
 
@@ -976,9 +970,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
     await prepare(page);
     await pauseTransitions(page);
     try {
-      await page
-        .getByRole("link", { name: "About", exact: true })
-        .click({ noWaitAfter: true });
+      await page.getByRole("link", { name: "About", exact: true }).click();
       await expect(page).toHaveURL(/\/about\/$/);
       await expect
         .poll(() => page.evaluate(() => window.postViewTransitionProbe.ready))
@@ -1116,7 +1108,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       anchor.target = "_blank";
     });
     const popup = page.waitForEvent("popup");
-    await link.click({ noWaitAfter: true });
+    await link.click();
     await (await popup).close();
     await expect(page.locator(".posts")).toBeVisible();
     expect(
