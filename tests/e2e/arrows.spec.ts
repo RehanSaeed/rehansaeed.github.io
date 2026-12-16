@@ -11,6 +11,7 @@ test("section dividers use responsive CSS shapes with a mask fallback", async ({
     .first()
     .evaluate((element) => {
       const style = getComputedStyle(element, "::after");
+      const bounds = element.getBoundingClientRect();
       return {
         supported: CSS.supports(
           "clip-path",
@@ -19,14 +20,21 @@ test("section dividers use responsive CSS shapes with a mask fallback", async ({
         clipPath: style.clipPath,
         maskImage: style.maskImage,
         bounds: {
-          width: element.getBoundingClientRect().width,
-          height: Number.parseFloat(style.blockSize),
+          width: bounds.width,
+          height: bounds.height,
+          pseudoTop: Number.parseFloat(style.top),
+          pseudoHeight: Number.parseFloat(style.blockSize),
         },
       };
     });
 
   expect(shape.bounds.width).toBeGreaterThan(0);
   expect(shape.bounds.height).toBeGreaterThan(0);
+  expect(shape.bounds.pseudoTop).toBeLessThan(shape.bounds.height);
+  expect(shape.bounds.pseudoTop + shape.bounds.pseudoHeight).toBeCloseTo(
+    shape.bounds.height * 2,
+    1,
+  );
   expect(shape.clipPath.includes("shape(")).toBe(shape.supported);
   expect(shape.maskImage === "none").toBe(shape.supported);
   expect(shape.maskImage.includes("data:image/svg+xml")).toBe(!shape.supported);

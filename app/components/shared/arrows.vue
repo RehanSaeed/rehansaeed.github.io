@@ -27,6 +27,7 @@ const props = defineProps({
 <style lang="scss">
 .arrows {
   --arrow-height: 1.2rem;
+  --arrow-overlap: 0.0625rem;
 
   pointer-events: none;
 }
@@ -54,14 +55,14 @@ const props = defineProps({
 
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: 100%;
+  inset-block-start: calc(100% - var(--arrow-overlap));
 
   background: var(--arrow-colour);
   content: "";
   mask: var(--arrow-mask);
   -webkit-mask: var(--arrow-mask);
   inline-size: 100%;
-  block-size: var(--arrow-height);
+  block-size: calc(var(--arrow-height) + var(--arrow-overlap));
 }
 
 @supports (
