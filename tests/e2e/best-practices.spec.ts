@@ -12,6 +12,25 @@ import { z } from "zod";
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
 
 test.describe("Nuxt best practices", () => {
+  test("Declares generic and Apple web app capability metadata", async ({
+    page,
+  }) => {
+    const deprecatedWarnings: string[] = [];
+    page.on("console", (message) => {
+      if (/apple-mobile-web-app-capable.*deprecated/i.test(message.text())) {
+        deprecatedWarnings.push(message.text());
+      }
+    });
+    await page.goto(postPath);
+    await expect(
+      page.locator('meta[name="mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    await expect(
+      page.locator('meta[name="apple-mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    expect(deprecatedWarnings).toEqual([]);
+  });
+
   for (const width of [375, 1280]) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`Footer fits ${width}px in ${colorScheme} mode before and after rendering`, async ({

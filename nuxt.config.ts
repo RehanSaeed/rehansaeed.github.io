@@ -402,6 +402,7 @@ export default defineNuxtConfig({
         },
         // Progressive Web App
         { name: "application-name", content: site.name },
+        { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-status-bar-style", content: "default" },
         { name: "apple-mobile-web-app-title", content: site.name },
