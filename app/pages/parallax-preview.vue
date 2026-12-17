@@ -2,23 +2,21 @@
   <div class="parallax-preview">
     <h1>Image parallax preview</h1>
     <p>
-      Move your pointer over the image to explore the effect. The original image
-      remains available when motion is reduced or WebGPU is unavailable.
+      Move your pointer over each image to explore the effect. Reduced motion
+      keeps the original images still; the photograph also requires WebGPU.
     </p>
     <h2>AI-generated blog hero</h2>
     <figure class="parallax-preview__figure parallax-preview__hero">
-      <u-parallax-image
+      <u-layered-hero
         src="/images/hero/AI-Agents-Upgrading-a-Blog-With-Human-Code-Review-1600x900.png"
-        depth="/images/parallax/ai-agents-hero-depth.svg"
         alt="A person reviews web pages at a desk while a black cat plays beside a basket"
         :width="1600"
         :height="900"
         sizes="320:100vw 480:100vw sm:100vw md:640px"
-        legacy-format="png" />
+        :layers="heroLayers" />
       <figcaption>
-        An existing AI-generated blog hero, with an experimental hand-drawn
-        depth map. Move your pointer across the illustration to see the layers
-        shift.
+        The scene, centre panel and cat move on separate planes. The person and
+        desk remain part of the same plane in this experimental example.
       </figcaption>
     </figure>
     <h2>Photograph</h2>
@@ -42,6 +40,24 @@
 </template>
 
 <script setup lang="ts">
+const heroLayers = [
+  {
+    src: "/images/parallax/ai-hero-scene-1696x954.png",
+    avif: "/images/parallax/ai-hero-scene-1696x954.avif",
+    travel: -0.5,
+  },
+  {
+    src: "/images/parallax/ai-hero-panel-1696x954.png",
+    avif: "/images/parallax/ai-hero-panel-1696x954.avif",
+    travel: 1.4,
+  },
+  {
+    src: "/images/parallax/ai-hero-foreground-1696x954.png",
+    avif: "/images/parallax/ai-hero-foreground-1696x954.avif",
+    travel: 2.3,
+  },
+];
+
 useHead({
   title: "Image parallax preview",
   meta: [{ name: "robots", content: "noindex, nofollow" }],

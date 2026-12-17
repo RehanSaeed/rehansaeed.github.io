@@ -30,7 +30,9 @@ test("the responsive image is available without JavaScript", async ({
   await expect(page.locator(".parallax-preview__photo source")).not.toHaveCount(
     0,
   );
-  const hero = page.locator(".parallax-preview__hero img");
+  const hero = page.getByRole("img", {
+    name: "A person reviews web pages at a desk while a black cat plays beside a basket",
+  });
   await expect(hero).toBeVisible();
   await expect(hero).toHaveAttribute(
     "alt",
@@ -40,34 +42,62 @@ test("the responsive image is available without JavaScript", async ({
   await context.close();
 });
 
-test("the hero uses its own depth map and retains its accessible image", async ({
+test("the hero moves separate planes and respects reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "gpu", { configurable: true, value: {} });
-    customElements.define(
-      "img-auto-parallax",
-      class extends HTMLElement {
-        connectedCallback() {
-          this.dataset.state = "ready";
-        }
-      },
-    );
-  });
   await page.goto(preview);
   const hero = page.locator(".parallax-preview__hero");
-  await expect(hero.locator("img")).toBeVisible();
-  const enhancement = hero.locator("img-auto-parallax");
-  await expect(enhancement).toHaveAttribute("data-state", "ready");
-  await expect(enhancement).toHaveAttribute(
-    "src-depth",
-    "/images/parallax/ai-agents-hero-depth.svg",
-  );
-  await expect(enhancement).toHaveAttribute("aria-hidden", "true");
+  const image = hero.getByRole("img", {
+    name: "A person reviews web pages at a desk while a black cat plays beside a basket",
+  });
+  const layered = hero.locator(".layered-hero");
+  const planes = layered.locator(".layered-hero__plane");
+  await expect(image).toBeVisible();
+  await expect(layered).toHaveClass(/layered-hero--active/);
+  await expect(planes).toHaveCount(3);
+  await expect(planes.locator("img[alt='']")).toHaveCount(3);
+  await layered.scrollIntoViewIfNeeded();
+  const bounds = await layered.boundingBox();
+  expect(bounds).not.toBeNull();
+  const positions = () =>
+    planes.evaluateAll((elements) =>
+      elements.map(
+        (element) => new DOMMatrix(getComputedStyle(element).transform).m41,
+      ),
+    );
+  await page.mouse.move(bounds!.x + bounds!.width * 0.1, bounds!.y + 10);
+  await expect.poll(async () => (await positions())[0]).toBeGreaterThan(0);
+  await expect.poll(async () => (await positions())[1]).toBeLessThan(0);
+  await expect.poll(async () => (await positions())[2]).toBeLessThan(0);
+  await page.mouse.move(bounds!.x + bounds!.width * 0.9, bounds!.y + 10);
+  await expect.poll(async () => (await positions())[0]).toBeLessThan(0);
+  await expect.poll(async () => (await positions())[1]).toBeGreaterThan(0);
+  await expect.poll(async () => (await positions())[2]).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(enhancement).toHaveCount(0);
-  await expect(hero.locator("img")).toBeVisible();
+  await expect(planes).toHaveCount(0);
+  await expect(image).toBeVisible();
+});
+
+test("a failed hero layer leaves the original image visible", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route("**/images/parallax/ai-hero-panel-*", (route) =>
+    route.abort(),
+  );
+  const failedRequest = page.waitForEvent("requestfailed", {
+    predicate: (request) => request.url().includes("ai-hero-panel-"),
+  });
+  await page.goto(preview);
+  await failedRequest;
+  const hero = page.locator(".parallax-preview__hero");
+  await expect(hero.locator(".layered-hero__plane")).toHaveCount(0);
+  await expect(
+    hero.getByRole("img", {
+      name: "A person reviews web pages at a desk while a black cat plays beside a basket",
+    }),
+  ).toBeVisible();
 });
 
 test("the preview is not included in public discovery", async ({ request }) => {
@@ -177,10 +207,7 @@ test("a real WebGPU adapter renders the depth map without downloading a model wh
   // WebGPU is optional and is unavailable on some browser and CI hosts.
   // eslint-disable-next-line playwright/no-skipped-test
   test.skip(!supported, "No WebGPU adapter is available in this browser.");
-  for (const figure of [
-    ".parallax-preview__hero",
-    ".parallax-preview__photo",
-  ]) {
+  for (const figure of [".parallax-preview__photo"]) {
     const enhancement = page.locator(`${figure} img-auto-parallax`);
     await page.locator(`${figure} img`).scrollIntoViewIfNeeded();
     await expect(enhancement).toHaveAttribute("data-state", "ready");
