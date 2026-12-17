@@ -90,6 +90,7 @@ test("Component element classes do not style unrelated markup outside their root
   page,
 }) => {
   await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
   const actual = page.locator(".heading__link").first();
   await expect(actual).toHaveCSS("text-decoration-line", "none");
   await page.evaluate(() => {
