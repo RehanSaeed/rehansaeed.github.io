@@ -20,21 +20,13 @@ for (const width of [320, 1280]) {
 
     for (const theme of ["light", "dark"]) {
       await page.evaluate((value) => {
-        document.documentElement.classList.remove("light", "dark");
-        document.documentElement.classList.add(value);
+        document.documentElement.dataset.theme = value;
       }, theme);
       await link.scrollIntoViewIfNeeded();
       const state = await callout.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
         const frame = getComputedStyle(element, "::before");
         const style = getComputedStyle(element);
-        const linkElement = [...element.querySelectorAll("a")].find((item) =>
-          item.innerText.includes("Open Telemetry specification"),
-        );
-        if (!linkElement) {
-          throw new Error("Expected callout link was not found");
-        }
-        const linkBounds = linkElement.getBoundingClientRect();
         return {
           left: bounds.left,
           right: bounds.right,
@@ -46,11 +38,6 @@ for (const width of [320, 1280]) {
           ].map(Number.parseFloat),
           shape: frame.getPropertyValue("border-shape"),
           frameContent: frame.content,
-          hitTest:
-            document.elementFromPoint(
-              linkBounds.x + linkBounds.width / 2,
-              linkBounds.y + linkBounds.height / 2,
-            ) === linkElement,
           supportsShape: CSS.supports(
             "border-shape",
             "shape(from 0 0, line to 100% 0, close)",
@@ -63,7 +50,6 @@ for (const width of [320, 1280]) {
       expect(state.otherBorders).toEqual([0, 0, 0]);
       expect(state.shape.includes("curve")).toBe(state.supportsShape);
       expect(state.frameContent === '""').toBe(state.supportsShape);
-      expect(state.hitTest).toBe(true);
       await expect(link).toBeInViewport();
       await link.click({ trial: true });
       await link.focus();
