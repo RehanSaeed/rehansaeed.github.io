@@ -28,7 +28,7 @@ import {
   createBackgrounds,
   createCircuit,
   measureRows,
-  type CircuitRow,
+  type ICircuitRow,
 } from "~/utils/table-of-contents-geometry";
 
 const props = defineProps<{
@@ -36,9 +36,9 @@ const props = defineProps<{
   links: TocLink[];
 }>();
 
-interface CircuitAnimationTarget {
+interface ICircuitAnimationTarget {
   animateToRow: (
-    row: Pick<CircuitRow, "id" | "top" | "bottom"> | undefined,
+    row: Pick<ICircuitRow, "id" | "top" | "bottom"> | undefined,
     force?: boolean,
   ) => void;
 }
@@ -110,9 +110,9 @@ const TableOfContentsList = defineComponent({
 });
 
 const tableOfContents = useTemplateRef<HTMLElement>("tableOfContents");
-const circuit = useTemplateRef<CircuitAnimationTarget>("circuit");
+const circuit = useTemplateRef<ICircuitAnimationTarget>("circuit");
 const observedLinks = shallowRef<HTMLElement[]>([]);
-const rows = shallowRef<CircuitRow[]>([]);
+const rows = shallowRef<ICircuitRow[]>([]);
 const circuitPath = ref("");
 const circuitHeight = ref(0);
 let frame = 0;
