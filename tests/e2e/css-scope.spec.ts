@@ -106,6 +106,31 @@ test("Component element classes do not style unrelated markup outside their root
   );
 });
 
+test("Table of contents styles do not leak to links outside its root", async ({
+  page,
+}) => {
+  await page.goto("/css-general-rules-of-thumb/", {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
+  await expect(page.locator(".table-of-contents__link").first()).toHaveCSS(
+    "display",
+    "block",
+  );
+  await page.evaluate(() => {
+    const link = document.createElement("a");
+    link.id = "scope-unrelated-contents-link";
+    link.className = "table-of-contents__link";
+    link.href = "#";
+    link.textContent = "An ordinary link, not a contents entry";
+    document.querySelector("main")!.append(link);
+  });
+  await expect(page.locator("#scope-unrelated-contents-link")).toHaveCSS(
+    "display",
+    "inline",
+  );
+});
+
 test("Parent styles retain their intended overrides on shared components", async ({
   page,
 }) => {
