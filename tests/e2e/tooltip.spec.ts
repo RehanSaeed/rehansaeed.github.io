@@ -41,22 +41,27 @@ for (const colorScheme of ["light", "dark"] as const) {
         accent,
         arrowBackground: arrow.backgroundColor,
         arrowBorder: arrow.borderBottomColor,
-        arrowTransform: arrow.transform,
+        arrowVisibility: arrow.visibility,
         topLayer: element.matches(":popover-open"),
       };
     });
     expect(colours.topLayer).toBe(true);
     expect(colours.borderShapeActive).toBe(colours.borderShapeSupported);
-    expect(colours.arrowTransform === "none").toBe(
-      colours.borderShapeSupported,
+    expect(colours.arrowVisibility).toBe(
+      colours.borderShapeSupported ? "visible" : "hidden",
     );
     expect(["squircle", "superellipse(2)"].includes(colours.cornerShape)).toBe(
       colours.cornerShapeSupported,
     );
     expect(colours.background).toBe(colours.pageBackground);
     expect(colours.border).toBe(colours.accent);
-    expect(colours.arrowBackground).toBe(colours.background);
-    expect(colours.arrowBorder).toBe(colours.border);
+    expect(
+      !colours.borderShapeSupported ||
+        colours.arrowBackground === colours.background,
+    ).toBe(true);
+    expect(
+      !colours.borderShapeSupported || colours.arrowBorder === colours.border,
+    ).toBe(true);
     await tooltip.hover();
     await expect(tooltip).toBeVisible();
     // Hovering the tooltip must keep it open beyond the delayed close deadline.

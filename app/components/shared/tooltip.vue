@@ -343,30 +343,7 @@ watch(
     position: absolute;
     inline-size: 10px;
     block-size: 10px;
-    border: inherit;
-    border-top: 0;
-    border-left: 0;
-    background: inherit;
-  }
-
-  &[data-placement="top"] .tooltip__arrow {
-    bottom: -7px;
-    transform: rotate(45deg);
-  }
-
-  &[data-placement="bottom"] .tooltip__arrow {
-    top: -7px;
-    transform: rotate(225deg);
-  }
-
-  &[data-placement="left"] .tooltip__arrow {
-    right: -7px;
-    transform: rotate(-45deg);
-  }
-
-  &[data-placement="right"] .tooltip__arrow {
-    left: -7px;
-    transform: rotate(135deg);
+    visibility: hidden;
   }
 }
 
@@ -377,32 +354,36 @@ watch(
 }
 
 @supports (border-shape: polygon(0 0, 100% 0, 50% 100%)) {
-  // Keep the popup's squircle; only its decorative pointer changes shape.
-  .tooltip[data-placement] .tooltip__arrow {
+  // Overlap the squircle border and clip the triangle's base to join the outlines.
+  .tooltip .tooltip__arrow {
+    visibility: visible;
     border: var(--global-border-width-2) solid
       var(--tooltip-border-color, var(--global-accent-color));
     background: var(--tooltip-background, var(--global-background-color));
-    transform: none;
   }
 
   .tooltip[data-placement="top"] .tooltip__arrow {
     border-shape: polygon(0 0, 100% 0, 50% 100%);
-    bottom: -10px;
+    clip-path: inset(var(--global-border-width-2) 0 0);
+    bottom: calc(-10px + 2 * var(--global-border-width-2));
   }
 
   .tooltip[data-placement="bottom"] .tooltip__arrow {
     border-shape: polygon(0 100%, 100% 100%, 50% 0);
-    top: -10px;
+    clip-path: inset(0 0 var(--global-border-width-2));
+    top: calc(-10px + 2 * var(--global-border-width-2));
   }
 
   .tooltip[data-placement="left"] .tooltip__arrow {
     border-shape: polygon(0 0, 100% 50%, 0 100%);
-    right: -10px;
+    clip-path: inset(0 0 0 var(--global-border-width-2));
+    right: calc(-10px + 2 * var(--global-border-width-2));
   }
 
   .tooltip[data-placement="right"] .tooltip__arrow {
     border-shape: polygon(100% 0, 100% 100%, 0 50%);
-    left: -10px;
+    clip-path: inset(0 var(--global-border-width-2) 0 0);
+    left: calc(-10px + 2 * var(--global-border-width-2));
   }
 }
 </style>
