@@ -41,7 +41,7 @@
         </select>
       </label>
       <p class="callout-gallery__control-note" role="status">
-        {{ treatmentDescription }} Applies to all twenty shapes; the original
+        {{ treatmentDescription }} Applies to all four shapes; the original
         reference stays unchanged.
       </p>
     </fieldset>
@@ -69,11 +69,12 @@
 
     <ol class="callout-gallery__list">
       <li
-        v-for="(option, index) in options"
+        v-for="option in options"
         :key="option.id"
+        :value="option.number"
         class="callout-gallery__item">
         <h2 class="callout-gallery__name">
-          {{ index + 1 }}. {{ option.name }}
+          {{ option.number }}. {{ option.name }}
         </h2>
         <p class="callout-gallery__description">{{ option.description }}</p>
         <div class="callout-gallery__stage">
@@ -136,104 +137,28 @@ const treatmentDescription = computed(() => {
 
 const options = [
   {
-    id: "rounded",
-    name: "Rounded rectangle",
-    description: "Soft corners on the whole panel.",
-  },
-  {
-    id: "capsule",
-    name: "Capsule",
-    description: "Deeply rounded ends for a pill-shaped panel.",
-  },
-  {
-    id: "chamfer",
-    name: "Chamfered panel",
-    description: "All four corners cut diagonally.",
-  },
-  {
     id: "corner",
+    number: 4,
     name: "Single cut",
     description: "A pronounced cut across the top-right corner.",
   },
   {
-    id: "opposite",
-    name: "Opposite cuts",
-    description: "Diagonal cuts at top-left and bottom-right.",
-  },
-  {
     id: "tag",
+    number: 6,
     name: "Arrow tag",
     description: "The whole right edge comes to a point.",
   },
   {
-    id: "hexagon",
-    name: "Hexagonal label",
-    description: "Both ends taper into broad points.",
-  },
-  {
-    id: "speech-left",
-    name: "Left-tail bubble",
-    description: "A complete panel with a lower-left speech tail.",
-  },
-  {
-    id: "speech-right",
-    name: "Right-tail bubble",
-    description: "A complete panel with a lower-right speech tail.",
-  },
-  {
-    id: "ticket",
-    name: "Ticket",
-    description: "Deep notches in the middle of both sides.",
-  },
-  {
-    id: "inset-corners",
-    name: "Inset corners",
-    description: "Square cut-outs at all four corners.",
-  },
-  {
     id: "ribbon",
+    number: 12,
     name: "Ribbon banner",
     description: "A full-width banner with a V cut in its right end.",
   },
   {
-    id: "fold",
-    name: "Folded note",
-    description: "A paper-like panel with a folded bottom-right silhouette.",
-  },
-  {
-    id: "slant",
-    name: "Slanted panel",
-    description: "Parallel diagonal sides, with upright text.",
-  },
-  {
-    id: "organic",
-    name: "Organic panel",
-    description: "Alternating deep and shallow curved corners.",
-  },
-  {
-    id: "wave",
-    name: "Wave edge",
-    description: "A panel with an undulating lower edge.",
-  },
-  {
-    id: "torn",
-    name: "Torn paper",
-    description: "An irregular zigzag across the entire bottom.",
-  },
-  {
-    id: "steps",
-    name: "Stepped panel",
-    description: "Stair-step corners on opposite sides.",
-  },
-  {
     id: "tab",
+    number: 19,
     name: "Folder tab",
     description: "A raised tab built into the panel's top edge.",
-  },
-  {
-    id: "plaque",
-    name: "Plaque",
-    description: "A broad central body with shoulders at both ends.",
   },
 ];
 </script>
@@ -242,7 +167,6 @@ const options = [
 .callout-gallery {
   --callout-cut: 1rem;
   --callout-cut-double: calc(var(--callout-cut) * 2);
-  --callout-cut-half: calc(var(--callout-cut) / 2);
   --callout-padding: var(--global-space-fixed-5);
   --callout-border-width: var(--global-border-width-5);
   --callout-border-color: var(--global-info-border-color);
@@ -470,27 +394,6 @@ const options = [
   }
 }
 
-.callout-gallery__sample--rounded {
-  --callout-shape: inset(0 round var(--global-border-radius-2));
-}
-
-.callout-gallery__sample--capsule {
-  --callout-shape: inset(0 round var(--callout-cut-double));
-}
-
-.callout-gallery__sample--chamfer {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    calc(100% - var(--callout-cut)) 0,
-    100% var(--callout-cut),
-    100% calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) 100%,
-    var(--callout-cut) 100%,
-    0 calc(100% - var(--callout-cut)),
-    0 var(--callout-cut)
-  );
-}
-
 .callout-gallery__sample--corner {
   --callout-shape: polygon(
     0 0,
@@ -498,17 +401,6 @@ const options = [
     100% var(--callout-cut-double),
     100% 100%,
     0 100%
-  );
-}
-
-.callout-gallery__sample--opposite {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    100% 0,
-    100% calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) 100%,
-    0 100%,
-    0 var(--callout-cut)
   );
 }
 
@@ -522,73 +414,6 @@ const options = [
   );
 }
 
-.callout-gallery__sample--hexagon {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    calc(100% - var(--callout-cut)) 0,
-    100% 50%,
-    calc(100% - var(--callout-cut)) 100%,
-    var(--callout-cut) 100%,
-    0 50%
-  );
-}
-
-.callout-gallery__sample--speech-left {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--callout-cut)),
-    var(--callout-cut-double) calc(100% - var(--callout-cut)),
-    var(--callout-cut) 100%,
-    var(--callout-cut) calc(100% - var(--callout-cut)),
-    0 calc(100% - var(--callout-cut))
-  );
-}
-
-.callout-gallery__sample--speech-right {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) 100%,
-    calc(100% - var(--callout-cut-double)) calc(100% - var(--callout-cut)),
-    0 calc(100% - var(--callout-cut))
-  );
-}
-
-.callout-gallery__sample--ticket {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% calc(50% - var(--callout-cut-half)),
-    calc(100% - var(--callout-cut)) 50%,
-    100% calc(50% + var(--callout-cut-half)),
-    100% 100%,
-    0 100%,
-    0 calc(50% + var(--callout-cut-half)),
-    var(--callout-cut) 50%,
-    0 calc(50% - var(--callout-cut-half))
-  );
-}
-
-.callout-gallery__sample--inset-corners {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    calc(100% - var(--callout-cut)) 0,
-    calc(100% - var(--callout-cut)) var(--callout-cut),
-    100% var(--callout-cut),
-    100% calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) 100%,
-    var(--callout-cut) 100%,
-    var(--callout-cut) calc(100% - var(--callout-cut)),
-    0 calc(100% - var(--callout-cut)),
-    0 var(--callout-cut),
-    var(--callout-cut) var(--callout-cut)
-  );
-}
-
 .callout-gallery__sample--ribbon {
   --callout-shape: polygon(
     0 0,
@@ -596,86 +421,6 @@ const options = [
     calc(100% - var(--callout-cut)) 50%,
     100% 100%,
     0 100%
-  );
-}
-
-.callout-gallery__sample--fold {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--callout-cut-double)),
-    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut-double)),
-    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut-double)) 100%,
-    0 100%
-  );
-}
-
-.callout-gallery__sample--slant {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    100% 0,
-    calc(100% - var(--callout-cut)) 100%,
-    0 100%
-  );
-}
-
-.callout-gallery__sample--organic {
-  --callout-shape: inset(
-    0 round var(--callout-cut-double) var(--callout-cut-half)
-  );
-}
-
-.callout-gallery__sample--wave {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--callout-cut-half)),
-    90% calc(100% - var(--callout-cut)),
-    80% calc(100% - var(--callout-cut-half)),
-    70% 100%,
-    60% calc(100% - var(--callout-cut-half)),
-    50% calc(100% - var(--callout-cut)),
-    40% calc(100% - var(--callout-cut-half)),
-    30% 100%,
-    20% calc(100% - var(--callout-cut-half)),
-    10% calc(100% - var(--callout-cut)),
-    0 calc(100% - var(--callout-cut-half))
-  );
-}
-
-.callout-gallery__sample--torn {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    100% 100%,
-    90% calc(100% - var(--callout-cut-half)),
-    82% 100%,
-    73% calc(100% - var(--callout-cut)),
-    65% 100%,
-    52% calc(100% - var(--callout-cut-half)),
-    44% 100%,
-    35% calc(100% - var(--callout-cut)),
-    25% 100%,
-    12% calc(100% - var(--callout-cut-half)),
-    0 100%
-  );
-}
-
-.callout-gallery__sample--steps {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    100% 0,
-    100% calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut-half)) calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut-half)) calc(100% - var(--callout-cut-half)),
-    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut-half)),
-    calc(100% - var(--callout-cut)) 100%,
-    0 100%,
-    0 var(--callout-cut),
-    var(--callout-cut-half) var(--callout-cut),
-    var(--callout-cut-half) var(--callout-cut-half),
-    var(--callout-cut) var(--callout-cut-half)
   );
 }
 
@@ -687,23 +432,6 @@ const options = [
     100% var(--callout-cut),
     100% 100%,
     0 100%
-  );
-}
-
-.callout-gallery__sample--plaque {
-  --callout-shape: polygon(
-    var(--callout-cut) 0,
-    calc(100% - var(--callout-cut)) 0,
-    calc(100% - var(--callout-cut)) var(--callout-cut-half),
-    100% var(--callout-cut),
-    100% calc(100% - var(--callout-cut)),
-    calc(100% - var(--callout-cut)) calc(100% - var(--callout-cut-half)),
-    calc(100% - var(--callout-cut)) 100%,
-    var(--callout-cut) 100%,
-    var(--callout-cut) calc(100% - var(--callout-cut-half)),
-    0 calc(100% - var(--callout-cut)),
-    0 var(--callout-cut),
-    var(--callout-cut) var(--callout-cut-half)
   );
 }
 
