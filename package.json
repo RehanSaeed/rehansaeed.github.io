@@ -24,6 +24,7 @@
     "@floating-ui/vue": "2.0.1",
     "@fontsource-variable/cascadia-code": "5.3.0",
     "@fontsource/audiowide": "5.3.0",
+    "@fontsource/michroma": "5.3.1",
     "@nuxt/content": "3.17.0",
     "@nuxt/icon": "2.6.3",
     "@nuxt/image": "2.2.1",

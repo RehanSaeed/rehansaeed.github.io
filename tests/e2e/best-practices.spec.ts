@@ -153,7 +153,7 @@ test.describe("Nuxt best practices", () => {
       .toBe(true);
   });
 
-  test("Preloads the unchanged local heading font with metric-adjusted fallbacks", async ({
+  test("Preloads Audiowide with a self-hosted Michroma fallback", async ({
     page,
   }) => {
     const response = await page.goto(postPath);
@@ -169,7 +169,12 @@ test.describe("Nuxt best practices", () => {
 
     const files = readdirSync(join(process.cwd(), "dist", "_nuxt", "fonts"));
     expect(files).toContain(href!.split("/").at(-1));
-    expect(files).toHaveLength(3);
+    const michromaHref = html.match(
+      /font-family:Michroma;src:[^}]*url\((\/_nuxt\/fonts\/[^)]+\.woff2)\)/,
+    )?.[1];
+    expect(michromaHref).toBeDefined();
+    expect(files).toContain(michromaHref!.split("/").at(-1));
+    expect(files).toHaveLength(4);
     expect(readFileSync(join(process.cwd(), "dist", href!.slice(1)))).toEqual(
       readFileSync(
         join(
@@ -183,9 +188,30 @@ test.describe("Nuxt best practices", () => {
       ),
     );
     const heading = page.locator("h1").first();
+    const headingFamily = await heading.evaluate(
+      (element) => getComputedStyle(element).fontFamily,
+    );
+    const headingFamilies = headingFamily
+      .split(",")
+      .map((family) => family.trim().replace(/^["']|["']$/g, ""));
+    expect(headingFamily).toContain("Audiowide");
+    expect(headingFamily).toContain("Michroma");
+    expect(headingFamilies).toEqual([
+      "Audiowide",
+      "Audiowide Fallback: Michroma",
+      "Michroma",
+      "sans-serif",
+    ]);
+    await page.evaluate(() =>
+      document.fonts.load('400 24px "Michroma"', "Heading Fallback"),
+    );
     expect(
-      await heading.evaluate((element) => getComputedStyle(element).fontFamily),
-    ).toContain("Audiowide Fallback");
+      await page.evaluate(() =>
+        [...document.fonts].some(
+          (face) => face.family === "Michroma" && face.status === "loaded",
+        ),
+      ),
+    ).toBe(true);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     expect(
       await page.evaluate(() =>
