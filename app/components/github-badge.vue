@@ -31,9 +31,11 @@ defineProps<{
 
 <style lang="scss">
 @scope (.github-badge) to (:scope .github-badge) {
-  :scope {
+  :where(:scope) {
     --github-badge-image-height: 30px;
+  }
 
+  :scope {
     display: inline-flex;
     touch-action: manipulation;
 
