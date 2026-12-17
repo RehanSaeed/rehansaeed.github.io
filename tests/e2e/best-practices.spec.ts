@@ -12,6 +12,57 @@ import { z } from "zod";
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
 
 test.describe("Nuxt best practices", () => {
+  test("Declares generic and Apple web app capability metadata", async ({
+    page,
+  }) => {
+    const deprecatedWarnings: string[] = [];
+    page.on("console", (message) => {
+      if (/apple-mobile-web-app-capable.*deprecated/i.test(message.text())) {
+        deprecatedWarnings.push(message.text());
+      }
+    });
+    await page.goto(postPath);
+    await expect(
+      page.locator('meta[name="mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    await expect(
+      page.locator('meta[name="apple-mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    expect(deprecatedWarnings).toEqual([]);
+  });
+
+  test("Inlines the initial payload without preloading it and fetches payloads on navigation", async ({
+    page,
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).not.toMatch(/<link[^>]*_payload\.json[^>]*>/);
+    expect(html).toMatch(/<script[^>]*id="__NUXT_DATA__"/);
+    expect(html).not.toMatch(/<script[^>]*id="__NUXT_DATA__"[^>]*data-src=/);
+
+    const payloadRequests: string[] = [];
+    page.on("request", (pageRequest) => {
+      const { pathname } = new URL(pageRequest.url());
+      if (pathname.endsWith("/_payload.json")) {
+        payloadRequests.push(pathname);
+      }
+    });
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Open search", exact: true }),
+    ).toBeEnabled();
+    expect(payloadRequests).not.toContain("/_payload.json");
+    const link = page.locator(".post-card__title").first().getByRole("link");
+    const destination = await link.getAttribute("href");
+    const payload = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === `${destination}_payload.json`,
+    );
+    await link.click();
+    expect((await payload).ok()).toBe(true);
+    await expect(page).toHaveURL(destination!);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
   test("Uses the same referrer policy in HTML as the production header", async ({
     page,
   }) => {
