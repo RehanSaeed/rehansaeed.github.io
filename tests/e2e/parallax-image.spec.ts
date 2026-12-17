@@ -57,6 +57,14 @@ test("the hero moves separate planes and respects reduced motion", async ({
   await expect(layered).toHaveClass(/layered-hero--active/);
   await expect(planes).toHaveCount(3);
   await expect(planes.locator("img[alt='']")).toHaveCount(3);
+  await expect(planes.nth(0).locator("img")).toHaveAttribute(
+    "src",
+    "/images/parallax/ai-hero-desk-1696x954.png",
+  );
+  await expect(planes.nth(2).locator("img")).toHaveAttribute(
+    "src",
+    "/images/parallax/ai-hero-person-chair-1696x954.png",
+  );
   await layered.scrollIntoViewIfNeeded();
   const bounds = await layered.boundingBox();
   expect(bounds).not.toBeNull();
@@ -83,11 +91,11 @@ test("a failed hero layer leaves the original image visible", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.route("**/images/parallax/ai-hero-panel-*", (route) =>
+  await page.route("**/images/parallax/ai-hero-person-chair-*", (route) =>
     route.abort(),
   );
   const failedRequest = page.waitForEvent("requestfailed", {
-    predicate: (request) => request.url().includes("ai-hero-panel-"),
+    predicate: (request) => request.url().includes("ai-hero-person-chair-"),
   });
   await page.goto(preview);
   await failedRequest;

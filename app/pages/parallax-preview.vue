@@ -15,8 +15,8 @@
         sizes="320:100vw 480:100vw sm:100vw md:640px"
         :layers="heroLayers" />
       <figcaption>
-        The scene, centre panel and cat move on separate planes. The person and
-        desk remain part of the same plane in this experimental example.
+        The person and chair move in front of the desk, with the cat on a
+        separate plane.
       </figcaption>
     </figure>
     <h2>Photograph</h2>
@@ -42,19 +42,19 @@
 <script setup lang="ts">
 const heroLayers = [
   {
-    src: "/images/parallax/ai-hero-scene-1696x954.png",
-    avif: "/images/parallax/ai-hero-scene-1696x954.avif",
+    src: "/images/parallax/ai-hero-desk-1696x954.png",
+    avif: "/images/parallax/ai-hero-desk-1696x954.avif",
     travel: -0.5,
-  },
-  {
-    src: "/images/parallax/ai-hero-panel-1696x954.png",
-    avif: "/images/parallax/ai-hero-panel-1696x954.avif",
-    travel: 1.4,
   },
   {
     src: "/images/parallax/ai-hero-foreground-1696x954.png",
     avif: "/images/parallax/ai-hero-foreground-1696x954.avif",
-    travel: 2.3,
+    travel: 1.3,
+  },
+  {
+    src: "/images/parallax/ai-hero-person-chair-1696x954.png",
+    avif: "/images/parallax/ai-hero-person-chair-1696x954.avif",
+    travel: 2.6,
   },
 ];
 
