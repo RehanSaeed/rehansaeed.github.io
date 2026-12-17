@@ -198,7 +198,7 @@ test("Carousel image sizing does not depend on the post component's content clas
 test("Carousel arrows lift together on hover and keyboard focus and settle when pressed", async ({
   page,
 }) => {
-  await page.goto("/cheat-sheet/");
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const gallery = page
     .getByRole("region", { name: "Image gallery" })
