@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { NuxtApp } from "nuxt/app";
 import { expect, test } from "./fixtures";
 
@@ -14,6 +14,54 @@ const waitForHydration = (page: Page) =>
         .globalProperties.$nuxt;
     return app && !app.isHydrating;
   });
+
+const ticketGeometry = (card: Locator) =>
+  card.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const tags = [...element.querySelectorAll(".tags__link")].map((tag) =>
+      tag.getBoundingClientRect(),
+    );
+    const first = tags[0];
+    const second = tags.find((tag) => tag.top > (first?.top ?? 0) + 1);
+    const firstCenter = first ? first.top + first.height / 2 - bounds.top : 0;
+    const secondCenter = second
+      ? second.top + second.height / 2 - bounds.top
+      : firstCenter;
+    const upperEnd =
+      bounds.height -
+      Number.parseFloat(getComputedStyle(element, "::before").bottom);
+    const lowerStart = Number.parseFloat(
+      getComputedStyle(element, "::after").top,
+    );
+    return {
+      firstCenter,
+      secondCenter,
+      notchCenter: (upperEnd + lowerStart) / 2,
+      rows: new Set(tags.map((tag) => tag.top)).size,
+      supported:
+        CSS.supports(
+          "border-shape",
+          "shape(from 0 0, line to 100% 100%, close)",
+        ) &&
+        CSS.supports("anchor-scope", "--card-ticket-first-tag") &&
+        CSS.supports(
+          "inset-block-start",
+          "anchor(--card-ticket-first-tag center)",
+        ),
+    };
+  });
+
+const expectTicketPlacement = async (card: Locator) => {
+  await expect
+    .poll(async () => {
+      const { firstCenter, secondCenter, notchCenter, supported } =
+        await ticketGeometry(card);
+      return supported
+        ? Math.abs(notchCenter - (firstCenter + secondCenter) / 2)
+        : 0;
+    })
+    .toBeLessThan(1);
+};
 
 const notchAlignment = (
   supported: boolean,
@@ -62,6 +110,7 @@ for (const { theme, width, path, selector } of [
     await page.emulateMedia({ colorScheme: theme });
     await page.setViewportSize({ width, height: 900 });
     await page.goto(path, { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
     const cards = page.locator(`.${selector}`);
@@ -103,6 +152,7 @@ for (const { theme, width, path, selector } of [
     const titleHref = await title.getAttribute("href");
     const tagHref = await tag.getAttribute("href");
     await card.scrollIntoViewIfNeeded();
+    await expectTicketPlacement(card);
 
     const shape = await card.evaluate(
       (element, selector) => ({
@@ -121,13 +171,22 @@ for (const { theme, width, path, selector } of [
         ),
         height: element.getBoundingClientRect().height,
         anchorSupported:
-          CSS.supports("anchor-scope", "--card-ticket-tag") &&
-          CSS.supports("inset-block-start", "anchor(--card-ticket-tag center)"),
+          CSS.supports("anchor-scope", "--card-ticket-first-tag") &&
+          CSS.supports(
+            "inset-block-start",
+            "anchor(--card-ticket-first-tag center)",
+          ),
         tagCenter: (() => {
-          const tag = element
-            .querySelector(`.${selector}__tags a:last-child`)!
-            .getBoundingClientRect();
-          return tag.top + tag.height / 2 - element.getBoundingClientRect().top;
+          const tags = [
+            ...element.querySelectorAll(`.${selector}__tags a`),
+          ].map((tag) => tag.getBoundingClientRect());
+          const first = tags[0]!;
+          const second = tags.find((tag) => tag.top > first.top + 1) ?? first;
+          return (
+            (first.top + first.height / 2 + second.top + second.height / 2) /
+              2 -
+            element.getBoundingClientRect().top
+          );
         })(),
       }),
       selector,
@@ -184,7 +243,7 @@ for (const { theme, width, path, selector } of [
   });
 }
 
-test("ticket notches follow the last tag row when a tag wraps", async ({
+test("ticket notches follow the first two tag rows as tags wrap and resize", async ({
   page,
 }) => {
   for (const [path, selector] of [
@@ -195,42 +254,91 @@ test("ticket notches follow the last tag row when a tag wraps", async ({
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await waitForHydration(page);
     const card = page.locator(`.${selector}`).first();
-    const tag = card.locator(".tags__link").last();
+    const tags = card.locator(".tags");
+    const tag = card.locator(".tags__link").first();
     await tag.locator("[data-tag-transition-label]").evaluate((label) => {
       label.textContent =
         "An exceptionally long tag that wraps over several lines";
     });
-    const geometry = await card.evaluate((element) => {
-      const cardBounds = element.getBoundingClientRect();
-      const tagBounds = element
-        .querySelector(".tags__link:last-child")!
-        .getBoundingClientRect();
-      const upperEnd =
-        cardBounds.height -
-        Number.parseFloat(getComputedStyle(element, "::before").bottom);
-      const lowerStart = Number.parseFloat(
-        getComputedStyle(element, "::after").top,
-      );
-      return {
-        supported:
-          CSS.supports(
-            "border-shape",
-            "shape(from 0 0, line to 100% 100%, close)",
-          ) &&
-          CSS.supports("anchor-scope", "--card-ticket-tag") &&
-          CSS.supports("inset-block-start", "anchor(--card-ticket-tag center)"),
-        tagHeight: tagBounds.height,
-        tagCenter: tagBounds.top + tagBounds.height / 2 - cardBounds.top,
-        notchCenter: (upperEnd + lowerStart) / 2,
-      };
+    await tags.evaluate((element) => {
+      element.style.maxWidth = "130px";
     });
+    expect((await ticketGeometry(card)).rows).toBeGreaterThanOrEqual(3);
+    expect((await tag.boundingBox())!.height).toBeGreaterThan(45);
+    await expectTicketPlacement(card);
+    await tags.evaluate((element) => {
+      element.style.maxWidth = "";
+      for (const [index, label] of [
+        ...element.querySelectorAll("[data-tag-transition-label]"),
+      ].entries()) {
+        label.textContent = `${index}`;
+      }
+    });
+    await expect.poll(async () => (await ticketGeometry(card)).rows).toBe(1);
+    await expectTicketPlacement(card);
+  }
+});
 
-    expect(geometry.tagHeight).toBeGreaterThan(45);
-    expect(
-      geometry.supported
-        ? Math.abs(geometry.notchCenter - geometry.tagCenter)
-        : 0,
-    ).toBeLessThan(1);
+test("all listing cards track their first two tag rows after resizing", async ({
+  page,
+}) => {
+  for (const [path, selector] of [
+    ["/", "post-card"],
+    ["/portfolio/", "portfolio-card"],
+  ] as const) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+    const cards = page.locator(`.${selector}:has(.tags__link)`);
+    await expect(cards.first()).toBeVisible();
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() =>
+          cards.evaluateAll((elements) => {
+            const supported =
+              CSS.supports(
+                "border-shape",
+                "shape(from 0 0, line to 100% 100%, close)",
+              ) &&
+              CSS.supports("anchor-scope", "--card-ticket-first-tag") &&
+              CSS.supports(
+                "inset-block-start",
+                "anchor(--card-ticket-first-tag center)",
+              );
+            return supported
+              ? Math.max(
+                  ...elements.map((card) => {
+                    const bounds = card.getBoundingClientRect();
+                    const tags = [...card.querySelectorAll(".tags__link")].map(
+                      (tag) => tag.getBoundingClientRect(),
+                    );
+                    const first = tags[0]!;
+                    const second =
+                      tags.find((tag) => tag.top > first.top + 1) ?? first;
+                    const expected =
+                      (first.top +
+                        first.height / 2 +
+                        second.top +
+                        second.height / 2) /
+                        2 -
+                      bounds.top;
+                    const actual =
+                      (bounds.height -
+                        Number.parseFloat(
+                          getComputedStyle(card, "::before").bottom,
+                        ) +
+                        Number.parseFloat(
+                          getComputedStyle(card, "::after").top,
+                        )) /
+                      2;
+                    return Math.abs(actual - expected);
+                  }),
+                )
+              : 0;
+          }),
+        )
+        .toBeLessThan(1);
+    }
   }
 });
 
@@ -276,68 +384,4 @@ test("the default ticket does not paint a second rectangular shadow", async ({
   const first = await sharp(before).raw().toBuffer();
   const second = await sharp(after).raw().toBuffer();
   expect(first.equals(second)).toBe(true);
-});
-
-test("comparison aligns the cutouts with the first and between the first two tag rows", async ({
-  page,
-}) => {
-  for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/ticket-comparison/", { waitUntil: "domcontentloaded" });
-    await waitForHydration(page);
-    const cards = page.locator(".ticket-comparison__example .portfolio-card");
-    await expect(cards).toHaveCount(2);
-    const geometry = await cards.evaluateAll((elements) =>
-      elements.map((card) => {
-        const bounds = card.getBoundingClientRect();
-        const rows = [
-          ...new Set(
-            [...card.querySelectorAll(".tags__link")].map((tag) => {
-              const rect = tag.getBoundingClientRect();
-              return rect.top + rect.height / 2 - bounds.top;
-            }),
-          ),
-        ];
-        return {
-          title: card.querySelector(".portfolio-card__title")?.textContent,
-          tags: [...card.querySelectorAll(".tags__link")].map(
-            (tag) => tag.textContent,
-          ),
-          rows,
-          notch:
-            (bounds.height -
-              Number.parseFloat(getComputedStyle(card, "::before").bottom) +
-              Number.parseFloat(getComputedStyle(card, "::after").top)) /
-            2,
-          supported:
-            CSS.supports(
-              "border-shape",
-              "shape(from 0 0, line to 100% 100%, close)",
-            ) &&
-            CSS.supports("anchor-scope", "--card-ticket-tag") &&
-            CSS.supports(
-              "inset-block-start",
-              "anchor(--card-ticket-tag center)",
-            ),
-        };
-      }),
-    );
-    expect(geometry[0]!.title).toEqual(geometry[1]!.title);
-    expect(geometry[0]!.tags).toEqual(geometry[1]!.tags);
-    expect(geometry[0]!.rows).toHaveLength(2);
-    expect(geometry[1]!.rows).toHaveLength(2);
-    expect(
-      geometry[0]!.supported
-        ? Math.abs(geometry[0]!.notch - geometry[0]!.rows[0]!)
-        : 0,
-    ).toBeLessThan(1);
-    expect(
-      geometry[1]!.supported
-        ? Math.abs(
-            geometry[1]!.notch -
-              (geometry[1]!.rows[0]! + geometry[1]!.rows[1]!) / 2,
-          )
-        : 0,
-    ).toBeLessThan(1);
-  }
 });
