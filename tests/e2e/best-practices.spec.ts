@@ -63,6 +63,7 @@ test.describe("Nuxt best practices", () => {
     await expect(page).toHaveURL(destination!);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
+
   test("Uses the same referrer policy in HTML as the production header", async ({
     page,
   }) => {
