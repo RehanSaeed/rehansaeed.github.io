@@ -149,9 +149,24 @@ test.describe("GitHub comments", () => {
       ).toHaveAttribute("id", `comment-${owner.id}`);
       const reactions = comment.getByRole("list", { name: "Reactions" });
       await expect(reactions.getByRole("listitem")).toHaveCount(8);
-      await expect(comment.locator(".badge.comment__association")).toHaveText(
-        "Owner",
+      const association = comment.getByText("Owner", { exact: true });
+      await expect(association).toBeVisible();
+      const supportsBorderShape = await page.evaluate(() =>
+        CSS.supports("border-shape", "polygon(0 0, 100% 0, 0 100%)"),
       );
+      await expect(association).toHaveCSS(
+        "border-shape",
+        supportsBorderShape ? /^polygon\(/ : "",
+      );
+      await expect(association).toHaveCSS("border-top-left-radius", "999px");
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(association).toHaveCSS(
+        "border-shape",
+        supportsBorderShape ? "none" : "",
+      );
+      await expect(association).toHaveCSS("border-top-style", "solid");
+      await expect(association).toHaveCSS("border-top-left-radius", "999px");
+      await page.emulateMedia({ forcedColors: null });
       const githubLink = page.getByRole("link", { name: "Comment on GitHub" });
       await expect(githubLink).toHaveCount(1);
       await expect(githubLink).toHaveAttribute("href", /issues\/607$/);
@@ -180,6 +195,10 @@ test.describe("GitHub comments", () => {
         comment.getByRole("img", { name: "Thumbs up: 3" }),
       ).toHaveText("👍3");
       const reaction = comment.getByRole("img", { name: "Thumbs up: 3" });
+      await expect(reaction).toHaveCSS(
+        "border-shape",
+        supportsBorderShape ? "none" : "",
+      );
       await reaction.focus();
       await expect(reaction).toHaveAccessibleDescription("Thumbs up: 3");
       await expect(reaction).not.toHaveAttribute("title");
