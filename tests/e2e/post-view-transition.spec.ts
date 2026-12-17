@@ -979,25 +979,19 @@ test.describe("Bounded card-to-article hero continuity", () => {
       const samples = [];
       for (const progress of [0, 0.5, 1]) {
         samples.push(
-          await page.evaluate(async (fraction) => {
-            const animations = document.getAnimations().filter((animation) => {
+          await page.evaluate((fraction) => {
+            for (const animation of document.getAnimations()) {
               const effect = animation.effect;
-              return (
+              if (
                 effect instanceof KeyframeEffect &&
                 effect.pseudoElement?.includes("view-transition")
-              );
-            });
-            if (animations.length === 0) {
-              throw new Error("No view-transition animations were available.");
-            }
-            await Promise.all(animations.map((animation) => animation.ready));
-            for (const animation of animations) {
-              const duration = animation.effect!.getTiming().duration;
-              if (typeof duration === "number") {
-                animation.currentTime = duration * fraction;
+              ) {
+                const duration = effect.getTiming().duration;
+                if (typeof duration === "number") {
+                  animation.currentTime = duration * fraction;
+                }
               }
             }
-            await new Promise(requestAnimationFrame);
             return {
               old: Number.parseFloat(
                 getComputedStyle(
@@ -1011,6 +1005,28 @@ test.describe("Bounded card-to-article hero continuity", () => {
                   "::view-transition-new(root)",
                 ).opacity,
               ),
+              animations: document
+                .getAnimations()
+                .filter(
+                  (animation) =>
+                    animation.effect instanceof KeyframeEffect &&
+                    animation.effect.pseudoElement?.includes("view-transition"),
+                )
+                .map((animation) => {
+                  const effect = animation.effect;
+                  if (!(effect instanceof KeyframeEffect)) {
+                    throw new Error(
+                      "View-transition animation has no keyframes.",
+                    );
+                  }
+                  return {
+                    pseudoElement: effect.pseudoElement,
+                    currentTime: animation.currentTime,
+                    playState: animation.playState,
+                    timing: effect.getComputedTiming(),
+                    keyframes: effect.getKeyframes(),
+                  };
+                }),
             };
           }, progress),
         );
@@ -1022,12 +1038,22 @@ test.describe("Bounded card-to-article hero continuity", () => {
         });
       }
       const [source, midpoint, target] = samples;
-      expect(source).toEqual({ old: 1, new: 0 });
+      await test.info().attach("page-fade-animation-samples", {
+        body: JSON.stringify(samples, null, 2),
+        contentType: "application/json",
+      });
+      expect({ old: source!.old, new: source!.new }).toEqual({
+        old: 1,
+        new: 0,
+      });
       expect(midpoint!.old).toBeGreaterThan(0);
       expect(midpoint!.old).toBeLessThan(1);
       expect(midpoint!.new).toBeGreaterThan(0);
       expect(midpoint!.new).toBeLessThan(1);
-      expect(target).toEqual({ old: 0, new: 1 });
+      expect({ old: target!.old, new: target!.new }).toEqual({
+        old: 0,
+        new: 1,
+      });
     } finally {
       await finishTransitions(page);
     }

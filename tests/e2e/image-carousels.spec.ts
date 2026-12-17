@@ -199,6 +199,7 @@ test("Dragging a gallery does not change the cursor inside a nested gallery", as
   page,
 }) => {
   await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
   const gallery = page
     .getByRole("region", { name: "Image gallery" })
     .filter({ has: page.locator("figure") });
