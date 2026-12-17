@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { NuxtApp } from "nuxt/app";
 import { expect, test } from "./fixtures";
 
@@ -34,6 +34,34 @@ const notchAlignment = (
     last++;
   }
   return Math.abs((first + last) / 2 - centre) <= 2;
+};
+
+const hasRenderedNotch = async (
+  card: Locator,
+  geometry: {
+    supported: boolean;
+    height: number;
+    centre: number;
+    start: number;
+    end: number;
+  },
+) => {
+  if (!geometry.supported) {
+    return false;
+  }
+  const { data, info } = await sharp(await card.screenshot())
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const pixel = (x: number, y: number) =>
+    data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3);
+  const scale = info.height / geometry.height;
+  return notchAlignment(
+    Math.round(geometry.centre * scale),
+    Math.ceil(geometry.start * scale),
+    Math.floor(geometry.end * scale),
+    pixel,
+  );
 };
 
 for (const { theme, width, path, selector } of [
@@ -125,24 +153,15 @@ for (const { theme, width, path, selector } of [
       };
     }, selector);
     expect(shape.borderShape.includes("shape(")).toBe(shape.supported);
-    const screenshot = await card.screenshot();
-    const { data, info } = await sharp(screenshot)
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const pixel = (x: number, y: number) =>
-      data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3);
-    const scale = info.height / shape.height;
-    const start = Math.ceil(shape.imageBottom * scale);
-    const end = Math.floor((shape.height - shape.corner) * scale);
-    const notchY = Array.from(
-      { length: Math.max(0, end - start) },
-      (_, i) => start + i,
-    ).find((y) => !pixel(1, y).equals(pixel(20, y)));
-    expect(notchY).toBeDefined();
     expect(
-      notchAlignment(Math.round(shape.notchCenter * scale), start, end, pixel),
-    ).toBe(true);
+      await hasRenderedNotch(card, {
+        supported: shape.supported,
+        height: shape.height,
+        centre: shape.notchCenter,
+        start: shape.imageBottom,
+        end: shape.height - shape.corner,
+      }),
+    ).toBe(shape.supported);
 
     await page.emulateMedia({ forcedColors: "active" });
     await expect
@@ -165,12 +184,12 @@ for (const { theme, width, path, selector } of [
     await restoredCard.scrollIntoViewIfNeeded();
     const box = await restoredCard.boundingBox();
     expect(box).not.toBeNull();
-    await page.mouse.click(box!.x + 2, box!.y + notchY! / scale);
+    await page.mouse.click(box!.x + 2, box!.y + shape.notchCenter);
     await expect(page).toHaveURL(titleHref!);
   });
 }
 
-test("ticket cards without tags keep a visible fallback notch", async ({
+test("ticket cards without tags progressively enhance their shape", async ({
   page,
 }) => {
   await page.goto("/tag/microsoft/", { waitUntil: "domcontentloaded" });
@@ -191,10 +210,14 @@ test("ticket cards without tags keep a visible fallback notch", async ({
     value: getComputedStyle(element, "::after").getPropertyValue(
       "border-shape",
     ),
-    clip: getComputedStyle(element, "::after").clipPath,
+    background: getComputedStyle(element).backgroundColor,
+    shadow: getComputedStyle(element).boxShadow,
+    content: getComputedStyle(element, "::after").content,
   }));
   expect(shape.value.includes("shape(")).toBe(shape.supported);
-  expect(shape.supported || shape.clip.includes("polygon(")).toBe(true);
+  expect(shape.supported || shape.background !== "rgba(0, 0, 0, 0)").toBe(true);
+  expect(shape.supported || shape.shadow !== "none").toBe(true);
+  expect(shape.supported || shape.content === "none").toBe(true);
 });
 
 test("the tag page can override the ticket notch position", async ({
@@ -216,26 +239,24 @@ test("the tag page can override the ticket notch position", async ({
       return {
         height: bounds.height,
         offset,
+        supported: CSS.supports(
+          "border-shape",
+          "shape(from 0 0, line to 100% 100%, close)",
+        ),
         corner: Number.parseFloat(
           getComputedStyle(element).borderBottomLeftRadius,
         ),
       };
     });
-    const { data, info } = await sharp(await card.screenshot())
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const pixel = (x: number, y: number) =>
-      data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3);
-    const scale = info.height / geometry.height;
     expect(
-      notchAlignment(
-        Math.round((geometry.height - geometry.offset) * scale),
-        Math.ceil(geometry.corner * scale),
-        Math.floor((geometry.height - geometry.corner) * scale),
-        pixel,
-      ),
-    ).toBe(true);
+      await hasRenderedNotch(card, {
+        supported: geometry.supported,
+        height: geometry.height,
+        centre: geometry.height - geometry.offset,
+        start: geometry.corner,
+        end: geometry.height - geometry.corner,
+      }),
+    ).toBe(geometry.supported);
     return geometry.offset;
   };
 
@@ -247,21 +268,4 @@ test("the tag page can override the ticket notch position", async ({
     );
   });
   expect(await checkNotch()).toBeGreaterThan(initialOffset);
-});
-
-test("the default ticket does not paint a second rectangular shadow", async ({
-  page,
-}) => {
-  await page.goto("/portfolio/");
-  await waitForHydration(page);
-  const card = page.locator(".portfolio-card").first();
-  await card.scrollIntoViewIfNeeded();
-  const before = await card.screenshot({ animations: "disabled" });
-  await card.locator(".card__ticket-shadow").evaluate((element) => {
-    element.style.boxShadow = "none";
-  });
-  const after = await card.screenshot({ animations: "disabled" });
-  const first = await sharp(before).raw().toBuffer();
-  const second = await sharp(after).raw().toBuffer();
-  expect(first.equals(second)).toBe(true);
 });

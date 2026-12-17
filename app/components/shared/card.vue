@@ -9,7 +9,6 @@
       'card--ticket': ticket,
     }">
     <slot />
-    <span v-if="ticket" class="card__ticket-shadow" aria-hidden="true" />
   </component>
 </template>
 
@@ -103,10 +102,6 @@ defineProps({
   );
 }
 
-.card__ticket-shadow {
-  display: none;
-}
-
 @supports (border-shape: shape(from 0 0, line to 100% 100%, close)) {
   @media (forced-colors: none) {
     .card--ticket {
@@ -158,75 +153,6 @@ defineProps({
 
       background: var(--global-content-background-color);
       box-shadow: var(--global-shadow-1);
-    }
-  }
-}
-
-@supports not (border-shape: shape(from 0 0, line to 100% 100%, close)) {
-  @media (forced-colors: none) {
-    .card--ticket {
-      --card-ticket-notch: var(--global-space-fixed-3);
-      --card-ticket-fallback-shape: polygon(
-        0 0,
-        100% 0,
-        100% calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
-        calc(100% - var(--card-ticket-notch) * 0.7)
-          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch) * 0.7),
-        calc(100% - var(--card-ticket-notch)) var(--card-ticket-notch-center),
-        calc(100% - var(--card-ticket-notch) * 0.7)
-          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch) * 0.7),
-        100% calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
-        100% 100%,
-        0 100%,
-        0 calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
-        calc(var(--card-ticket-notch) * 0.7)
-          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch) * 0.7),
-        var(--card-ticket-notch) var(--card-ticket-notch-center),
-        calc(var(--card-ticket-notch) * 0.7)
-          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch) * 0.7),
-        0 calc(var(--card-ticket-notch-center) - var(--card-ticket-notch))
-      );
-
-      position: relative;
-      background: transparent;
-      box-shadow: none;
-      isolation: isolate;
-    }
-
-    .card--ticket::before {
-      content: none;
-    }
-
-    .card--ticket::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: var(--global-content-background-color);
-      clip-path: var(--card-ticket-fallback-shape);
-      pointer-events: none;
-    }
-
-    .card--ticket > .card__ticket-shadow {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: -2;
-      filter: drop-shadow(var(--global-drop-shadow-1));
-      pointer-events: none;
-      transition: filter var(--global-duration-2) var(--ease-in-out-cubic);
-    }
-
-    .card--ticket > .card__ticket-shadow::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--global-content-background-color);
-      clip-path: var(--card-ticket-fallback-shape);
-    }
-
-    .card--ticket:is(:hover, :focus-within) > .card__ticket-shadow {
-      filter: drop-shadow(var(--global-drop-shadow-2-middle));
     }
   }
 }
