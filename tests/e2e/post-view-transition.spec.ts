@@ -979,19 +979,25 @@ test.describe("Bounded card-to-article hero continuity", () => {
       const samples = [];
       for (const progress of [0, 0.5, 1]) {
         samples.push(
-          await page.evaluate((fraction) => {
-            for (const animation of document.getAnimations()) {
+          await page.evaluate(async (fraction) => {
+            const animations = document.getAnimations().filter((animation) => {
               const effect = animation.effect;
-              if (
+              return (
                 effect instanceof KeyframeEffect &&
                 effect.pseudoElement?.includes("view-transition")
-              ) {
-                const duration = effect.getTiming().duration;
-                if (typeof duration === "number") {
-                  animation.currentTime = duration * fraction;
-                }
+              );
+            });
+            if (animations.length === 0) {
+              throw new Error("No view-transition animations were available.");
+            }
+            await Promise.all(animations.map((animation) => animation.ready));
+            for (const animation of animations) {
+              const duration = animation.effect!.getTiming().duration;
+              if (typeof duration === "number") {
+                animation.currentTime = duration * fraction;
               }
             }
+            await new Promise(requestAnimationFrame);
             return {
               old: Number.parseFloat(
                 getComputedStyle(

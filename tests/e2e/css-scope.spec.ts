@@ -7,16 +7,17 @@ test.beforeEach(async ({ page, baseURL }) => {
   );
 });
 
-for (const theme of ["light", "dark"]) {
+for (const theme of ["light", "dark"] as const) {
   test(`Main-bundle code styles stay inside content in ${theme} mode`, async ({
     page,
   }) => {
+    await page.emulateMedia({ colorScheme: theme });
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("button", { name: "Open search" }),
     ).toBeEnabled();
-    await page.evaluate((value) => {
-      document.documentElement.dataset.theme = value;
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.evaluate(() => {
       const fixture = document.createElement("section");
       fixture.id = "scope-code-fixture";
       fixture.innerHTML = `
@@ -26,7 +27,7 @@ for (const theme of ["light", "dark"]) {
         </div>
         <div class="code-title">Unrelated title</div>`;
       document.querySelector("main")!.append(fixture);
-    }, theme);
+    });
     const fixture = page.locator("#scope-code-fixture");
     const articleTitle = fixture.locator(".post__content .code-title");
     const unrelatedTitle = fixture.locator(":scope > .code-title");
@@ -47,12 +48,13 @@ for (const theme of ["light", "dark"]) {
   test(`Nested callouts do not inherit outer title selectors in ${theme} mode`, async ({
     page,
   }) => {
+    await page.emulateMedia({ colorScheme: theme });
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("button", { name: "Open search" }),
     ).toBeEnabled();
-    await page.evaluate((value) => {
-      document.documentElement.dataset.theme = value;
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.evaluate(() => {
       const fixture = document.createElement("section");
       fixture.id = "scope-callout-fixture";
       fixture.className = "custom-block danger";
@@ -65,7 +67,7 @@ for (const theme of ["light", "dark"]) {
           <p class="custom-block-title">Nested tip title</p>
         </div>`;
       document.querySelector(".post__content")!.append(fixture);
-    }, theme);
+    });
     const fixture = page.locator("#scope-callout-fixture");
     const neutral = fixture.locator(":scope > .custom-block:not(.tip)");
     await expect(neutral.locator(".custom-block-title")).toHaveCSS(
