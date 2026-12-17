@@ -409,7 +409,7 @@ export default defineNuxtConfig({
         { name: "msapplication-TileColor", content: "#6b17e8" },
         { name: "msapplication-TileImage", content: `${site.url}/favicon.png` },
         // Referrer
-        { name: "referrer", content: "no-referrer-when-downgrade" },
+        { name: "referrer", content: "strict-origin-when-cross-origin" },
       ],
       link: [
         {

@@ -24,7 +24,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -148,7 +148,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -273,7 +273,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -389,7 +389,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -514,7 +514,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -639,7 +639,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -764,7 +764,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -889,7 +889,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -1014,7 +1014,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -1139,7 +1139,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -1264,7 +1264,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts and more authored by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Blog",
@@ -1389,7 +1389,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": ".NET Boxed mapper is an object to object mapper that is simpler and faster than Automapper and makes zero allocations of memory, thus making the garbage collector do less work.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET Boxed,.NET Core,Automapper,Benchmarks,Entity Framework Core",
@@ -1530,7 +1530,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "About Muhammad Rehan Saeed. Software Developer at Microsoft, YouTuber, Open Source Contributor and Blogger.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "About",
@@ -1592,7 +1592,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to use and implement Cache-Control, Cache-Control Immutable, E-Tag, Last-Modified and If-Modified-Since Caching HTTP headers in ASP.NET Core.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,.NET Core,ASP.NET Core,ASP.NET MVC,C#,Cache-Control,Caching,E-Tag,If-Modified-Since",
@@ -1730,7 +1730,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Using the fluent interface style in with ASP.NET Core Fluent Interface Extension methods. Building on top of the work done by Khalid Abuhakmeh.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,.NET Boxed",
@@ -1860,7 +1860,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to build a URL containing dynamic query arguments using the ASP.NET Core QueryHelpers.AddQueryString method. A hidden gem in ASP.NET Core.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,C#,QueryHelpers,URL",
@@ -1982,7 +1982,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Mocking services using Moq while integration testing ASP.NET Core applications in memory.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,Integration Tests,Mock,Moq,xUnit",
@@ -2121,7 +2121,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Move your ASP.NET Core MVC action method logic into lazily loaded commands using the command pattern, to reduce Controller complexity.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,.NET Core,ASP.NET Core,ASP.NET MVC,.NET Boxed,.NET Boxed API,C#,Command Pattern,Lazy",
@@ -2260,7 +2260,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "ASP.NET Core Boilerplate is a professional ASP.NET MVC template for building secure, fast, robust and adaptable web applications or sites.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,Autofac,Bootstrap,C#,Content Security Policy (CSP),Elmah,Font Awesome,GitHub",
@@ -2411,7 +2411,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": ".NET SDK updates are released every few weeks. In this post, I talk about how you can automate them.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,.NET SDK,GitHub Actions,Azure Pipelines,AppVeyor",
@@ -2548,7 +2548,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "A comparison between Azure Active Directory and Identity Server covering the advantages and disadvantages of both.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Active Directory,Azure Active Directory,Cloudflare,Connect Health,IdentityServer,IdentityServer4,Two-Factor Authentication",
@@ -2699,7 +2699,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to build a fully featured RSS/Atom feed for ASP.NET MVC, including Google's PubSubHubbub and the 'Subscribe to this feed' button.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,Atom,C#,RSS,SyndicationFeed",
@@ -2846,7 +2846,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "C# 6.0 helps reduce human error and save developers from themselves using the nameof operator, string interpolation and the null-conditional operator.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,C# 6.0,INotifyPropertyChanged,nameof",
@@ -2984,7 +2984,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Use canonical URL's in ASP.NET MVC for better Search Engine Optimization (SEO) using ASP.NET Core Boilerplate and the RedirectToCanonicalUrlAttribute.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Core,ASP.NET MVC,ASP.NET Core Boilerplate,C#,Search Engine Optimization (SEO)",
@@ -3125,7 +3125,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Shows how to use markdown",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Foo",
@@ -3285,7 +3285,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "I choose a static site generator from among a long list including Jekyll, Gatsby, Statiq, Hugo, VuePress, Next.js, Nuxt.js and Gridsome.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Static Site Generator,WordPress,Jekyll,Gatsby,Statiq,GraphQL,Hugo,VuePress,Next.js,Nuxt.js,Gridsome",
@@ -3435,7 +3435,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "I show how to make the new Visual Studio 2017 .NET Core based csproj XML concise and pretty for hand editing.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,.NET Core,csproj,MSBuild,project.json,SDK,Visual Studio 2017,xproj",
@@ -3574,7 +3574,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "What is the correct level of code coverage for your project and what tools are best for quickly writing unit and integration tests for a frontend application.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Unit Testing,Integration Testing,Code Coverage,Jest,Cypress",
@@ -3703,7 +3703,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Colorful.Console is a C# library that wraps around the System.Console class, making your console apps more colourful. Write ASCII art using Figlet fonts.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASCII,C#,Colorful.Console,Console,DNVM,Figlet Font,GitHub,NuGet",
@@ -3836,7 +3836,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Configuration File Transforms can be done with the Slow Cheetah Visual Studio extension by Sayed Hashimi. This feature should be built into Visual Studio.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "App.config,Config,Configuration,Microsoft,Sayed Ibrahim Hashimi,Slow Cheetah,Visual Studio,Web.config",
@@ -3970,7 +3970,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The importance of using ConfigureAwait when using the Task Parallel Library (TPL) to improve performance and reduce context switching.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,ConfigureAwait,HttpClient,Task Parallel Library,ThreadPool,Threads,TPL",
@@ -4096,7 +4096,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Content Security Policy (CSP) is a HTTP header which white-lists content the browser is allowed to load. This post discusses its application in ASP.NET MVC.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET,ASP.NET Core Boilerplate,C#,Content Security Policy,Cross Site Scripting,CSP,Fiddler,MVC,NWebSec",
@@ -4258,7 +4258,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Learn how to use Cake, AppVeyor and Travis CI continuous integration build systems to perform cross-platform DevOps for .NET Core based projects.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET Core,AppVeyor,Build,Cake,Continuous Integration,DevOps,NuGet,Travis CI",
@@ -4394,7 +4394,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Getting to grips with CSS is difficult. This post describes some general rules of thumb that can guide you down the right path to success.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "CSS,Accessibility,Block Element Modifier (BEM)",
@@ -4540,7 +4540,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to create project templates using dotnet new and the template.json file. How to share project templates by creating NuGet packages.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,dotnet,dotnet new,NuGet,Project Template",
@@ -4681,7 +4681,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "A guide to creating custom Visual Studio project templates in .zip and VSIX form and submitting them to the Visual Studio Gallery, so it can be downloaded.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,C#,Project Template,VSIX",
@@ -4819,7 +4819,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to use the Open Telemetry specification, tools and SDK's used to instrument, generate, collect, and export telemetry data (metrics, logs, and traces) using .NET and ASP.NET.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Open Telemetry,.NET,.NET Core,ASP.NET Core,Metrics,Logging,Tracing,Distributed Tracing,Span,Activity,Cloud Native Computing Foundation (CNCF)",
@@ -4973,7 +4973,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to use Docker Labels with Docker run, Docker compose and Docker Swarm. Also talk about naming conventions and the Open Containers Initiative (OCI) spec.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Docker,Docker Compose,Docker Swarm,Labels,Naming Conventions,Open Containers Initiative (OCI)",
@@ -5107,7 +5107,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to use a read-only file system in Docker to secure your Docker containers using the docker run CLI command and Docker compose or docker swarm.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,Docker,Docker Compose,Docker Swarm,File System",
@@ -5238,7 +5238,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "You can now create .NET Boxed projects directly from Visual Studio. Here's a short post showing you how.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET Boxed,C#,.NET,ASP.NET",
@@ -5362,7 +5362,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to add feature selection to your dotnet new template using symbols (bool, string, choice, computed) and pre-processor directives.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,.NET Core,ASP.NET Core,.NET Boxed,C#,dotnet new",
@@ -5500,7 +5500,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to dynamically generate a robots.txt file using a simple ASP.NET MVC action method and only a few lines of code.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,C#,Robots,Search Engine Optimization (SEO),Search Engines,Web Crawlers",
@@ -5632,7 +5632,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to dynamically generate a sitemap.xml file using ASP.NET MVC to improve the Search Engine Optimization (SEO) of your site and get better search rankings.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,Search Engine Optimization (SEO),Sitemap",
@@ -5769,7 +5769,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Elysium Extra Version 1.1 is a Windows Presentation Foundation (WPF) SDK providing Metro styles for built in WPF controls and some custom controls.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Elysium,Elysium Extra,Metro,Modern,UI,User Interface,Windows Presentation Foundation,WPF",
@@ -5908,7 +5908,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to optimally export Open Telemetry metrics, logs, and traces for .NET to Jaeger.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Open Telemetry,.NET,.NET Core,ASP.NET Core,Metrics,Logging,Tracing,Distributed Tracing,Span,Activity,Jaeger",
@@ -6047,7 +6047,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "An .editorconfig file helps define and maintain consistent coding styles between different editors and IDEs for files with different file extensions.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".editorconfig,C#,C# 7.3,StyleCop,Visual Studio,Visual Studio Code",
@@ -6182,7 +6182,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Implementing GetHashCode is hard work and little understood. Learn how to implement GetHashCode as quickly and as simply as possible.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,C#,GetHashCode",
@@ -6315,7 +6315,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,GraphQL,C#",
@@ -6438,7 +6438,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "My experiences of cloning and working on the Windows OS Git repository.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Git,GVFS,OS,Windows",
@@ -6560,7 +6560,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Best practices for configuring Git in the .gitattributes file. Configuring CRLF and LF line endings. Configuring Git Large File System (LFS) for binary files.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Git,Git LFS,gitattributes,GitHub,gitignore",
@@ -6694,7 +6694,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Add favicon's to your website to support iOS, Android, Windows 7, Windows 8, Windows Phone and more. Find out where icons are used on each platform and how.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Android,ASP.NET MVC,ASP.NET Core Boilerplate,C#,Favicon,HTML 5,iOS,Meta Tags,Windows 8.1",
@@ -6840,7 +6840,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "ASP.NET Core a large developer base, a large number of GitHub projects, Stack Overflow questions, bloggers and companies who use it. It's a mature platform.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET Core,ASP.NET Core,HTTP/2,HTTP/3,Lets Encrypt",
@@ -6986,7 +6986,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "I thought I should begin this first blog post with a few words on what I hope to achieve.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "",
@@ -7102,7 +7102,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Keeping up with the changes in the software development industry always feels like a losing battle.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "RSS,Software Development",
@@ -7239,7 +7239,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How I started live streaming my learnings on C#, .NET, ASP.NET Core and beyond to YouTube and Twitch.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Live Streaming,YouTube,Twitch",
@@ -7370,7 +7370,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Log exception details and custom properties that are not output in Exception.ToString() using Serilog.Exceptions for .NET.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,C#,GitHub,NuGet,Serilog,Serilog.Exceptions",
@@ -7508,7 +7508,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Make certificate files by answering a few simple questions instead of using makecert.exe and pvk2pfx.exe, passing in some pretty cryptic arguments.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Certificates,MakeCertificate,PowerShell,Private Key,Public Key,SSL,TLS",
@@ -7633,7 +7633,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Implementing Application Insights into your ASP.NET Core application with performance and security as a top priority in this advanced scenario.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Application Insights,ASP.NET Core,ASP.NET MVC,ASP.NET Core Boilerplate,C#,Content Security Policy",
@@ -7770,7 +7770,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to migrate an existing database to use Entity Framework Core 2.1 Seed Data to insert static data into your tables while using migrations.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Entity Framework Core,Migrations,Seed Data",
@@ -7891,7 +7891,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How much bandwidth does minifying HTML save. Minifying HTML in ASP.NET MVC 5 is hard work. Minifying HTML should be a built in feature of ASP.NET Core.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET MVC,HTML,Minification,Razor",
@@ -8021,7 +8021,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "What really goes into using Model-View-ViewModel (MVVM) in .NET. Base classes for INotifyPropertyChanged, INotifyDataErrorInfo, IDisposable and a lot more.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,C#,Design Patterns,IEditableObject,INotifyDataErrorInfo,INotifyPropertyChanged,Model-View-ViewModel (MVVM),MVVM",
@@ -8159,7 +8159,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Implementing IDisposable correctly is ridiculously hard. A Disposable base class can make it easier. Using IDisposable in Model-View-ViewModel (MVVM) really helps.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,C#,Design Patterns,IDisposable,Model-View-ViewModel (MVVM),MVVM,Reactive Extensions,Rx",
@@ -8287,7 +8287,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "An base class implementation for the INotifyPropertyChanged interface. Used in the Model-View-ViewModel (MVVM) pattern. Targeted for best performance.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,C#,Design Patterns,Events,Explicit Interface Implementation,INotifyPropertyChanged,INotifyPropertyChanging,Model-View-ViewModel (MVVM)",
@@ -8431,7 +8431,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "An base class implementation for the INotifyDataErrorInfo interface. Used in the Model-View-ViewModel (MVVM) pattern. Targeted for best performance.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,C#,Elysium Extra,Events,Explicit Interface Implementation,INotifyDataErrorInfo,INotifyPropertyChanged,Model-View-ViewModel (MVVM)",
@@ -8575,7 +8575,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Code is written to be read by humans, not machines. Naming conventions and standard code styling can boost productivity, particularly if working in teams.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "C#,Naming Convention,SQL,Standards,StyleCop,T-SQL",
@@ -8707,7 +8707,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Shows Big-O time and space complexities of common algorithms used in Computer Science and the.NET Framework to write the most efficient code.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Algorithms,Big-O Notation,Cheat Sheet,Space Complexity,Time Complexity",
@@ -8840,7 +8840,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": ".NET Boxed is a set of project templates with batteries included, providing the minimum amount of code required to get you going faster.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET Boxed,.NET Core,API,ASP.NET Core,ASP.NET Core Boilerplate,GraphQL,Swagger",
@@ -8977,7 +8977,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "NGINX is a popular open source web server. It can act as a reverse proxy server for ASP.NET Core web apps. How to configure NGINX for ASP.NET Core.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,.NET Boxed,Brotli,HTTP 2.0,IIS,Internet Information Services (IIS),Kestrel,NGINX,Web Server",
@@ -9122,7 +9122,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The NWebSec NuGet packages help secure your ASP.NET MVC site using HTTP headers. The ASP.NET Core Boilerplate project template configures them our of the box.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,C#,Cache-Control,Content Security Policy,CSP,GitHub,HTTP,HTTP Headers",
@@ -9265,7 +9265,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Commenting on a pull request is fraught with potential pitfalls. Here is a short guide to the etiquette of writing pull request comments.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Pull Request (PR),Thoughts",
@@ -9403,7 +9403,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The basics of how to configure Open Telemetry metrics, logs, and traces for ASP.NET Core and export the traces.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Open Telemetry,.NET,.NET Core,ASP.NET Core,Metrics,Logging,Tracing,Distributed Tracing,Span,Activity",
@@ -9539,7 +9539,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "I am very thankful for being awarded as an Open UK 2022 Honouree. Open UK is an organisation funded by tech companies to lobby the UK government in favour of open source.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Open UK,Awards",
@@ -9659,7 +9659,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to optimally configure a HttpClient using the new HttpClientFactory API in ASP.NET Core 2.1 for best performance, usability, resiliency and easy of use.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,CorrelationId,HttpClient,HttpClientFactory,Polly",
@@ -9799,7 +9799,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to optimally configure your Entity Framework Core DbContext for best performance, resiliency and easy debugging for the developer.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Connection Strings,Entity Framework Core,Microsoft SQL Server",
@@ -9936,7 +9936,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to optimally configure Open Telemetry traces for ASP.NET Core enriched with lots of extra information.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Open Telemetry,.NET,.NET Core,ASP.NET Core,Metrics,Logging,Tracing,Distributed Tracing,Span,Activity",
@@ -10072,7 +10072,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "A comparison between PluralSight, LinkedIn Learning, Frontend Masters, Egghead.io, YouTube and other resources for software developers.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Channel9,Egghead.io,Frontend Masters,Learning,LinkedIn Learning,Lynda.com,PluralSight,YouTube",
@@ -10219,7 +10219,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "NotificationsExtensions.Portable is a Portable Class Library (PCL) used to Create Windows 8.1 or Windows Phone 8.1 Tile, Toast and Badge Notification XML.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,NotificationsExtensions,NuGet,Portable Class Library (PCL),Windows 8.1,Windows Phone,Windows Store,WinRT",
@@ -10358,7 +10358,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Portfolio of work by Muhammad Rehan Saeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Portfolio",
@@ -10416,7 +10416,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "If you're of North African, Middle Eastern or South Asian origin, you have to send up to 90% more job applications than your white counterparts in the United Kingdom. This level of discrimination has been unchanged since the 1960's.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Racism,Black Lives Matter,Curriculum Vitae (CV)",
@@ -10550,7 +10550,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "You should definitely consider using Reactive Extensions (Rx) is as a direct replacement for C# events. This post will explain how.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Events,Reactive Extensions,Rx",
@@ -10681,7 +10681,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Reactive Extensions IObservable wrappers for C# events and hiding the C# events entirely from subscribers using explicit interface implementations.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Events,Explicit Interface Implementation,INotifyPropertyChanged,Reactive Extensions,Rx",
@@ -10818,7 +10818,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Reactive Extensions (Rx) Advantages of using IObservable property naming conventions and comparison between C# events.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Events,Naming Convention,Reactive Extensions,Rx,Standards",
@@ -10943,7 +10943,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "You should definitely consider using Reactive Extensions (Rx) is as a direct replacement for .NET Timers. This post will explain how.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Reactive Extensions,Rx,Timer",
@@ -11074,7 +11074,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How and where to use Task Parallel Library (TPL) async and await with Reactive Extensions (Rx). Also, how to use TPL for awaiting observables.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,async await,Rx,Task Parallel Library,TaskCompletionSource,TPL",
@@ -11206,7 +11206,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How and where to use the Reactive Extensions (Rx) ToObservable Extension method to turn a Task Parallel Library (TPL) Task into an IObservable.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Reactive Extensions,Rx,Task Parallel Library,TPL",
@@ -11340,7 +11340,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Shows how to use the Reactive Extensions (Rx) Sample method to reduce the number of subscribed events by taking a sample from them over a given time period.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Reactive Extensions,Rx",
@@ -11462,7 +11462,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Should you use Reactive Extensions (Rx) to do timeouts in .NET? It turns out it's better to use CancellationTokenSource in the Task Parallel Library (TPL).",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,Base Class Library,BCL,Reactive Extensions,Rx,Task Parallel Library,TPL",
@@ -11587,7 +11587,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to secure your ASP.NET Core Docker image by setting the file system to be read-only. First in a series of blog posts covering Docker image security.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASP.NET Core,Docker,Docker Swarm,Kubernetes",
@@ -11709,7 +11709,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Kubernetes,Pod,Docker",
@@ -11830,7 +11830,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The web.config file is insecure in the default ASP.NET MVC project template. This post talks you through securing the ASP.NET MVC Web.config file.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,C#,GitHub,HTTP Headers,Project Template,Security,Visual Studio,Web.config",
@@ -11977,7 +11977,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "An SEO friendly URL is human readable and gives your site a higher page rank. Learn how to implement SEO friendly URL's using ASP.NET Core.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Core,ASP.NET MVC,.NET Boxed,Friendly URL,Search Engine Optimization (SEO)",
@@ -12111,7 +12111,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Muhammad Rehan Saeed has been awarded Microsoft MVP (Most Valuable Professional) status.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Microsoft,MVP",
@@ -12231,7 +12231,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Enhance the experience of sharing a page from your site through the use of social media meta tags implemented with ASP.NET Core TagHelpers.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Core,ASP.NET MVC,ASP.NET MVC 5,.NET Boxed,GitHub,HTML Helper,TagHelper",
@@ -12373,7 +12373,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Use figlet fonts, ASCII art and browser console themes to spice up your browser console.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "ASCII Art,Figlet Font,Browser,Console,JavaScript",
@@ -12502,7 +12502,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "StyleCop analyzes C# source code to enforce a set of style and consistency rules. Rehan advocates its use in this thought provoking article.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "C#,Standards,StyleCop",
@@ -12637,7 +12637,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade"
+      "referrer": "strict-origin-when-cross-origin"
     },
     "links": {
       "manifest": "/manifest.webmanifest",
@@ -12679,7 +12679,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade"
+      "referrer": "strict-origin-when-cross-origin"
     },
     "links": {
       "manifest": "/manifest.webmanifest",
@@ -12721,7 +12721,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Schema.NET is Schema.org objects turned into strongly typed C# POCO classes for use in .NET.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,.NET Core,Bing,C#,Google,Schema.NET,Schema.org,Search Engines,Structured Data",
@@ -12862,7 +12862,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Use an ASP.NET Core TagHelper to implement Subresource Integrity (SRI) to ensure that external resources have not been tampered with. With is part 2.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Community Standup,ASP.NET Core,ASP.NET MVC,.NET Boxed,C#,Content Delivery Network (CDN),Cryptography,Damian Edwards,Jon Galloway",
@@ -13002,7 +13002,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Use an ASP.NET Core TagHelper to implement Subresource Integrity (SRI) to ensure that external resources have not been tampered with.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Core,ASP.NET MVC,.NET Boxed,C#,Content Delivery Network (CDN),Cryptography,NWebSec,Security,Subresource Integrity (SRI)",
@@ -13140,7 +13140,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Grouping and Sorting CSS properties can make your CSS easier to read and helps with consistency in a team environment. There is no correct answer but something is better than nothing.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "CSS,CSS Classes,Standards",
@@ -13272,7 +13272,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Accessibility.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Accessibility",
@@ -13332,7 +13332,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Active Directory.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Active Directory",
@@ -13392,7 +13392,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Activity.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Activity",
@@ -13455,7 +13455,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Algorithms.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Algorithms",
@@ -13515,7 +13515,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Android.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Android",
@@ -13575,7 +13575,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about API.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "API",
@@ -13635,7 +13635,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about App.config.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "App.config",
@@ -13695,7 +13695,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about AppVeyor.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "AppVeyor",
@@ -13756,7 +13756,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Application Insights.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Application Insights",
@@ -13816,7 +13816,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASCII Art.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASCII Art",
@@ -13876,7 +13876,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASCII.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASCII",
@@ -13936,7 +13936,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASP.NET Community Standup.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASP.NET Community Standup",
@@ -13996,7 +13996,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASP.NET Core Boilerplate.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASP.NET Core Boilerplate",
@@ -14068,7 +14068,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASP.NET Core.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASP.NET Core",
@@ -14151,7 +14151,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASP.NET MVC 5.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASP.NET MVC 5",
@@ -14211,7 +14211,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASP.NET MVC.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASP.NET MVC",
@@ -14290,7 +14290,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ASP.NET.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ASP.NET",
@@ -14351,7 +14351,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about async await.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "async await",
@@ -14411,7 +14411,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Atom.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Atom",
@@ -14471,7 +14471,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Autofac.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Autofac",
@@ -14531,7 +14531,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Automapper.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Automapper",
@@ -14591,7 +14591,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Awards.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Awards",
@@ -14651,7 +14651,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Azure Active Directory.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Azure Active Directory",
@@ -14711,7 +14711,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Azure Pipelines.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Azure Pipelines",
@@ -14771,7 +14771,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Base Class Library.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Base Class Library",
@@ -14837,7 +14837,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about BCL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "BCL",
@@ -14903,7 +14903,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Benchmarks.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Benchmarks",
@@ -14963,7 +14963,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Big-O Notation.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Big-O Notation",
@@ -15023,7 +15023,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Bing.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Bing",
@@ -15083,7 +15083,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Black Lives Matter.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Black Lives Matter",
@@ -15143,7 +15143,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Block Element Modifier (BEM).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Block Element Modifier (BEM)",
@@ -15203,7 +15203,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Bootstrap.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Bootstrap",
@@ -15263,7 +15263,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Brotli.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Brotli",
@@ -15323,7 +15323,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Browser.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Browser",
@@ -15383,7 +15383,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Build.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Build",
@@ -15443,7 +15443,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about C# 10.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "C# 10",
@@ -15503,7 +15503,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about C# 6.0.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "C# 6.0",
@@ -15563,7 +15563,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about C# 7.3.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "C# 7.3",
@@ -15623,7 +15623,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about C#.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "C#",
@@ -15725,7 +15725,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cache-Control.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cache-Control",
@@ -15786,7 +15786,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Caching.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Caching",
@@ -15846,7 +15846,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cake.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cake",
@@ -15906,7 +15906,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Certificates.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Certificates",
@@ -15966,7 +15966,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Channel9.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Channel9",
@@ -16026,7 +16026,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cheat Sheet.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cheat Sheet",
@@ -16086,7 +16086,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cloud Native Computing Foundation (CNCF).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cloud Native Computing Foundation (CNCF)",
@@ -16146,7 +16146,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cloudflare.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cloudflare",
@@ -16206,7 +16206,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Code Coverage.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Code Coverage",
@@ -16266,7 +16266,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Colorful.Console.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Colorful.Console",
@@ -16326,7 +16326,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Command Pattern.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Command Pattern",
@@ -16386,7 +16386,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Config.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Config",
@@ -16446,7 +16446,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Configuration.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Configuration",
@@ -16506,7 +16506,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ConfigureAwait.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ConfigureAwait",
@@ -16566,7 +16566,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Connect Health.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Connect Health",
@@ -16626,7 +16626,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Connection Strings.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Connection Strings",
@@ -16686,7 +16686,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Console.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Console",
@@ -16747,7 +16747,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Content Delivery Network (CDN).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Content Delivery Network (CDN)",
@@ -16808,7 +16808,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Content Security Policy (CSP).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Content Security Policy (CSP)",
@@ -16868,7 +16868,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Content Security Policy.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Content Security Policy",
@@ -16930,7 +16930,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Continuous Integration.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Continuous Integration",
@@ -16990,7 +16990,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about CorrelationId.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "CorrelationId",
@@ -17050,7 +17050,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cross Site Scripting.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cross Site Scripting",
@@ -17110,7 +17110,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cryptography.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cryptography",
@@ -17171,7 +17171,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about CSP.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "CSP",
@@ -17232,7 +17232,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about csproj.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "csproj",
@@ -17292,7 +17292,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about CSS Classes.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "CSS Classes",
@@ -17352,7 +17352,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about CSS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "CSS",
@@ -17414,7 +17414,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Curriculum Vitae (CV).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Curriculum Vitae (CV)",
@@ -17474,7 +17474,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Curriculum Vitae.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Curriculum Vitae",
@@ -17534,7 +17534,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Cypress.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Cypress",
@@ -17594,7 +17594,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Damian Edwards.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Damian Edwards",
@@ -17654,7 +17654,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Design Patterns.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Design Patterns",
@@ -17716,7 +17716,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about DevOps.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "DevOps",
@@ -17776,7 +17776,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Distributed Tracing.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Distributed Tracing",
@@ -17839,7 +17839,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about DNVM.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "DNVM",
@@ -17899,7 +17899,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Docker Compose.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Docker Compose",
@@ -17962,7 +17962,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Docker Swarm.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Docker Swarm",
@@ -18026,7 +18026,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Docker Visualizer.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Docker Visualizer",
@@ -18086,7 +18086,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Docker.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Docker",
@@ -18150,7 +18150,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about dotnet new.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "dotnet new",
@@ -18213,7 +18213,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about dotnet watch.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "dotnet watch",
@@ -18274,7 +18274,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about dotnet.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "dotnet",
@@ -18336,7 +18336,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about dotnetcore.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "dotnetcore",
@@ -18396,7 +18396,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about E-Tag.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "E-Tag",
@@ -18456,7 +18456,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about .editorconfig.",
       "author": "Muhammad Rehan Saeed",
       "og:title": ".editorconfig",
@@ -18516,7 +18516,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Egghead.io.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Egghead.io",
@@ -18576,7 +18576,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ElasticSearch.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ElasticSearch",
@@ -18636,7 +18636,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ELK-B Stack.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ELK-B Stack",
@@ -18696,7 +18696,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Elmah.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Elmah",
@@ -18756,7 +18756,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Elysium Extra.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Elysium Extra",
@@ -18818,7 +18818,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Elysium.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Elysium",
@@ -18880,7 +18880,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Entity Framework Core.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Entity Framework Core",
@@ -18942,7 +18942,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Events.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Events",
@@ -19006,7 +19006,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Explicit Interface Implementation.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Explicit Interface Implementation",
@@ -19068,7 +19068,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Favicon.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Favicon",
@@ -19128,7 +19128,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Fiddler.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Fiddler",
@@ -19188,7 +19188,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Figlet Font.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Figlet Font",
@@ -19249,7 +19249,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about File System.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "File System",
@@ -19309,7 +19309,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Filebeat.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Filebeat",
@@ -19369,7 +19369,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Font Awesome.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Font Awesome",
@@ -19429,7 +19429,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Foo.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Foo",
@@ -19487,7 +19487,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Friendly URL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Friendly URL",
@@ -19547,7 +19547,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Frontend Masters.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Frontend Masters",
@@ -19607,7 +19607,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Gaming.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Gaming",
@@ -19667,7 +19667,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Gatsby.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Gatsby",
@@ -19727,7 +19727,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about GetHashCode.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "GetHashCode",
@@ -19787,7 +19787,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about GitHub Actions.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "GitHub Actions",
@@ -19848,7 +19848,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about GitHub.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "GitHub",
@@ -19917,7 +19917,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Git LFS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Git LFS",
@@ -19977,7 +19977,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Git.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Git",
@@ -20038,7 +20038,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about gitattributes.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "gitattributes",
@@ -20098,7 +20098,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about gitignore.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "gitignore",
@@ -20158,7 +20158,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Google.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Google",
@@ -20218,7 +20218,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about GraphQL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "GraphQL",
@@ -20279,7 +20279,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Gridsome.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Gridsome",
@@ -20339,7 +20339,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about GVFS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "GVFS",
@@ -20399,7 +20399,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Heartbeat.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Heartbeat",
@@ -20459,7 +20459,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTML 5.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTML 5",
@@ -20519,7 +20519,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTML Helper.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTML Helper",
@@ -20579,7 +20579,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTML.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTML",
@@ -20640,7 +20640,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTTP 2.0.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTTP 2.0",
@@ -20700,7 +20700,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTTP/2.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTTP/2",
@@ -20760,7 +20760,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTTP/3.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTTP/3",
@@ -20820,7 +20820,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HttpClientFactory.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HttpClientFactory",
@@ -20880,7 +20880,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HttpClient.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HttpClient",
@@ -20941,7 +20941,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTTP Headers.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTTP Headers",
@@ -21002,7 +21002,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about HTTP.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "HTTP",
@@ -21062,7 +21062,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Hugo.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Hugo",
@@ -21122,7 +21122,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about IDisposable.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "IDisposable",
@@ -21182,7 +21182,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about IEditableObject.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "IEditableObject",
@@ -21242,7 +21242,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about INotifyDataErrorInfo.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "INotifyDataErrorInfo",
@@ -21303,7 +21303,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about INotifyPropertyChanged.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "INotifyPropertyChanged",
@@ -21367,7 +21367,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about INotifyPropertyChanging.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "INotifyPropertyChanging",
@@ -21427,7 +21427,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about iOS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "iOS",
@@ -21487,7 +21487,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about IdentityServer.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "IdentityServer",
@@ -21547,7 +21547,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about IdentityServer4.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "IdentityServer4",
@@ -21607,7 +21607,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about If-Modified-Since.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "If-Modified-Since",
@@ -21667,7 +21667,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about IIS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "IIS",
@@ -21727,7 +21727,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Implicit Using Statements.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Implicit Using Statements",
@@ -21787,7 +21787,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Integration Testing.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Integration Testing",
@@ -21847,7 +21847,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Integration Tests.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Integration Tests",
@@ -21907,7 +21907,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Internet Information Services (IIS).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Internet Information Services (IIS)",
@@ -21967,7 +21967,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Jaeger.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Jaeger",
@@ -22027,7 +22027,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about JavaScript.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "JavaScript",
@@ -22088,7 +22088,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Jekyll.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Jekyll",
@@ -22148,7 +22148,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Jest.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Jest",
@@ -22208,7 +22208,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Jon Galloway.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Jon Galloway",
@@ -22268,7 +22268,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Kestrel.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Kestrel",
@@ -22328,7 +22328,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Kibana.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Kibana",
@@ -22388,7 +22388,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Kubernetes.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Kubernetes",
@@ -22448,7 +22448,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Labels.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Labels",
@@ -22508,7 +22508,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Laptop.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Laptop",
@@ -22568,7 +22568,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about launchSettings.json.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "launchSettings.json",
@@ -22629,7 +22629,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Lazy.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Lazy",
@@ -22689,7 +22689,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Learning.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Learning",
@@ -22749,7 +22749,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Lets Encrypt.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Lets Encrypt",
@@ -22809,7 +22809,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about LinkedIn Learning.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "LinkedIn Learning",
@@ -22869,7 +22869,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Live Streaming.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Live Streaming",
@@ -22929,7 +22929,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Logging.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Logging",
@@ -22992,7 +22992,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Lynda.com.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Lynda.com",
@@ -23052,7 +23052,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about MakeCertificate.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "MakeCertificate",
@@ -23112,7 +23112,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Meta Tags.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Meta Tags",
@@ -23172,7 +23172,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Metricbeat.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Metricbeat",
@@ -23232,7 +23232,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Metrics.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Metrics",
@@ -23295,7 +23295,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Metro.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Metro",
@@ -23359,7 +23359,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Microsoft SQL Server.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Microsoft SQL Server",
@@ -23419,7 +23419,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Microsoft.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Microsoft",
@@ -23480,7 +23480,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Migrations.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Migrations",
@@ -23540,7 +23540,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about MinVer.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "MinVer",
@@ -23600,7 +23600,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Minification.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Minification",
@@ -23660,7 +23660,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Mock.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Mock",
@@ -23720,7 +23720,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Model-View-ViewModel (MVVM).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Model-View-ViewModel (MVVM)",
@@ -23783,7 +23783,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Modern.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Modern",
@@ -23847,7 +23847,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Moq.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Moq",
@@ -23907,7 +23907,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about MSBuild.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "MSBuild",
@@ -23967,7 +23967,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about MVC.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "MVC",
@@ -24027,7 +24027,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about MVP.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "MVP",
@@ -24087,7 +24087,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about MVVM.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "MVVM",
@@ -24148,7 +24148,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about NWebSec.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "NWebSec",
@@ -24209,7 +24209,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about nameof.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "nameof",
@@ -24269,7 +24269,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Naming Convention.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Naming Convention",
@@ -24330,7 +24330,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Naming Conventions.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Naming Conventions",
@@ -24390,7 +24390,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about .NET Boxed API.",
       "author": "Muhammad Rehan Saeed",
       "og:title": ".NET Boxed API",
@@ -24450,7 +24450,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about .NET Boxed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": ".NET Boxed",
@@ -24523,7 +24523,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about .NET Core.",
       "author": "Muhammad Rehan Saeed",
       "og:title": ".NET Core",
@@ -24595,7 +24595,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about .NET SDK.",
       "author": "Muhammad Rehan Saeed",
       "og:title": ".NET SDK",
@@ -24655,7 +24655,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about .NET.",
       "author": "Muhammad Rehan Saeed",
       "og:title": ".NET",
@@ -24770,7 +24770,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Next.js.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Next.js",
@@ -24830,7 +24830,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about NGINX.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "NGINX",
@@ -24890,7 +24890,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about NotificationsExtensions.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "NotificationsExtensions",
@@ -24950,7 +24950,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about NuGet.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "NuGet",
@@ -25018,7 +25018,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Nuxt.js.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Nuxt.js",
@@ -25078,7 +25078,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Open Containers Initiative (OCI).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Open Containers Initiative (OCI)",
@@ -25138,7 +25138,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Open Telemetry.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Open Telemetry",
@@ -25201,7 +25201,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Open UK.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Open UK",
@@ -25261,7 +25261,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about OS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "OS",
@@ -25321,7 +25321,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ParcelJS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ParcelJS",
@@ -25381,7 +25381,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about PluralSight.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "PluralSight",
@@ -25441,7 +25441,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Pod.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Pod",
@@ -25499,7 +25499,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Polly.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Polly",
@@ -25559,7 +25559,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Portable Class Library (PCL).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Portable Class Library (PCL)",
@@ -25619,7 +25619,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Portainer.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Portainer",
@@ -25679,7 +25679,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about PowerShell.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "PowerShell",
@@ -25739,7 +25739,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Private Key.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Private Key",
@@ -25799,7 +25799,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about project.json.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "project.json",
@@ -25860,7 +25860,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Project Template.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Project Template",
@@ -25923,7 +25923,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Public Key.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Public Key",
@@ -25983,7 +25983,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Pull Request (PR).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Pull Request (PR)",
@@ -26043,7 +26043,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about QueryHelpers.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "QueryHelpers",
@@ -26103,7 +26103,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Racism.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Racism",
@@ -26163,7 +26163,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Razor.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Razor",
@@ -26223,7 +26223,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Reactive Extensions.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Reactive Extensions",
@@ -26290,7 +26290,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Robots.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Robots",
@@ -26350,7 +26350,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about RSS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "RSS",
@@ -26411,7 +26411,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Rx.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Rx",
@@ -26479,7 +26479,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Sayed Ibrahim Hashimi.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Sayed Ibrahim Hashimi",
@@ -26539,7 +26539,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Schema.NET.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Schema.NET",
@@ -26599,7 +26599,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Schema.org.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Schema.org",
@@ -26659,7 +26659,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about SDK.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "SDK",
@@ -26723,7 +26723,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Search Engine Optimization (SEO).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Search Engine Optimization (SEO)",
@@ -26786,7 +26786,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Search Engines.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Search Engines",
@@ -26847,7 +26847,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Security.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Security",
@@ -26908,7 +26908,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Seed Data.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Seed Data",
@@ -26968,7 +26968,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Semantic Versioning.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Semantic Versioning",
@@ -27028,7 +27028,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Serilog.Exceptions.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Serilog.Exceptions",
@@ -27088,7 +27088,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Serilog.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Serilog",
@@ -27148,7 +27148,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Sitemap.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Sitemap",
@@ -27208,7 +27208,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Slow Cheetah.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Slow Cheetah",
@@ -27268,7 +27268,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Software Development.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Software Development",
@@ -27328,7 +27328,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Sonatype Nexus.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Sonatype Nexus",
@@ -27388,7 +27388,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Space Complexity.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Space Complexity",
@@ -27448,7 +27448,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Span.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Span",
@@ -27511,7 +27511,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about SQL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "SQL",
@@ -27571,7 +27571,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about SSL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "SSL",
@@ -27631,7 +27631,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Stack Overflow.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Stack Overflow",
@@ -27691,7 +27691,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Standards.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Standards",
@@ -27754,7 +27754,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Static Site Generator.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Static Site Generator",
@@ -27814,7 +27814,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Statiq.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Statiq",
@@ -27874,7 +27874,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Structured Data.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Structured Data",
@@ -27934,7 +27934,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about StyleCop.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "StyleCop",
@@ -27996,7 +27996,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Subresource Integrity (SRI).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Subresource Integrity (SRI)",
@@ -28056,7 +28056,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Swagger.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Swagger",
@@ -28116,7 +28116,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about SyndicationFeed.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "SyndicationFeed",
@@ -28176,7 +28176,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about T-SQL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "T-SQL",
@@ -28236,7 +28236,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about TagHelper.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "TagHelper",
@@ -28296,7 +28296,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about TaskCompletionSource.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "TaskCompletionSource",
@@ -28356,7 +28356,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Task Parallel Library.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Task Parallel Library",
@@ -28419,7 +28419,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Thoughts.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Thoughts",
@@ -28479,7 +28479,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about ThreadPool.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "ThreadPool",
@@ -28539,7 +28539,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Threads.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Threads",
@@ -28599,7 +28599,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Time Complexity.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Time Complexity",
@@ -28659,7 +28659,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Timer.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Timer",
@@ -28719,7 +28719,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about TLS.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "TLS",
@@ -28779,7 +28779,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about TPL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "TPL",
@@ -28842,7 +28842,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Tracing.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Tracing",
@@ -28905,7 +28905,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Travis CI.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Travis CI",
@@ -28965,7 +28965,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Twitch.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Twitch",
@@ -29025,7 +29025,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Two-Factor Authentication.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Two-Factor Authentication",
@@ -29085,7 +29085,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about TypeScript.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "TypeScript",
@@ -29145,7 +29145,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about UI.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "UI",
@@ -29209,7 +29209,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Unit Testing.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Unit Testing",
@@ -29269,7 +29269,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about URL.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "URL",
@@ -29329,7 +29329,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about User Interface.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "User Interface",
@@ -29393,7 +29393,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Visual Studio 2017.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Visual Studio 2017",
@@ -29453,7 +29453,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Visual Studio Code.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Visual Studio Code",
@@ -29513,7 +29513,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Visual Studio.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Visual Studio",
@@ -29578,7 +29578,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about VSIX.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "VSIX",
@@ -29638,7 +29638,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Vue CLI.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Vue CLI",
@@ -29698,7 +29698,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about VuePress.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "VuePress",
@@ -29758,7 +29758,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Web Components.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Web Components",
@@ -29818,7 +29818,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Web.config.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Web.config",
@@ -29879,7 +29879,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Web Crawlers.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Web Crawlers",
@@ -29939,7 +29939,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Web Server.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Web Server",
@@ -29999,7 +29999,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Webpack.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Webpack",
@@ -30059,7 +30059,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about WinRT.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "WinRT",
@@ -30120,7 +30120,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows 8.1.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows 8.1",
@@ -30182,7 +30182,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows Package Manager (winget).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows Package Manager (winget)",
@@ -30242,7 +30242,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows Phone.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows Phone",
@@ -30302,7 +30302,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows Presentation Foundation (WPF).",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows Presentation Foundation (WPF)",
@@ -30360,7 +30360,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows Presentation Foundation.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows Presentation Foundation",
@@ -30424,7 +30424,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows Store.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows Store",
@@ -30485,7 +30485,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about Windows.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "Windows",
@@ -30546,7 +30546,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about WordPress.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "WordPress",
@@ -30606,7 +30606,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about WPF.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "WPF",
@@ -30669,7 +30669,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about xUnit.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "xUnit",
@@ -30729,7 +30729,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about XAML.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "XAML",
@@ -30790,7 +30790,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about xproj.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "xproj",
@@ -30850,7 +30850,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Blog posts authored by Muhammad Rehan Saeed about YouTube.",
       "author": "Muhammad Rehan Saeed",
       "og:title": "YouTube",
@@ -30911,7 +30911,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The dotnet watch tool is a file watcher for dotnet that restarts the application when changes in the source code are detected. You can use dotnet watch in Visual Studio by using the launchSettings.json configuration file.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Core,.NET Boxed,ASP.NET MVC,dotnet watch,launchSettings.json,Visual Studio",
@@ -31044,7 +31044,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The dotnet watch tool is a file watcher for dotnet that restarts the application when changes in the source code are detected.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET Core,ASP.NET MVC,.NET Boxed,dotnet watch,launchSettings.json,project.json,Visual Studio",
@@ -31178,7 +31178,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Using MinVer is the easiest way to version your NuGet packages and DLL's using semantic versioning (SemVer).",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,NuGet,MinVer,Semantic Versioning",
@@ -31312,7 +31312,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The fastest way to create a new NuGet package project and get it published with all the bells and whistles like continuous integration (CI) builds and drafted release notes.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "NuGet,GitHub,GitHub Actions,.NET Boxed",
@@ -31441,7 +31441,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "I tried using C# 10 implicit using statements and found that they had a fatal flaw which meant you couldn't use them under certain circumstances",
       "author": "Muhammad Rehan Saeed",
       "keywords": "C# 10,.NET,Implicit Using Statements",
@@ -31570,7 +31570,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "It's difficult to know if your 'dotnet new' based project will work if they have lots of options, in this post I show how to unit test them.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,dotnet,dotnet new,NuGet,Project Template",
@@ -31697,7 +31697,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "A guide to using the Docker Visualizer, Portainer and Sonatype Nexus Docker images to help manage a Docker Swarm.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Docker,Docker Compose,Docker Swarm,Docker Visualizer,Portainer,Sonatype Nexus",
@@ -31831,7 +31831,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to run the ELK-B Stack, made up of ElasticSearch, Kibana, Filebeat, Metricbeat and Heartbeat using Docker and Docker Swarm.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Docker,Docker Compose,Docker Swarm,ElasticSearch,ELK-B Stack,Filebeat,Heartbeat,Kibana,Metricbeat",
@@ -31967,7 +31967,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Web components have certain gotchas with relation to custom elements and CSS. This post goes through them all and shows how you can avoid them.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Web Components,HTML,CSS",
@@ -32100,7 +32100,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "What the 'dotnet new' CLI command could be if some effort was spent on developing it. I compare it to other templating engines and suggest ideas.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "dotnet,dotnet new,dotnetcore,NuGet,Visual Studio,Vue CLI",
@@ -32234,7 +32234,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "With the release of ASP.NET Core Boilerplate, this post discusses what's new and what is currently missing due to ASP.NET Core still being in beta.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,ASP.NET MVC,ASP.NET Core Boilerplate,C#,GitHub",
@@ -32365,7 +32365,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Would you buy a sandwich without the filling? No? Then why are most Windows 8.1 laptops sold without touchscreens? We need a touchscreen gaming laptop.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Gaming,Laptop,Windows 8.1,Windows Store,WinRT",
@@ -32488,7 +32488,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "The Windows Package Manager or winget has recently got quite good with the version 1.1 release. Here is my new machine setup script",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Windows Package Manager (winget),Windows",
@@ -32608,7 +32608,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Modern UI for WPF is an excellent Windows Presentation Foundation (WPF) SDK providing Metro styles for built in WPF controls and several custom controls.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Metro,Modern,SDK,UI,User Interface,Windows Presentation Foundation,WPF,XAML",
@@ -32753,7 +32753,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "MahApps Metro is an excellent Windows Presentation Foundation (WPF) SDK providing Metro styles for built in WPF controls and several custom controls.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Metro,Modern,SDK,UI,User Interface,Windows Presentation Foundation,WPF,XAML",
@@ -32902,7 +32902,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Elysium is an excellent Windows Presentation Foundation (WPF) SDK (On CodePlex) providing Metro styles for built in WPF controls and some custom controls.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Elysium,Metro,Modern,SDK,UI,User Interface,Windows Presentation Foundation,WPF",
@@ -33045,7 +33045,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Elysium Extra is an excellent Windows Presentation Foundation (WPF) SDK providing Metro styles for built in WPF controls and some custom controls.",
       "author": "Muhammad Rehan Saeed",
       "keywords": ".NET,C#,Elysium,Elysium Extra,Metro,Modern,SDK,UI,User Interface,Windows Presentation Foundation",
@@ -33207,7 +33207,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "How to write code while you sleep using tools like Stack Overflow, GitHub and forums effectively.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "Curriculum Vitae,GitHub,Stack Overflow",
@@ -33338,7 +33338,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade",
+      "referrer": "strict-origin-when-cross-origin",
       "description": "Learn how to write your Webpack configuration file using TypeScript to get intellisense and how to exclude Webpack 1 syntax from your TypeScript typings.",
       "author": "Muhammad Rehan Saeed",
       "keywords": "JavaScript,ParcelJS,TypeScript,Webpack",

@@ -12,6 +12,18 @@ import { z } from "zod";
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
 
 test.describe("Nuxt best practices", () => {
+  test("Uses the same referrer policy in HTML as the production header", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const referrer = page.locator('meta[name="referrer"]');
+    await expect(referrer).toHaveCount(1);
+    await expect(referrer).toHaveAttribute(
+      "content",
+      "strict-origin-when-cross-origin",
+    );
+  });
+
   for (const width of [375, 1280]) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`Footer fits ${width}px in ${colorScheme} mode before and after rendering`, async ({
