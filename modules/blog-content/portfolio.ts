@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { useLogger } from "nuxt/kit";
 import { z } from "zod";
 import { githubRequest } from "../../shared/utils/comments";
-import type { ContentEntry } from "./scan";
+import type { IContentEntry } from "./scan";
 
 const popularitySchema = z.object({
   repository: z.string().regex(/^[\w-]+\/[\w.-]+$/),
@@ -22,7 +22,7 @@ const logger = useLogger("blog-content:portfolio");
 
 export async function portfolioSnapshots(
   dataDir: string,
-  entries: ContentEntry[],
+  entries: IContentEntry[],
 ): Promise<Record<string, z.infer<typeof popularitySchema>>> {
   const projects = entries
     .filter(
