@@ -95,8 +95,7 @@
       <u-tags
         v-if="portfolio.tags"
         class="portfolio-card__tags"
-        :tags="portfolio.tags"
-        ticket />
+        :tags="portfolio.tags" />
     </div>
   </u-card>
 </template>

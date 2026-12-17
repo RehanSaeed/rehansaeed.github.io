@@ -91,6 +91,18 @@ defineProps({
   opacity: 1;
 }
 
+.card--ticket {
+  --card-ticket-notch-center: calc(
+    100% - var(
+        --card-ticket-offset,
+        calc(
+          var(--card-space) + var(--global-space-fixed-5) +
+            var(--global-space-fixed-4)
+        )
+      )
+  );
+}
+
 .card__ticket-shadow {
   display: none;
 }
@@ -100,9 +112,6 @@ defineProps({
     .card--ticket {
       --card-ticket-corner: var(--global-border-radius-2);
       --card-ticket-notch: var(--global-space-fixed-3);
-      --card-ticket-notch-center: calc(
-        100% - var(--card-ticket-corner) - 2 * var(--card-ticket-notch)
-      );
       --card-ticket-shape: shape(
         from var(--card-ticket-corner) 0,
         line to calc(100% - var(--card-ticket-corner)) 0,
@@ -150,104 +159,6 @@ defineProps({
       background: var(--global-content-background-color);
       box-shadow: var(--global-shadow-1);
     }
-
-    @supports (anchor-scope: --card-ticket-first-tag) and
-      (inset-block-start: anchor(--card-ticket-first-tag center)) {
-      .card--ticket {
-        anchor-scope: --card-ticket-first-tag, --card-ticket-second-tag;
-      }
-
-      .card--ticket::before,
-      .card--ticket::after {
-        content: "";
-        position: absolute;
-        inset-inline: 0;
-        z-index: -1;
-        background: var(--global-content-background-color);
-        box-shadow: none;
-        opacity: 1;
-      }
-
-      .card--ticket::before {
-        inset-block-start: 0;
-        inset-block-end: calc(
-          (
-              anchor(
-                  --card-ticket-first-tag center,
-                  calc(var(--card-ticket-corner) + 2 * var(--card-ticket-notch))
-                ) +
-                anchor(
-                  --card-ticket-second-tag center,
-                  calc(var(--card-ticket-corner) + 2 * var(--card-ticket-notch))
-                )
-            ) /
-            2 - var(--global-border-width-1)
-        );
-        border-shape: shape(
-          from var(--card-ticket-corner) 0,
-          line to calc(100% - var(--card-ticket-corner)) 0,
-          arc to 100% var(--card-ticket-corner) of var(--card-ticket-corner) cw,
-          vline to calc(100% - var(--card-ticket-notch)),
-          arc to calc(100% - var(--card-ticket-notch)) 100% of
-            var(--card-ticket-notch) ccw,
-          hline to var(--card-ticket-notch),
-          arc to 0 calc(100% - var(--card-ticket-notch)) of
-            var(--card-ticket-notch) ccw,
-          vline to var(--card-ticket-corner),
-          arc to var(--card-ticket-corner) 0 of var(--card-ticket-corner) cw,
-          close
-        );
-        box-shadow: var(--global-shadow-1);
-        clip-path: inset(
-          calc(-1 * var(--global-space-fixed-5))
-            calc(-1 * var(--global-space-fixed-5)) 0
-            calc(-1 * var(--global-space-fixed-5))
-        );
-      }
-
-      .card--ticket::after {
-        inset-block-start: calc(
-          (
-              anchor(
-                  --card-ticket-first-tag center,
-                  calc(
-                    100% - var(--card-ticket-corner) - 2 *
-                      var(--card-ticket-notch)
-                  )
-                ) +
-                anchor(
-                  --card-ticket-second-tag center,
-                  calc(
-                    100% - var(--card-ticket-corner) - 2 *
-                      var(--card-ticket-notch)
-                  )
-                )
-            ) /
-            2 - var(--global-border-width-1)
-        );
-        inset-block-end: 0;
-        border-shape: shape(
-          from var(--card-ticket-notch) 0,
-          hline to calc(100% - var(--card-ticket-notch)),
-          arc to 100% var(--card-ticket-notch) of var(--card-ticket-notch) ccw,
-          vline to calc(100% - var(--card-ticket-corner)),
-          arc to calc(100% - var(--card-ticket-corner)) 100% of
-            var(--card-ticket-corner) cw,
-          hline to var(--card-ticket-corner),
-          arc to 0 calc(100% - var(--card-ticket-corner)) of
-            var(--card-ticket-corner) cw,
-          vline to var(--card-ticket-notch),
-          arc to var(--card-ticket-notch) 0 of var(--card-ticket-notch) ccw,
-          close
-        );
-        box-shadow: var(--global-shadow-1);
-        clip-path: inset(
-          0 calc(-1 * var(--global-space-fixed-5))
-            calc(-1 * var(--global-space-fixed-5))
-            calc(-1 * var(--global-space-fixed-5))
-        );
-      }
-    }
   }
 }
 
@@ -255,9 +166,6 @@ defineProps({
   @media (forced-colors: none) {
     .card--ticket {
       --card-ticket-notch: var(--global-space-fixed-3);
-      --card-ticket-notch-center: calc(
-        100% - var(--global-border-radius-2) - 2 * var(--card-ticket-notch)
-      );
       --card-ticket-fallback-shape: polygon(
         0 0,
         100% 0,

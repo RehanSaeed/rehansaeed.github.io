@@ -40,11 +40,7 @@
       <p class="post-card__description">{{ post.description }}</p>
 
       <u-post-meta class="post-card__meta" :meta="post" />
-      <u-tags
-        v-if="post.tags"
-        class="post-card__tags"
-        :tags="post.tags"
-        ticket />
+      <u-tags v-if="post.tags" class="post-card__tags" :tags="post.tags" />
     </div>
   </u-card>
 </template>
