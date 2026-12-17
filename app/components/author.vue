@@ -122,8 +122,9 @@ const winkGradientId = `${useId()}-wink-skin`;
 
   @media (prefers-reduced-motion: no-preference) {
     animation: author-wink 15s linear 15s infinite;
-    // Keep Sass from interpreting CSS random() as its own function.
-    // https://github.com/sass/dart-sass/issues/2940
+    // Pass-through support shipped in Sass 2.1.0; this project still uses
+    // sass-embedded 1.108.2, so keep the workaround for now.
+    // https://github.com/sass/sass/issues/4306
     animation-duration: string.unquote("random(12s, 18s)");
   }
 }

@@ -128,7 +128,7 @@ for (const width of [375, 1280]) {
   });
 }
 
-test("Wink interval uses a bounded random duration when supported", async ({
+test("Wink interval uses CSS random() when supported and the fallback otherwise", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
