@@ -153,7 +153,7 @@ test.describe("Nuxt best practices", () => {
       .toBe(true);
   });
 
-  test("Preloads Audiowide with a self-hosted Michroma fallback", async ({
+  test("Preloads Audiowide with an operating-system system UI fallback", async ({
     page,
   }) => {
     const response = await page.goto(postPath);
@@ -169,12 +169,12 @@ test.describe("Nuxt best practices", () => {
 
     const files = readdirSync(join(process.cwd(), "dist", "_nuxt", "fonts"));
     expect(files).toContain(href!.split("/").at(-1));
-    const michromaHref = html.match(
-      /font-family:Michroma;src:[^}]*url\((\/_nuxt\/fonts\/[^)]+\.woff2)\)/,
-    )?.[1];
-    expect(michromaHref).toBeDefined();
-    expect(files).toContain(michromaHref!.split("/").at(-1));
-    expect(files).toHaveLength(4);
+    expect(html).not.toContain("Michroma");
+    const systemFallbackFace = html.match(
+      /font-family:Audiowide Fallback[^}]+/,
+    )?.[0];
+    expect(systemFallbackFace).toContain("src:local(");
+    expect(systemFallbackFace).not.toContain("url(");
     expect(readFileSync(join(process.cwd(), "dist", href!.slice(1)))).toEqual(
       readFileSync(
         join(
@@ -194,24 +194,15 @@ test.describe("Nuxt best practices", () => {
     const headingFamilies = headingFamily
       .split(",")
       .map((family) => family.trim().replace(/^["']|["']$/g, ""));
-    expect(headingFamily).toContain("Audiowide");
-    expect(headingFamily).toContain("Michroma");
-    expect(headingFamilies).toEqual([
-      "Audiowide",
-      "Audiowide Fallback: Michroma",
-      "Michroma",
-      "sans-serif",
-    ]);
-    await page.evaluate(() =>
-      document.fonts.load('400 24px "Michroma"', "Heading Fallback"),
-    );
+    expect(headingFamilies[0]).toBe("Audiowide");
     expect(
-      await page.evaluate(() =>
-        [...document.fonts].some(
-          (face) => face.family === "Michroma" && face.status === "loaded",
-        ),
+      headingFamilies.some((family) =>
+        family.startsWith("Audiowide Fallback:"),
       ),
     ).toBe(true);
+    expect(html).toContain("local(Segoe UI)");
+    expect(html).toContain("local(Helvetica Neue)");
+    expect(html).toContain("local(Noto Sans)");
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     expect(
       await page.evaluate(() =>

@@ -113,12 +113,6 @@ export default defineNuxtConfig({
 
   fonts: {
     provider: "npm",
-    defaults: {
-      // Let the self-hosted display fallback precede local sans-serif metric faces.
-      fallbacks: {
-        "sans-serif": [],
-      },
-    },
     families: [
       ...(["normal", "italic"] as const).map((style) => ({
         name: "Cascadia Code Variable",
@@ -141,20 +135,6 @@ export default defineNuxtConfig({
         providerOptions: {
           npm: {
             package: "@fontsource/audiowide",
-            file: "latin-400.css",
-          },
-        },
-      },
-      {
-        name: "Michroma",
-        weights: [400],
-        styles: ["normal"],
-        subsets: ["latin"],
-        global: true,
-        preload: false,
-        providerOptions: {
-          npm: {
-            package: "@fontsource/michroma",
             file: "latin-400.css",
           },
         },
