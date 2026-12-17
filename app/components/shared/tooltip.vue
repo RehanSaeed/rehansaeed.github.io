@@ -312,67 +312,69 @@ watch(
 </script>
 
 <style lang="scss">
-.tooltip {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
-  inline-size: max-content;
-  max-inline-size: min(22rem, calc(100vw - 16px));
-  max-block-size: calc(100vh - 16px);
-  overflow: visible;
-  border: var(--global-border-width-2) solid
-    var(--tooltip-border-color, var(--global-accent-color));
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  background: var(--tooltip-background, var(--global-background-color));
-  color: var(--tooltip-color, var(--global-body-color));
-  box-shadow: var(--global-shadow-2);
-  font-family: var(--global-font-family-sans-serif);
-  font-size: var(--global-font-size-1);
-  font-weight: var(--global-font-weight-normal);
-  line-height: var(--global-line-height-2);
-  text-align: start;
-  overflow-wrap: anywhere;
+@scope (.tooltip) to (:scope .tooltip) {
+  :scope {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
+    inline-size: max-content;
+    max-inline-size: min(22rem, calc(100vw - 16px));
+    max-block-size: calc(100vh - 16px);
+    overflow: visible;
+    border: var(--global-border-width-2) solid
+      var(--tooltip-border-color, var(--global-accent-color));
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    background: var(--tooltip-background, var(--global-background-color));
+    color: var(--tooltip-color, var(--global-body-color));
+    box-shadow: var(--global-shadow-2);
+    font-family: var(--global-font-family-sans-serif);
+    font-size: var(--global-font-size-1);
+    font-weight: var(--global-font-weight-normal);
+    line-height: var(--global-line-height-2);
+    text-align: start;
+    overflow-wrap: anywhere;
 
-  &[data-positioned="false"] {
-    visibility: hidden;
+    &[data-positioned="false"] {
+      visibility: hidden;
+    }
+
+    .tooltip__arrow {
+      position: absolute;
+      inline-size: 10px;
+      block-size: 10px;
+      border: inherit;
+      border-top: 0;
+      border-left: 0;
+      background: inherit;
+    }
+
+    &[data-placement="top"] .tooltip__arrow {
+      bottom: -7px;
+      transform: rotate(45deg);
+    }
+
+    &[data-placement="bottom"] .tooltip__arrow {
+      top: -7px;
+      transform: rotate(225deg);
+    }
+
+    &[data-placement="left"] .tooltip__arrow {
+      right: -7px;
+      transform: rotate(-45deg);
+    }
+
+    &[data-placement="right"] .tooltip__arrow {
+      left: -7px;
+      transform: rotate(135deg);
+    }
   }
 
-  .tooltip__arrow {
-    position: absolute;
-    inline-size: 10px;
-    block-size: 10px;
-    border: inherit;
-    border-top: 0;
-    border-left: 0;
-    background: inherit;
-  }
-
-  &[data-placement="top"] .tooltip__arrow {
-    bottom: -7px;
-    transform: rotate(45deg);
-  }
-
-  &[data-placement="bottom"] .tooltip__arrow {
-    top: -7px;
-    transform: rotate(225deg);
-  }
-
-  &[data-placement="left"] .tooltip__arrow {
-    right: -7px;
-    transform: rotate(-45deg);
-  }
-
-  &[data-placement="right"] .tooltip__arrow {
-    left: -7px;
-    transform: rotate(135deg);
-  }
-}
-
-@media print {
-  .tooltip {
-    display: none;
+  @media print {
+    :scope {
+      display: none;
+    }
   }
 }
 </style>

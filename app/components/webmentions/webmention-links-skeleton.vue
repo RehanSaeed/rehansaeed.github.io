@@ -12,7 +12,9 @@ defineOptions({ name: "u-webmention-links-skeleton" });
 </script>
 
 <style lang="scss">
-.webmention-links-skeleton {
-  block-size: 1.5rem;
+@scope (.webmention-links-skeleton) to (:scope .webmention-links-skeleton) {
+  :scope {
+    block-size: 1.5rem;
+  }
 }
 </style>

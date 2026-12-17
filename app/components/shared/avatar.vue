@@ -73,32 +73,34 @@ const onImageError = () => {
 <style lang="scss">
 @use "~/assets/style/abstracts/avatar";
 
-.avatar {
-  @include avatar.frame(var(--global-border-width-3), transparent, 100%);
+@scope (.avatar) to (:scope .avatar) {
+  :scope {
+    @include avatar.frame(var(--global-border-width-3), transparent, 100%);
 
-  transition: scale var(--global-duration-3) var(--ease-out-cubic);
-  inline-size: 3rem;
-  block-size: 3rem;
+    transition: scale var(--global-duration-3) var(--ease-out-cubic);
+    inline-size: 3rem;
+    block-size: 3rem;
 
-  margin: calc(var(--global-border-width-3) * -1);
+    margin: calc(var(--global-border-width-3) * -1);
 
-  &:hover,
-  &:focus {
-    outline: none;
-    scale: 1.4;
-    z-index: 1;
+    &:hover,
+    &:focus {
+      outline: none;
+      scale: 1.4;
+      z-index: 1;
 
-    &::after {
-      border-color: var(--global-accent-color);
+      &::after {
+        border-color: var(--global-accent-color);
+      }
     }
   }
-}
 
-.avatar > .icon.avatar__fallback {
-  inline-size: 100%;
-  block-size: 100%;
-  padding: var(--global-space-fixed-3);
-  background-color: var(--global-background-color);
-  color: var(--global-title-color);
+  :scope > .icon.avatar__fallback {
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--global-space-fixed-3);
+    background-color: var(--global-background-color);
+    color: var(--global-title-color);
+  }
 }
 </style>

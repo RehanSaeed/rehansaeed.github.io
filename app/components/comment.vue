@@ -91,122 +91,124 @@ const edited = computed(() =>
 <style lang="scss">
 @use "~/assets/style/abstracts/type";
 
-.comment {
-  display: grid;
-  column-gap: var(--global-space-fixed-4);
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "avatar body";
-  scroll-margin-block-start: var(--global-space-fixed-6);
+@scope (.comment) to (:scope .comment) {
+  :scope {
+    display: grid;
+    column-gap: var(--global-space-fixed-4);
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "avatar body";
+    scroll-margin-block-start: var(--global-space-fixed-6);
 
-  @include type.word-wrap();
-}
+    @include type.word-wrap();
+  }
 
-.comment--without-avatar {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "body";
-}
+  :where(:scope).comment--without-avatar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "body";
+  }
 
-.comment__avatar {
-  grid-area: avatar;
-  align-self: start;
-  margin: 0;
-}
+  .comment__avatar {
+    grid-area: avatar;
+    align-self: start;
+    margin: 0;
+  }
 
-.comment__body {
-  grid-area: body;
-  display: grid;
-  gap: var(--global-space-fixed-3);
-  min-inline-size: 0;
-}
-
-.comment__header {
-  display: grid;
-}
-
-.comment__identity {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--global-space-fixed-2);
-  min-inline-size: 0;
-}
-
-.comment__author {
-  margin: 0;
-  min-inline-size: 0;
-}
-
-.comment__timestamp {
-  font-size: var(--global-font-size-1);
-}
-
-.comment__edited {
-  display: inline-block;
-}
-
-.comment__content {
-  display: grid;
-  gap: var(--global-space-fixed-5);
-  min-inline-size: 0;
-
-  > * {
-    margin-block: 0;
+  .comment__body {
+    grid-area: body;
+    display: grid;
+    gap: var(--global-space-fixed-3);
     min-inline-size: 0;
   }
 
-  p {
+  .comment__header {
+    display: grid;
+  }
+
+  .comment__identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--global-space-fixed-2);
     min-inline-size: 0;
   }
 
-  img {
-    display: inline;
-    // Keep HTML dimensions or intrinsic sizing instead of the global full width.
-    inline-size: revert-layer;
+  .comment__author {
+    margin: 0;
+    min-inline-size: 0;
   }
 
-  > :is(ul, ol) > li:first-child > :first-child {
-    margin-block-start: 0;
+  .comment__timestamp {
+    font-size: var(--global-font-size-1);
   }
 
-  > :is(ul, ol) > li:last-child,
-  > :is(ul, ol) > li:last-child > :last-child {
-    margin-block-end: 0;
+  .comment__edited {
+    display: inline-block;
   }
 
-  pre {
-    max-inline-size: 100%;
-    overflow: auto;
+  .comment__content {
+    display: grid;
+    gap: var(--global-space-fixed-5);
+    min-inline-size: 0;
+
+    > * {
+      margin-block: 0;
+      min-inline-size: 0;
+    }
+
+    p {
+      min-inline-size: 0;
+    }
+
+    img {
+      display: inline;
+      // Keep HTML dimensions or intrinsic sizing instead of the global full width.
+      inline-size: revert-layer;
+    }
+
+    > :is(ul, ol) > li:first-child > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :is(ul, ol) > li:last-child,
+    > :is(ul, ol) > li:last-child > :last-child {
+      margin-block-end: 0;
+    }
+
+    pre {
+      max-inline-size: 100%;
+      overflow: auto;
+    }
   }
-}
 
-.comment__reactions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--global-space-fixed-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+  .comment__reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--global-space-fixed-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-.comment__reaction-item {
-  display: flex;
-  margin: 0;
-}
+  .comment__reaction-item {
+    display: flex;
+    margin: 0;
+  }
 
-.comment__reaction {
-  gap: var(--global-space-fixed-2);
-}
+  .comment__reaction {
+    gap: var(--global-space-fixed-2);
+  }
 
-.comment__reaction-emoji {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1em;
-  block-size: 1em;
-  flex: none;
-}
+  .comment__reaction-emoji {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1em;
+    block-size: 1em;
+    flex: none;
+  }
 
-.comment__reaction-count {
-  font-variant-numeric: tabular-nums;
+  .comment__reaction-count {
+    font-variant-numeric: tabular-nums;
+  }
 }
 </style>

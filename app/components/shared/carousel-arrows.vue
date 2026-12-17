@@ -73,92 +73,95 @@ watch(
 @use "~/assets/style/abstracts/button-lift";
 @use "~/assets/style/abstracts/visually-hidden";
 
-.carousel-arrows {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  justify-content: space-between;
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  pointer-events: none;
+@scope (.carousel-arrows) to (:scope .carousel-arrows) {
+  :scope {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: space-between;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
 
-  &--dragging {
-    visibility: hidden;
-  }
-}
-
-.carousel-arrows__legend {
-  @include visually-hidden.visually-hidden();
-}
-
-.carousel-arrows__shell {
-  @include button-lift.button-lift();
-
-  border-radius: 50%;
-  background-color: rgb(0 0 0 / 65%);
-
-  &--unavailable {
-    visibility: hidden;
-  }
-}
-
-.carousel-arrows .carousel-arrows__button {
-  --button-icon-color: #fff;
-  --button-icon-hover-color: var(
-    --carousel-arrows-hover-color,
-    var(--global-accent-color)
-  );
-  --button-icon-hover-background: #fff;
-
-  background-clip: content-box;
-  font-size: var(--global-font-size-2);
-  padding: var(--global-space-fixed-1);
-  pointer-events: auto;
-
-  &:focus-visible {
-    outline-offset: calc(var(--global-focus-outline-offset) * -2);
-  }
-}
-
-[data-theme="dark"] .carousel-arrows {
-  --carousel-arrows-hover-color: var(--global-alternate-accent-color);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .carousel-arrows__shell {
-    opacity: var(--carousel-arrows-opacity, 0);
-  }
-
-  .carousel-arrows .carousel-arrows__button {
-    pointer-events: var(--carousel-arrows-pointer-events, none);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .carousel-arrows__shell {
-    transition:
-      opacity var(--carousel-arrows-opacity-duration, var(--global-duration-1))
-        var(--ease-in-out-cubic),
-      transform var(--global-duration-1) var(--ease-in-out-cubic);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carousel-arrows__shell {
-    &:hover,
-    &:focus,
-    &:focus-within,
-    &:active {
-      transform: none;
+    &--dragging {
+      visibility: hidden;
     }
   }
-}
 
-@media (forced-colors: active) {
+  .carousel-arrows__legend {
+    @include visually-hidden.visually-hidden();
+  }
+
   .carousel-arrows__shell {
-    background-color: ButtonFace;
+    @include button-lift.button-lift();
+
+    border-radius: 50%;
+    background-color: rgb(0 0 0 / 65%);
+
+    &--unavailable {
+      visibility: hidden;
+    }
+  }
+
+  .carousel-arrows:scope .carousel-arrows__button {
+    --button-icon-color: #fff;
+    --button-icon-hover-color: var(
+      --carousel-arrows-hover-color,
+      var(--global-accent-color)
+    );
+    --button-icon-hover-background: #fff;
+
+    background-clip: content-box;
+    font-size: var(--global-font-size-2);
+    padding: var(--global-space-fixed-1);
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline-offset: calc(var(--global-focus-outline-offset) * -2);
+    }
+  }
+
+  [data-theme="dark"] :scope {
+    --carousel-arrows-hover-color: var(--global-alternate-accent-color);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .carousel-arrows__shell {
+      opacity: var(--carousel-arrows-opacity, 0);
+    }
+
+    :scope .carousel-arrows__button {
+      pointer-events: var(--carousel-arrows-pointer-events, none);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .carousel-arrows__shell {
+      transition:
+        opacity
+          var(--carousel-arrows-opacity-duration, var(--global-duration-1))
+          var(--ease-in-out-cubic),
+        transform var(--global-duration-1) var(--ease-in-out-cubic);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-arrows__shell {
+      &:hover,
+      &:focus,
+      &:focus-within,
+      &:active {
+        transform: none;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .carousel-arrows__shell {
+      background-color: ButtonFace;
+    }
   }
 }
 </style>

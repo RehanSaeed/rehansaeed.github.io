@@ -28,20 +28,22 @@ useRobotsRule("noindex, follow");
 </script>
 
 <style lang="scss">
-.not-found {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-}
+@scope (.not-found) to (:scope .not-found) {
+  :scope {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+  }
 
-.not-found__arrows {
-  margin-inline: calc(var(--global-space-main) * -1);
-}
+  .not-found__arrows {
+    margin-inline: calc(var(--global-space-main) * -1);
+  }
 
-.not-found__content {
-  justify-self: center;
+  .not-found__content {
+    justify-self: center;
 
-  display: grid;
-  justify-items: center;
-  text-align: center;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
 }
 </style>

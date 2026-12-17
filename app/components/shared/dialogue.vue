@@ -89,110 +89,112 @@ const close = () => {
 </script>
 
 <style lang="scss">
-.dialog {
-  --title-bar-height: 0.5rem;
+@scope (.dialog) to (:scope .dialog) {
+  :scope {
+    --title-bar-height: 0.5rem;
 
-  background: var(--global-content-background-color);
-  border: var(--global-border-width-2) solid var(--global-border-color);
-  border: none;
-  border-radius: var(--global-border-radius-2);
-  corner-shape: squircle;
-  color: var(--global-title-color);
-  margin: auto;
-  overflow: hidden;
+    background: var(--global-content-background-color);
+    border: var(--global-border-width-2) solid var(--global-border-color);
+    border: none;
+    border-radius: var(--global-border-radius-2);
+    corner-shape: squircle;
+    color: var(--global-title-color);
+    margin: auto;
+    overflow: hidden;
 
-  &:before {
-    content: "";
-    background: linear-gradient(
-      to right,
-      var(--global-accent-color) 0%,
-      var(--global-alternate-accent-color) 100%
-    );
-    display: block;
+    &:before {
+      content: "";
+      background: linear-gradient(
+        to right,
+        var(--global-accent-color) 0%,
+        var(--global-alternate-accent-color) 100%
+      );
+      display: block;
 
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 0;
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 0;
 
-    inline-size: 100%;
-    block-size: var(--title-bar-height);
-  }
-}
-
-.dialog--fullscreen {
-  border: none;
-  border-radius: var(--global-border-radius-2);
-  corner-shape: squircle;
-  inline-size: 90vw;
-  block-size: 90vh;
-}
-
-.dialog::backdrop {
-  background: hsl(0 0% 0% / 0.2);
-  backdrop-filter: blur(3px);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dialog-enter-active {
-    transition:
-      opacity var(--global-duration-2) var(--ease-out-cubic),
-      translate var(--global-duration-2) var(--ease-out-cubic);
-
-    &::backdrop {
-      transition: opacity var(--global-duration-2) ease-out;
+      inline-size: 100%;
+      block-size: var(--title-bar-height);
     }
   }
 
-  .dialog-leave-active {
-    transition:
-      opacity var(--global-duration-1) var(--ease-in-cubic),
-      translate var(--global-duration-1) var(--ease-in-cubic);
-
-    &::backdrop {
-      transition: opacity var(--global-duration-1) ease-out;
-    }
+  :where(:scope).dialog--fullscreen {
+    border: none;
+    border-radius: var(--global-border-radius-2);
+    corner-shape: squircle;
+    inline-size: 90vw;
+    block-size: 90vh;
   }
 
-  .dialog-enter-from,
-  .dialog-leave-to {
-    opacity: 0;
-    translate: 0 clamp(3rem, 8vh, 6rem);
+  :scope::backdrop {
+    background: hsl(0 0% 0% / 0.2);
+    backdrop-filter: blur(3px);
+  }
 
-    &::backdrop {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(:scope).dialog-enter-active {
+      transition:
+        opacity var(--global-duration-2) var(--ease-out-cubic),
+        translate var(--global-duration-2) var(--ease-out-cubic);
+
+      &::backdrop {
+        transition: opacity var(--global-duration-2) ease-out;
+      }
+    }
+
+    :where(:scope).dialog-leave-active {
+      transition:
+        opacity var(--global-duration-1) var(--ease-in-cubic),
+        translate var(--global-duration-1) var(--ease-in-cubic);
+
+      &::backdrop {
+        transition: opacity var(--global-duration-1) ease-out;
+      }
+    }
+
+    :where(:scope).dialog-enter-from,
+    :where(:scope).dialog-leave-to {
       opacity: 0;
+      translate: 0 clamp(3rem, 8vh, 6rem);
+
+      &::backdrop {
+        opacity: 0;
+      }
     }
   }
-}
 
-.dialog__container {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    "title close"
-    "content content";
-  padding: var(--global-space-fluid-5);
-  margin-block-start: var(--title-bar-height);
+  .dialog__container {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "title close"
+      "content content";
+    padding: var(--global-space-fluid-5);
+    margin-block-start: var(--title-bar-height);
 
-  block-size: calc(100% - var(--title-bar-height));
-  overflow-y: auto; // Remove when browser support is good enough.
-  overflow-block: auto;
-  overscroll-behavior: contain;
-}
+    block-size: calc(100% - var(--title-bar-height));
+    overflow-y: auto; // Remove when browser support is good enough.
+    overflow-block: auto;
+    overscroll-behavior: contain;
+  }
 
-.dialog__title {
-  grid-area: title;
-  margin: 0;
-}
+  .dialog__title {
+    grid-area: title;
+    margin: 0;
+  }
 
-.dialog__close {
-  grid-area: close;
+  .dialog__close {
+    grid-area: close;
 
-  font-size: var(--global-font-size-5);
-}
+    font-size: var(--global-font-size-5);
+  }
 
-.dialog__content {
-  grid-area: content;
-  padding-block-start: var(--global-space-fluid-5);
+  .dialog__content {
+    grid-area: content;
+    padding-block-start: var(--global-space-fluid-5);
+  }
 }
 </style>

@@ -143,36 +143,38 @@ useHead({
 </script>
 
 <style lang="scss">
-.post-page {
-  display: grid;
-  row-gap: var(--global-space-fluid-5);
-  grid-template-columns:
-    [full-start] minmax(0, 1fr) [content-start] minmax(
-      var(--global-space-content-min-width),
-      var(--global-space-content-max-width)
-    )
-    [content-end] minmax(0, 1fr) [full-end];
+@scope (.post-page) to (:scope .post-page) {
+  :scope {
+    display: grid;
+    row-gap: var(--global-space-fluid-5);
+    grid-template-columns:
+      [full-start] minmax(0, 1fr) [content-start] minmax(
+        var(--global-space-content-min-width),
+        var(--global-space-content-max-width)
+      )
+      [content-end] minmax(0, 1fr) [full-end];
 
-  > * {
-    grid-column: content;
+    > * {
+      grid-column: content;
+    }
   }
-}
 
-.post-page__title-container {
-  display: grid;
-  justify-items: center;
-  margin: 0 auto;
-  padding-block-start: var(--global-space-fluid-5);
-  text-align: center;
-}
+  .post-page__title-container {
+    display: grid;
+    justify-items: center;
+    margin: 0 auto;
+    padding-block-start: var(--global-space-fluid-5);
+    text-align: center;
+  }
 
-.post-page__title {
-  line-height: var(--global-line-height-1);
-  overflow-wrap: anywhere;
-}
+  .post-page__title {
+    line-height: var(--global-line-height-1);
+    overflow-wrap: anywhere;
+  }
 
-.post-page__arrows {
-  grid-column: full;
-  margin-inline: calc(var(--global-space-main) * -1);
+  .post-page__arrows {
+    grid-column: full;
+    margin-inline: calc(var(--global-space-main) * -1);
+  }
 }
 </style>

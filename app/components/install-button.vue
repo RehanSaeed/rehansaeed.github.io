@@ -44,43 +44,45 @@ const install = async () => {
 </script>
 
 <style lang="scss">
-.install-button {
-  font-size: var(--global-font-size-4);
-  position: relative;
-}
+@scope (.install-button) to (:scope .install-button) {
+  :scope {
+    font-size: var(--global-font-size-4);
+    position: relative;
+  }
 
-.install-button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  :scope::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
 
-  background: radial-gradient(
-    transparent,
-    var(--global-alternate-accent-color),
-    var(--global-accent-color)
-  );
-  border: var(--global-border-width-1) solid var(--global-accent-color);
-  border-radius: 50%;
+    background: radial-gradient(
+      transparent,
+      var(--global-alternate-accent-color),
+      var(--global-accent-color)
+    );
+    border: var(--global-border-width-1) solid var(--global-accent-color);
+    border-radius: 50%;
 
-  animation-name: pulse;
-  animation-iteration-count: 5;
-  animation-timing-function: ease;
-  animation-duration: 2s;
-  animation-fill-mode: forwards;
+    animation-name: pulse;
+    animation-iteration-count: 5;
+    animation-timing-function: ease;
+    animation-duration: 2s;
+    animation-fill-mode: forwards;
 
-  @keyframes pulse {
-    0% {
-      opacity: 0;
-      scale: 1;
-    }
-    50% {
-      opacity: 1;
-      scale: 2;
-    }
-    100% {
-      opacity: 0;
-      scale: 1;
+    @keyframes pulse {
+      0% {
+        opacity: 0;
+        scale: 1;
+      }
+      50% {
+        opacity: 1;
+        scale: 2;
+      }
+      100% {
+        opacity: 0;
+        scale: 1;
+      }
     }
   }
 }

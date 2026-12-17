@@ -70,8 +70,10 @@ defineProps({
 </script>
 
 <style lang="scss">
-.thumbnail-options__fieldset {
-  display: flex;
-  gap: var(--global-space-fluid-2);
+@scope (.thumbnail-options) to (:scope .thumbnail-options) {
+  .thumbnail-options__fieldset {
+    display: flex;
+    gap: var(--global-space-fluid-2);
+  }
 }
 </style>

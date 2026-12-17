@@ -44,25 +44,27 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.thumbnail-title {
-  display: grid;
-  gap: var(--global-space-fluid-2);
-  z-index: 2;
-}
-.thumbnail-title__title {
-  background: var(--global-background-color);
-  color: var(--global-accent-color);
-  line-height: var(--global-line-height-0);
-  margin: 0;
-  padding: var(--global-space-fluid-1) var(--global-space-fluid-2)
-    var(--global-space-fluid-2) var(--global-space-fluid-2);
-}
-.thumbnail-title__subtitle {
-  background: var(--global-accent-color);
-  color: var(--global-background-color);
-  line-height: var(--global-line-height-0);
-  margin: 0;
-  padding: var(--global-space-fluid-1) var(--global-space-fluid-2)
-    var(--global-space-fluid-2) var(--global-space-fluid-2);
+@scope (.thumbnail-title) to (:scope .thumbnail-title) {
+  :scope {
+    display: grid;
+    gap: var(--global-space-fluid-2);
+    z-index: 2;
+  }
+  .thumbnail-title__title {
+    background: var(--global-background-color);
+    color: var(--global-accent-color);
+    line-height: var(--global-line-height-0);
+    margin: 0;
+    padding: var(--global-space-fluid-1) var(--global-space-fluid-2)
+      var(--global-space-fluid-2) var(--global-space-fluid-2);
+  }
+  .thumbnail-title__subtitle {
+    background: var(--global-accent-color);
+    color: var(--global-background-color);
+    line-height: var(--global-line-height-0);
+    margin: 0;
+    padding: var(--global-space-fluid-1) var(--global-space-fluid-2)
+      var(--global-space-fluid-2) var(--global-space-fluid-2);
+  }
 }
 </style>

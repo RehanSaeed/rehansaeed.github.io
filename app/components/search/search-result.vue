@@ -67,35 +67,37 @@ const onSelected = (event: MouseEvent) => {
 </script>
 
 <style lang="scss">
-.search-result__link {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas:
-    "image title"
-    "image description";
-  text-decoration: none;
-}
-.search-result__picture {
-  grid-area: image;
-  margin-inline-end: var(--global-space-fixed-5);
-}
-.search-result__image {
-  border: var(--global-border-width-2) solid var(--global-border-color);
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  min-inline-size: 8rem;
-  inline-size: 8rem;
-}
-.search-result__title {
-  grid-area: title;
-  color: var(--global-title-color);
-  font-size: var(--global-font-size-3);
-  margin: 0;
-}
-.search-result__description {
-  grid-area: description;
-  color: var(--global-body-color);
-  font-size: var(--global-font-size-1);
-  margin: 0;
+@scope (.search-result) to (:scope .search-result) {
+  .search-result__link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "image title"
+      "image description";
+    text-decoration: none;
+  }
+  .search-result__picture {
+    grid-area: image;
+    margin-inline-end: var(--global-space-fixed-5);
+  }
+  .search-result__image {
+    border: var(--global-border-width-2) solid var(--global-border-color);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    min-inline-size: 8rem;
+    inline-size: 8rem;
+  }
+  .search-result__title {
+    grid-area: title;
+    color: var(--global-title-color);
+    font-size: var(--global-font-size-3);
+    margin: 0;
+  }
+  .search-result__description {
+    grid-area: description;
+    color: var(--global-body-color);
+    font-size: var(--global-font-size-1);
+    margin: 0;
+  }
 }
 </style>

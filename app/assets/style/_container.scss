@@ -1,69 +1,71 @@
-.custom-block {
-  margin: var(--global-space-fixed-5) 0;
-
-  .custom-block-title {
-    font-weight: var(--global-font-weight-semi-bold);
-    line-height: var(--global-line-height-3);
-  }
-
-  p {
-    margin-block-end: var(--global-space-fixed-3);
-  }
-
-  p:last-child {
-    margin-block-end: 0;
-  }
-
-  &.tip,
-  &.warning,
-  &.danger {
-    padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
-    border-inline-start-width: var(--global-border-width-5);
-    border-inline-start-style: solid;
-  }
-
-  &.tip {
-    background-color: var(--global-info-background-color);
-    border-color: var(--global-info-border-color);
-    color: var(--global-info-body-color);
+@scope (.custom-block) to (:scope .custom-block) {
+  :scope {
+    margin: var(--global-space-fixed-5) 0;
 
     .custom-block-title {
-      color: var(--global-info-title-color);
+      font-weight: var(--global-font-weight-semi-bold);
+      line-height: var(--global-line-height-3);
     }
-  }
 
-  &.warning {
-    background-color: var(--global-warning-background-color);
-    border-color: var(--global-warning-border-color);
-    color: var(--global-warning-body-color);
-
-    .custom-block-title {
-      color: var(--global-warning-title-color);
+    p {
+      margin-block-end: var(--global-space-fixed-3);
     }
-  }
 
-  &.danger {
-    background-color: var(--global-danger-background-color);
-    border-color: var(--global-danger-border-color);
-    color: var(--global-danger-body-color);
-
-    .custom-block-title {
-      color: var(--global-danger-title-color);
+    p:last-child {
+      margin-block-end: 0;
     }
-  }
 
-  &.details {
-    background-color: var(--global-background-color);
-    border: var(--global-border-width-1) solid var(--global-border-color);
-    color: var(--global-body-color);
-    display: block;
-    padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
-    position: relative;
+    &.tip,
+    &.warning,
+    &.danger {
+      padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
+      border-inline-start-width: var(--global-border-width-5);
+      border-inline-start-style: solid;
+    }
 
-    .custom-block-title {
-      color: var(--global-title-color);
-      cursor: pointer;
-      outline: none;
+    &.tip {
+      background-color: var(--global-info-background-color);
+      border-color: var(--global-info-border-color);
+      color: var(--global-info-body-color);
+
+      .custom-block-title {
+        color: var(--global-info-title-color);
+      }
+    }
+
+    &.warning {
+      background-color: var(--global-warning-background-color);
+      border-color: var(--global-warning-border-color);
+      color: var(--global-warning-body-color);
+
+      .custom-block-title {
+        color: var(--global-warning-title-color);
+      }
+    }
+
+    &.danger {
+      background-color: var(--global-danger-background-color);
+      border-color: var(--global-danger-border-color);
+      color: var(--global-danger-body-color);
+
+      .custom-block-title {
+        color: var(--global-danger-title-color);
+      }
+    }
+
+    &.details {
+      background-color: var(--global-background-color);
+      border: var(--global-border-width-1) solid var(--global-border-color);
+      color: var(--global-body-color);
+      display: block;
+      padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
+      position: relative;
+
+      .custom-block-title {
+        color: var(--global-title-color);
+        cursor: pointer;
+        outline: none;
+      }
     }
   }
 }

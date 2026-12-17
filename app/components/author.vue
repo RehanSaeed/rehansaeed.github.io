@@ -81,102 +81,104 @@ const winkGradientId = `${useId()}-wink-skin`;
 </script>
 
 <style lang="scss">
-.author {
-  --author-portrait-size: 7rem;
+@scope (.author) to (:scope .author) {
+  :scope {
+    --author-portrait-size: 7rem;
 
-  display: grid;
-  justify-items: center;
-  padding-inline: var(--global-space-fluid-3);
-}
-
-.author__portrait {
-  position: relative;
-  border: var(--global-border-width-2) solid var(--global-title-color);
-  border-radius: 100%;
-  inline-size: var(--author-portrait-size);
-  block-size: var(--author-portrait-size);
-  margin-block-end: var(--global-space-fluid-3);
-  transition: border-color var(--global-duration-3) ease-out;
-}
-
-.author__image {
-  border-radius: 100%;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.author__wink {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-
-.author__eyelid {
-  transform-box: fill-box;
-  transform-origin: center top;
-  transform: scaleY(0);
-
-  @media (prefers-reduced-motion: no-preference) {
-    // A 360ms wink starts after 15 seconds, then repeats every 15 seconds.
-    animation: author-wink 15s linear 15s infinite;
+    display: grid;
+    justify-items: center;
+    padding-inline: var(--global-space-fluid-3);
   }
-}
-
-@keyframes author-wink {
-  0%,
-  2.4%,
-  100% {
-    transform: scaleY(0);
-  }
-
-  0.8%,
-  1.4% {
-    transform: scaleY(1);
-  }
-}
-
-.author__site-title {
-  font-size: var(--global-font-size-8);
-  margin-block-end: 0;
-}
-
-.author__description {
-  margin-block-start: 0;
-  opacity: 0.8;
-  text-align: center;
-}
-
-.author--compact {
-  row-gap: var(--global-space-fixed-2);
 
   .author__portrait {
-    margin-block-end: 0;
+    position: relative;
+    border: var(--global-border-width-2) solid var(--global-title-color);
+    border-radius: 100%;
+    inline-size: var(--author-portrait-size);
+    block-size: var(--author-portrait-size);
+    margin-block-end: var(--global-space-fluid-3);
+    transition: border-color var(--global-duration-3) ease-out;
   }
 
-  .author__site-title {
-    margin-block-start: 0;
+  .author__image {
+    border-radius: 100%;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .author__wink {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .author__eyelid {
+    transform-box: fill-box;
+    transform-origin: center top;
+    transform: scaleY(0);
+
+    @media (prefers-reduced-motion: no-preference) {
+      // A 360ms wink starts after 15 seconds, then repeats every 15 seconds.
+      animation: author-wink 15s linear 15s infinite;
+    }
+  }
+
+  @keyframes author-wink {
+    0%,
+    2.4%,
+    100% {
+      transform: scaleY(0);
+    }
+
+    0.8%,
+    1.4% {
+      transform: scaleY(1);
+    }
+  }
+
+  :scope .author__site-title {
+    font-size: var(--global-font-size-8);
     margin-block-end: 0;
-    line-height: 1.05;
   }
 
   .author__description {
-    line-height: 1.4;
-    margin-block-end: 0;
-    min-inline-size: 0;
+    margin-block-start: 0;
+    opacity: 0.8;
+    text-align: center;
   }
 
-  .social {
-    column-gap: var(--global-space-fixed-3);
-    row-gap: var(--global-space-fixed-3);
-    margin-block-start: var(--global-space-fixed-2);
-  }
-}
+  :where(:scope).author--compact {
+    row-gap: var(--global-space-fixed-2);
 
-@media print {
-  .author {
-    display: none;
+    .author__portrait {
+      margin-block-end: 0;
+    }
+
+    .author__site-title {
+      margin-block-start: 0;
+      margin-block-end: 0;
+      line-height: 1.05;
+    }
+
+    .author__description {
+      line-height: 1.4;
+      margin-block-end: 0;
+      min-inline-size: 0;
+    }
+
+    .social {
+      column-gap: var(--global-space-fixed-3);
+      row-gap: var(--global-space-fixed-3);
+      margin-block-start: var(--global-space-fixed-2);
+    }
+  }
+
+  @media print {
+    :scope {
+      display: none;
+    }
   }
 }
 </style>

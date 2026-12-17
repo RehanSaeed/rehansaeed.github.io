@@ -110,26 +110,28 @@ useHead({
 </script>
 
 <style lang="scss">
-.tag-page {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-  grid-template-columns: 1fr;
-}
+@scope (.tag-page) to (:scope .tag-page) {
+  :scope {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+    grid-template-columns: 1fr;
+  }
 
-.tag-page__arrows {
-  margin-inline: calc(var(--global-space-main) * -1);
-}
+  .tag-page__arrows {
+    margin-inline: calc(var(--global-space-main) * -1);
+  }
 
-.tag-page__items {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(
-      min(var(--global-space-content-min-width), 100%),
-      var(--global-space-content-max-width)
-    )
-  );
-  justify-content: center;
+  .tag-page__items {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(var(--global-space-content-min-width), 100%),
+        var(--global-space-content-max-width)
+      )
+    );
+    justify-content: center;
+  }
 }
 </style>

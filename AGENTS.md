@@ -65,6 +65,12 @@ authorise publishing the article or posting to social media.
 - Keep component CSS within its own BEM root; don't rely on or apply another
   component's internal classes. Coordinate cross-component styling through
   public props, slots or documented CSS custom properties.
+- Use native CSS `@scope` for component and content-style boundaries, limiting
+  nested instances where appropriate. Use `:scope` to select the boundary root
+  and preserve selector specificity; check scoping proximity when overriding
+  child components. Keep resets, shared tokens and base typography global.
+  Older browsers without `@scope` receive reduced styling; do not duplicate
+  scoped rules as unscoped fallbacks.
 - Use the minimum CSS needed for the intended behaviour. Rely on intrinsic
   layout and existing shared styles; avoid redundant declarations, unnecessary
   layout containers and styling states that cannot be displayed.

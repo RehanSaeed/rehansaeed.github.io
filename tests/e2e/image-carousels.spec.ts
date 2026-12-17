@@ -231,10 +231,7 @@ test("Dragging a gallery does not change the cursor inside a nested gallery", as
     "grabbing",
   );
   const nestedImage = slide.locator(".carousel__track img");
-  const expectedNestedCursor = await page.evaluate(() =>
-    CSS.supports("at-rule(@scope)") ? "grab" : "grabbing",
-  );
-  await expect(nestedImage).toHaveCSS("cursor", expectedNestedCursor);
+  await expect(nestedImage).toHaveCSS("cursor", "grab");
 });
 
 test("Carousel arrows lift together on hover and keyboard focus and settle when pressed", async ({

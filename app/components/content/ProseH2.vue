@@ -3,7 +3,9 @@
 </template>
 
 <style>
-.post__content > .prose-heading:first-child {
-  margin-block-start: 0;
+@scope (.post__content) to (:scope .post__content) {
+  :scope > .prose-heading:first-child {
+    margin-block-start: 0;
+  }
 }
 </style>

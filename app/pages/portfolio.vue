@@ -122,49 +122,51 @@ useSchemaOrg([
 </script>
 
 <style lang="scss">
-.portfolio {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-  grid-template-columns: 1fr;
-}
+@scope (.portfolio) to (:scope .portfolio) {
+  :scope {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+    grid-template-columns: 1fr;
+  }
 
-.portfolio__title {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-}
+  .portfolio__title {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
 
-.portfolio__arrows {
-  margin-inline: calc(var(--global-space-main) * -1);
-}
+  .portfolio__arrows {
+    margin-inline: calc(var(--global-space-main) * -1);
+  }
 
-.portfolio__items {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(
-      min(var(--global-space-content-min-width), 100%),
-      var(--global-space-content-max-width)
-    )
-  );
-  justify-content: center;
-}
+  .portfolio__items {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(var(--global-space-content-min-width), 100%),
+        var(--global-space-content-max-width)
+      )
+    );
+    justify-content: center;
+  }
 
-.portfolio__section {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-}
+  .portfolio__section {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+  }
 
-.portfolio__section > h2 {
-  margin-block: 0;
-}
+  .portfolio__section > h2 {
+    margin-block: 0;
+  }
 
-.portfolio__open-source {
-  padding-block-start: var(--global-space-fluid-5);
+  .portfolio__open-source {
+    padding-block-start: var(--global-space-fluid-5);
 
-  .portfolio-statistics {
-    margin-block-end: var(--global-space-fluid-6);
+    .portfolio-statistics {
+      margin-block-end: var(--global-space-fluid-6);
+    }
   }
 }
 </style>

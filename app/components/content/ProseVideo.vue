@@ -497,83 +497,85 @@ watch(controlsHidden, positionCaptions);
 </script>
 
 <style lang="scss">
-.prose-video {
-  --video-foreground: #fff;
-  --video-panel: rgb(0 0 0 / 65%);
-  --video-accent: var(--global-accent-color);
-  --video-hover-foreground: var(--global-accent-color);
-  --video-control-gap: 8px;
-  --button-icon-color: var(--video-foreground);
-  --button-icon-hover-color: var(--video-hover-foreground);
-  --button-icon-hover-background: var(--video-foreground);
-  --button-icon-active-color: var(--video-foreground);
-  --button-icon-active-background: var(--video-hover-foreground);
-  --button-icon-disabled-color: rgb(255 255 255 / 65%);
-  --button-icon-disabled-background: rgb(255 255 255 / 15%);
+@scope (.prose-video) to (:scope .prose-video) {
+  :scope {
+    --video-foreground: #fff;
+    --video-panel: rgb(0 0 0 / 65%);
+    --video-accent: var(--global-accent-color);
+    --video-hover-foreground: var(--global-accent-color);
+    --video-control-gap: 8px;
+    --button-icon-color: var(--video-foreground);
+    --button-icon-hover-color: var(--video-hover-foreground);
+    --button-icon-hover-background: var(--video-foreground);
+    --button-icon-active-color: var(--video-foreground);
+    --button-icon-active-background: var(--video-hover-foreground);
+    --button-icon-disabled-color: rgb(255 255 255 / 65%);
+    --button-icon-disabled-background: rgb(255 255 255 / 15%);
 
-  display: block;
-  inline-size: var(--content-video-inline-size, 100%);
-  max-inline-size: none;
-  margin-inline: var(--content-video-margin-inline, 0);
-
-  position: relative;
-  container-type: inline-size;
-
-  .prose-video__media {
     display: block;
-    block-size: auto;
-    inline-size: 100%;
-    max-inline-size: 100%;
-    margin-inline: 0;
-  }
+    inline-size: var(--content-video-inline-size, 100%);
+    max-inline-size: none;
+    margin-inline: var(--content-video-margin-inline, 0);
 
-  .prose-video__media::cue {
-    color: #fff;
-    background: #000;
-  }
-
-  &:fullscreen {
-    display: grid;
-    place-items: center;
-    background: #000;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
+    position: relative;
+    container-type: inline-size;
 
     .prose-video__media {
-      object-fit: contain;
-      max-block-size: 100%;
+      display: block;
+      block-size: auto;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      margin-inline: 0;
+    }
+
+    .prose-video__media::cue {
+      color: #fff;
+      background: #000;
+    }
+
+    &:fullscreen {
+      display: grid;
+      place-items: center;
+      background: #000;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+
+      .prose-video__media {
+        object-fit: contain;
+        max-block-size: 100%;
+      }
     }
   }
-}
 
-[data-theme="dark"] .prose-video {
-  --video-hover-foreground: var(--global-alternate-accent-color);
-}
-
-.prose-video__status {
-  color: var(--video-foreground);
-  background: var(--video-panel);
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  padding: 12px;
-  font-size: 0.875rem;
-  max-inline-size: calc(100% - 24px);
-
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-start: 12px;
-
-  .prose-video__status-link {
-    color: var(--video-accent);
+  [data-theme="dark"] :scope {
+    --video-hover-foreground: var(--global-alternate-accent-color);
   }
-}
 
-@media (forced-colors: active) {
   .prose-video__status {
-    color: CanvasText;
-    background: Canvas;
-    border: 1px solid CanvasText;
+    color: var(--video-foreground);
+    background: var(--video-panel);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    padding: 12px;
+    font-size: 0.875rem;
+    max-inline-size: calc(100% - 24px);
+
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+
+    .prose-video__status-link {
+      color: var(--video-accent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .prose-video__status {
+      color: CanvasText;
+      background: Canvas;
+      border: 1px solid CanvasText;
+    }
   }
 }
 </style>

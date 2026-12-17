@@ -63,44 +63,47 @@ const imageMeta = computed(() => getImageMetadata(props.post.heroImage));
 </script>
 
 <style lang="scss">
-.post {
-  overflow: hidden;
+@scope (.post) to (:scope .post) {
+  :scope {
+    overflow: hidden;
 
-  &:has(.post__overflow-content) {
-    overflow: visible;
+    &:has(.post__overflow-content) {
+      overflow: visible;
+    }
   }
-}
 
-.post__header {
-  border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0 0;
-  corner-shape: squircle;
-  margin-inline-start: var(--global-space-fluid--6);
-  margin-block-start: var(--global-space-fluid--6);
-  margin-block-end: var(--global-space-fluid-5);
-  overflow: hidden;
-  inline-size: calc(100% + (2 * var(--global-space-fluid-6)));
+  .post__header {
+    border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0
+      0;
+    corner-shape: squircle;
+    margin-inline-start: var(--global-space-fluid--6);
+    margin-block-start: var(--global-space-fluid--6);
+    margin-block-end: var(--global-space-fluid-5);
+    overflow: hidden;
+    inline-size: calc(100% + (2 * var(--global-space-fluid-6)));
 
-  &:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
-}
 
-.post__content {
-  --content-video-inline-size: calc(100% + (2 * var(--global-space-fluid-6)));
-  --content-video-margin-inline: var(--global-space-fluid--6);
-}
+  .post__content {
+    --content-video-inline-size: calc(100% + (2 * var(--global-space-fluid-6)));
+    --content-video-margin-inline: var(--global-space-fluid--6);
+  }
 
-.post__footer {
-  display: grid;
-  gap: var(--global-space-fixed-3);
-  justify-items: start;
+  .post__footer {
+    display: grid;
+    gap: var(--global-space-fixed-3);
+    justify-items: start;
 
-  margin-block-start: var(--global-space-fixed-6);
-}
+    margin-block-start: var(--global-space-fixed-6);
+  }
 
-.post__footer__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--global-space-fixed-3);
+  .post__footer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--global-space-fixed-3);
+  }
 }
 </style>

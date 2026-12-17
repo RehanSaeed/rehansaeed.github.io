@@ -17,8 +17,10 @@ defineOptions({ name: "u-search-button" });
 </script>
 
 <style lang="scss">
-.search-button {
-  display: block;
-  font-size: var(--global-font-size-4);
+@scope (.search-button) to (:scope .search-button) {
+  :scope {
+    display: block;
+    font-size: var(--global-font-size-4);
+  }
 }
 </style>

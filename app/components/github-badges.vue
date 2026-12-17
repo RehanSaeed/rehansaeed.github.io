@@ -37,20 +37,22 @@ const watchersAlt = `GitHub watch subscriptions across my ${watchers.repositorie
 </script>
 
 <style lang="scss">
-.github-badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--global-space-fixed-4);
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+@scope (.github-badges) to (:scope .github-badges) {
+  :scope {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--global-space-fixed-4);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-.github-badges__item {
-  display: grid;
-  margin: 0;
+  .github-badges__item {
+    display: grid;
+    margin: 0;
+  }
 }
 </style>

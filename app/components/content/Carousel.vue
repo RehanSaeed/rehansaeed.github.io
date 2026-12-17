@@ -373,141 +373,133 @@ onBeforeUnmount(() => {
 <style lang="scss">
 @use "~/assets/style/abstracts/visually-hidden";
 
-.carousel {
-  container-type: inline-size;
-  margin-block: var(--global-space-fixed-5);
-}
-
-.carousel__viewport {
-  --carousel-slide-size: calc(100cqi + (2 * var(--global-space-fluid-6)));
-
-  position: relative;
-  isolation: isolate;
-  inline-size: 100vw;
-  margin-inline: calc(50% - 50vw);
-}
-
-.carousel__track {
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--carousel-slide-size);
-  align-items: start;
-  gap: var(--global-space-fixed-3);
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  list-style: none;
-  margin: 0;
-  padding-block: var(--global-space-fixed-2);
-  padding-inline: calc((100vw - var(--carousel-slide-size)) / 2);
-
-  &::-webkit-scrollbar {
-    display: none;
+@scope (.carousel) to (:scope .carousel) {
+  :scope {
+    container-type: inline-size;
+    margin-block: var(--global-space-fixed-5);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--global-accent-color);
-    outline-offset: -2px;
+  .carousel__viewport {
+    --carousel-slide-size: calc(100cqi + (2 * var(--global-space-fluid-6)));
+
+    position: relative;
+    isolation: isolate;
+    inline-size: 100vw;
+    margin-inline: calc(50% - 50vw);
   }
-}
 
-.carousel__track .prose-image__image {
-  cursor: grab;
-}
+  .carousel__track {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--carousel-slide-size);
+    align-items: start;
+    gap: var(--global-space-fixed-3);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+    margin: 0;
+    padding-block: var(--global-space-fixed-2);
+    padding-inline: calc((100vw - var(--carousel-slide-size)) / 2);
 
-// Native snapping can settle a scripted pointer move before the gesture ends.
-.carousel--interactive .carousel__track {
-  scroll-snap-type: none;
-  touch-action: pan-y pinch-zoom;
-}
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
-.carousel__track--dragging {
-  scroll-snap-type: none;
-  user-select: none;
-
-  .prose-image__image {
-    cursor: grabbing;
+    &:focus-visible {
+      outline: 2px solid var(--global-accent-color);
+      outline-offset: -2px;
+    }
   }
-}
 
-@scope (.carousel__track) to (.carousel__track) {
-  :scope .prose-image__image {
+  .carousel__track .prose-image__image {
     cursor: grab;
   }
-}
 
-@scope (.carousel__track--dragging) to (.carousel__track) {
-  :scope .prose-image__image {
-    cursor: grabbing;
+  // Native snapping can settle a scripted pointer move before the gesture ends.
+  :where(:scope).carousel--interactive .carousel__track {
+    scroll-snap-type: none;
+    touch-action: pan-y pinch-zoom;
   }
-}
 
-.carousel__slide {
-  min-inline-size: 0;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-  margin: 0;
+  .carousel__track--dragging {
+    scroll-snap-type: none;
+    user-select: none;
 
-  > .carousel__media,
-  > .carousel__figure,
-  > .carousel__figure > .carousel__media {
+    .prose-image__image {
+      cursor: grabbing;
+    }
+  }
+
+  .carousel__slide {
+    min-inline-size: 0;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
     margin: 0;
-    max-inline-size: none;
+
+    > .carousel__media,
+    > .carousel__figure,
+    > .carousel__figure > .carousel__media {
+      margin: 0;
+      max-inline-size: none;
+    }
+
+    .carousel__caption {
+      margin-inline: var(--global-space-fluid-6);
+    }
   }
 
-  .carousel__caption {
-    margin-inline: var(--global-space-fluid-6);
-  }
-}
-
-.carousel .carousel__slide .carousel__media {
-  position: relative;
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  min-inline-size: 0;
-  margin-inline: auto;
-}
-
-.carousel .carousel__slide .prose-image {
-  inline-size: 100%;
-  margin-inline: 0;
-}
-
-.carousel__arrows {
-  position: absolute;
-  inset-block: var(--global-space-fixed-2);
-  inset-inline: max(
-    var(--global-space-fixed-3),
-    calc((100% - var(--carousel-slide-size)) / 2 + var(--global-space-fixed-3))
-  );
-  z-index: 20;
-}
-
-.carousel .carousel__pagination {
-  padding-inline: var(--global-space-fixed-3);
-}
-
-.carousel__position {
-  @include visually-hidden.visually-hidden();
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .carousel:hover,
-  .carousel:focus-within {
-    --carousel-arrows-opacity: 1;
-    --carousel-arrows-pointer-events: auto;
+  :scope .carousel__slide .carousel__media {
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    margin-inline: auto;
   }
 
-  .carousel:focus-within {
-    --carousel-arrows-opacity-duration: 0s;
+  :scope .carousel__slide .prose-image {
+    inline-size: 100%;
+    margin-inline: 0;
   }
-}
 
-@media (forced-colors: active) {
-  .carousel__track:focus-visible {
-    outline-color: Highlight;
+  .carousel__arrows {
+    position: absolute;
+    inset-block: var(--global-space-fixed-2);
+    inset-inline: max(
+      var(--global-space-fixed-3),
+      calc(
+        (100% - var(--carousel-slide-size)) / 2 + var(--global-space-fixed-3)
+      )
+    );
+    z-index: 20;
+  }
+
+  :scope .carousel__pagination {
+    padding-inline: var(--global-space-fixed-3);
+  }
+
+  .carousel__position {
+    @include visually-hidden.visually-hidden();
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :scope:hover,
+    :scope:focus-within {
+      --carousel-arrows-opacity: 1;
+      --carousel-arrows-pointer-events: auto;
+    }
+
+    :scope:focus-within {
+      --carousel-arrows-opacity-duration: 0s;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .carousel__track:focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
 </style>

@@ -121,27 +121,29 @@ export default defineComponent({
 });
 </script>
 <style lang="scss">
-.skeleton {
-  background: var(--global-skeleton-dark-color);
-  cursor: progress;
-  overflow: hidden;
-  position: relative;
+@scope (.skeleton) to (:scope .skeleton) {
+  :scope {
+    background: var(--global-skeleton-dark-color);
+    cursor: progress;
+    overflow: hidden;
+    position: relative;
 
-  @media (prefers-reduced-motion: no-preference) {
-    animation: skeleton-animation 2s infinite linear;
-    background: linear-gradient(
-        to right,
-        var(--global-skeleton-light-color) 0%,
-        var(--global-skeleton-dark-color) 30%,
-        var(--global-skeleton-dark-color) 70%,
-        var(--global-skeleton-light-color) 100%
-      )
-      0 0 / 200% 100% var(--global-skeleton-dark-color);
-  }
+    @media (prefers-reduced-motion: no-preference) {
+      animation: skeleton-animation 2s infinite linear;
+      background: linear-gradient(
+          to right,
+          var(--global-skeleton-light-color) 0%,
+          var(--global-skeleton-dark-color) 30%,
+          var(--global-skeleton-dark-color) 70%,
+          var(--global-skeleton-light-color) 100%
+        )
+        0 0 / 200% 100% var(--global-skeleton-dark-color);
+    }
 
-  @keyframes skeleton-animation {
-    100% {
-      background-position: -200% 0;
+    @keyframes skeleton-animation {
+      100% {
+        background-position: -200% 0;
+      }
     }
   }
 }

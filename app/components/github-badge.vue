@@ -30,20 +30,22 @@ defineProps<{
 </script>
 
 <style lang="scss">
-.github-badge {
-  --github-badge-image-height: 30px;
+@scope (.github-badge) to (:scope .github-badge) {
+  :scope {
+    --github-badge-image-height: 30px;
 
-  display: inline-flex;
-  touch-action: manipulation;
+    display: inline-flex;
+    touch-action: manipulation;
 
-  &:focus-visible {
-    outline: var(--global-border-width-2) solid var(--global-accent-color);
-    outline-offset: var(--global-focus-outline-offset);
+    &:focus-visible {
+      outline: var(--global-border-width-2) solid var(--global-accent-color);
+      outline-offset: var(--global-focus-outline-offset);
+    }
   }
-}
 
-.github-badge__image {
-  block-size: var(--github-badge-image-height);
-  inline-size: auto;
+  .github-badge__image {
+    block-size: var(--github-badge-image-height);
+    inline-size: auto;
+  }
 }
 </style>

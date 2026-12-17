@@ -128,49 +128,51 @@ useHead({
 <style lang="scss">
 @use "~/assets/style/abstracts/breakpoints";
 
-.posts {
-  display: grid;
-  gap: 0;
-  grid-template-columns: 1fr;
-}
-
-.posts__author--home {
-  margin-block-start: -3.25rem;
-
-  @include breakpoints.respond-above(xl) {
-    margin-block-start: -2.25rem;
+@scope (.posts) to (:scope .posts) {
+  :scope {
+    display: grid;
+    gap: 0;
+    grid-template-columns: 1fr;
   }
 
-  @media (min-width: 90em) {
-    margin-block-start: -3rem;
+  .posts__author--home {
+    margin-block-start: -3.25rem;
+
+    @include breakpoints.respond-above(xl) {
+      margin-block-start: -2.25rem;
+    }
+
+    @media (min-width: 90em) {
+      margin-block-start: -3rem;
+    }
   }
-}
 
-.posts > .posts__arrows {
-  margin-inline: calc(var(--global-space-main) * -1);
-  margin-block-start: var(--global-space-fixed-1);
-}
+  :scope > .posts__arrows {
+    margin-inline: calc(var(--global-space-main) * -1);
+    margin-block-start: var(--global-space-fixed-1);
+  }
 
-.posts__items {
-  display: grid;
-  gap: var(--global-space-fluid-5);
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(
-      min(var(--global-space-content-min-width), 100%),
-      var(--global-space-content-max-width)
-    )
-  );
-  justify-content: center;
-  margin-block-start: var(--global-space-fixed-5);
-}
+  .posts__items {
+    display: grid;
+    gap: var(--global-space-fluid-5);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(var(--global-space-content-min-width), 100%),
+        var(--global-space-content-max-width)
+      )
+    );
+    justify-content: center;
+    margin-block-start: var(--global-space-fixed-5);
+  }
 
-.posts__items > .post-card {
-  --post-card-image-gap: var(--global-space-fixed-3);
-}
+  .posts__items > .post-card {
+    --post-card-image-gap: var(--global-space-fixed-3);
+  }
 
-.posts__pager {
-  justify-self: center;
-  margin-block-start: var(--global-space-fluid-5);
+  .posts__pager {
+    justify-self: center;
+    margin-block-start: var(--global-space-fluid-5);
+  }
 }
 </style>

@@ -23,18 +23,20 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.thumbnail-logo {
-  background: var(--global-background-color);
-  border-radius: 50%;
-  color: var(--global-accent-color);
-  overflow: hidden;
-  inline-size: 150px;
-  block-size: 150px;
-  z-index: 2;
-}
+@scope (.thumbnail-logo) to (:scope .thumbnail-logo) {
+  :scope {
+    background: var(--global-background-color);
+    border-radius: 50%;
+    color: var(--global-accent-color);
+    overflow: hidden;
+    inline-size: 150px;
+    block-size: 150px;
+    z-index: 2;
+  }
 
-.thumbnail-logo .thumbnail-logo__icon {
-  inline-size: 150px;
-  block-size: 150px;
+  :scope .thumbnail-logo__icon {
+    inline-size: 150px;
+    block-size: 150px;
+  }
 }
 </style>
