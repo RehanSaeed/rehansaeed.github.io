@@ -277,3 +277,67 @@ test("the default ticket does not paint a second rectangular shadow", async ({
   const second = await sharp(after).raw().toBuffer();
   expect(first.equals(second)).toBe(true);
 });
+
+test("comparison aligns the cutouts with the first and between the first two tag rows", async ({
+  page,
+}) => {
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/ticket-comparison/", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+    const cards = page.locator(".ticket-comparison__example .portfolio-card");
+    await expect(cards).toHaveCount(2);
+    const geometry = await cards.evaluateAll((elements) =>
+      elements.map((card) => {
+        const bounds = card.getBoundingClientRect();
+        const rows = [
+          ...new Set(
+            [...card.querySelectorAll(".tags__link")].map((tag) => {
+              const rect = tag.getBoundingClientRect();
+              return rect.top + rect.height / 2 - bounds.top;
+            }),
+          ),
+        ];
+        return {
+          title: card.querySelector(".portfolio-card__title")?.textContent,
+          tags: [...card.querySelectorAll(".tags__link")].map(
+            (tag) => tag.textContent,
+          ),
+          rows,
+          notch:
+            (bounds.height -
+              Number.parseFloat(getComputedStyle(card, "::before").bottom) +
+              Number.parseFloat(getComputedStyle(card, "::after").top)) /
+            2,
+          supported:
+            CSS.supports(
+              "border-shape",
+              "shape(from 0 0, line to 100% 100%, close)",
+            ) &&
+            CSS.supports("anchor-scope", "--card-ticket-tag") &&
+            CSS.supports(
+              "inset-block-start",
+              "anchor(--card-ticket-tag center)",
+            ),
+        };
+      }),
+    );
+    expect(geometry[0]!.title).toEqual(geometry[1]!.title);
+    expect(geometry[0]!.tags).toEqual(geometry[1]!.tags);
+    expect(geometry[0]!.rows).toHaveLength(2);
+    expect(geometry[1]!.rows).toHaveLength(2);
+    expect(
+      geometry[0]!.supported
+        ? Math.abs(geometry[0]!.notch - geometry[0]!.rows[0]!)
+        : 0,
+    ).toBeLessThan(1);
+    expect(
+      geometry[1]!.supported
+        ? Math.abs(
+            geometry[1]!.notch -
+              (geometry[1]!.rows[0]! + geometry[1]!.rows[1]!) / 2,
+          )
+        : 0,
+    ).toBeLessThan(1);
+  }
+});

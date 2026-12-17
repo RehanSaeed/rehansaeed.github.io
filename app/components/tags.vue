@@ -32,7 +32,15 @@ defineProps({
   flex-wrap: wrap;
 }
 
+.tags__link:first-child {
+  anchor-name: --card-ticket-first-tag;
+}
+
 .tags__link:last-child {
   anchor-name: --card-ticket-tag;
+}
+
+.tags__link:only-child {
+  anchor-name: --card-ticket-first-tag, --card-ticket-tag;
 }
 </style>

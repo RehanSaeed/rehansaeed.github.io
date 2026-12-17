@@ -154,7 +154,7 @@ defineProps({
     @supports (anchor-scope: --card-ticket-tag) and
       (inset-block-start: anchor(--card-ticket-tag center)) {
       .card--ticket {
-        anchor-scope: --card-ticket-tag;
+        anchor-scope: --card-ticket-tag, --card-ticket-first-tag;
       }
 
       .card--ticket::before,
@@ -171,9 +171,12 @@ defineProps({
       .card--ticket::before {
         inset-block-start: 0;
         inset-block-end: calc(
-          anchor(
-              --card-ticket-tag center,
-              calc(var(--card-ticket-corner) + 2 * var(--card-ticket-notch))
+          var(
+              --card-ticket-anchor-end,
+              anchor(
+                --card-ticket-tag center,
+                calc(var(--card-ticket-corner) + 2 * var(--card-ticket-notch))
+              )
             ) - var(--global-border-width-1)
         );
         border-shape: shape(
@@ -200,10 +203,14 @@ defineProps({
 
       .card--ticket::after {
         inset-block-start: calc(
-          anchor(
-              --card-ticket-tag center,
-              calc(
-                100% - var(--card-ticket-corner) - 2 * var(--card-ticket-notch)
+          var(
+              --card-ticket-anchor-start,
+              anchor(
+                --card-ticket-tag center,
+                calc(
+                  100% - var(--card-ticket-corner) - 2 *
+                    var(--card-ticket-notch)
+                )
               )
             ) - var(--global-border-width-1)
         );
