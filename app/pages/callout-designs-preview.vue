@@ -145,14 +145,14 @@ const options = [
   {
     id: "tag",
     number: 6,
-    name: "Arrow tag",
-    description: "The whole right edge comes to a point.",
+    name: "Arrow tag — rounded tip",
+    description: "Rounded right corners and a rounded point.",
   },
   {
-    id: "ribbon",
-    number: 12,
-    name: "Ribbon banner",
-    description: "A full-width banner with a V cut in its right end.",
+    id: "tag-sharp",
+    number: 6,
+    name: "Arrow tag — sharp tip",
+    description: "Rounded right corners and a sharp point.",
   },
   {
     id: "tab",
@@ -167,7 +167,7 @@ const options = [
 .callout-gallery {
   --callout-cut: 1rem;
   --callout-cut-double: calc(var(--callout-cut) * 2);
-  --callout-radius: var(--global-border-radius-1);
+  --callout-radius: var(--global-border-radius-2);
   --callout-padding: var(--global-space-fixed-5);
   --callout-border-width: var(--global-border-width-5);
   --callout-border-color: var(--global-info-border-color);
@@ -408,22 +408,13 @@ const options = [
   );
 }
 
-.callout-gallery__sample--tag {
+.callout-gallery__sample--tag,
+.callout-gallery__sample--tag-sharp {
   --callout-shape: polygon(
     0 0,
     calc(100% - var(--callout-cut)) 0,
     100% 50%,
     calc(100% - var(--callout-cut)) 100%,
-    0 100%
-  );
-}
-
-.callout-gallery__sample--ribbon {
-  --callout-shape: polygon(
-    0 0,
-    100% 0,
-    calc(100% - var(--callout-cut)) 50%,
-    100% 100%,
     0 100%
   );
 }
@@ -445,42 +436,47 @@ const options = [
       from 0 0,
       line to calc(100% - var(--callout-cut-double)) 0,
       line to 100% var(--callout-cut-double),
-      line to 100% 100%,
-      line to var(--callout-radius) 100%,
-      curve to 0 calc(100% - var(--callout-radius)) with
-        calc(var(--callout-radius) * 0.2) 100% from origin / 0
-        calc(100% - var(--callout-radius) * 0.2) from origin,
+      line to 100% calc(100% - var(--callout-radius)),
+      curve to calc(100% - var(--callout-radius)) 100% with 100%
+        calc(100% - var(--callout-radius) * 0.2) from origin /
+        calc(100% - var(--callout-radius) * 0.2) 100% from origin,
+      line to 0 100%,
+      close
+    );
+  }
+
+  .callout-gallery__sample--tag,
+  .callout-gallery__sample--tag-sharp {
+    --callout-shape: shape(
+      from 0 0,
+      line to calc(100% - var(--callout-cut) - var(--callout-radius)) 0,
+      curve to calc(100% - var(--callout-cut) * 0.8) 10% with
+        calc(100% - var(--callout-cut) - var(--callout-radius) * 0.2) 0 from
+        origin / calc(100% - var(--callout-cut) * 0.96) 2% from origin,
+      line to calc(100% - var(--callout-cut) * 0.4)
+        calc(50% - min(var(--callout-radius), 20%)),
+      var(--callout-tip),
+      line to calc(100% - var(--callout-cut) * 0.8) 90%,
+      curve to calc(100% - var(--callout-cut) - var(--callout-radius)) 100% with
+        calc(100% - var(--callout-cut) * 0.96) 98% from origin /
+        calc(100% - var(--callout-cut) - var(--callout-radius) * 0.2) 100% from
+        origin,
+      line to 0 100%,
       close
     );
   }
 
   .callout-gallery__sample--tag {
-    --callout-shape: shape(
-      from 0 0,
-      line to calc(100% - var(--callout-cut)) 0,
-      line to calc(100% - var(--callout-cut) * 0.2) 40%,
-      curve to calc(100% - var(--callout-cut) * 0.2) 60% with 100% 50% from
-        origin / 100% 50% from origin,
-      line to calc(100% - var(--callout-cut)) 100%,
-      line to 0 100%,
-      close
-    );
+    --callout-tip: curve to calc(100% - var(--callout-cut) * 0.4)
+      calc(50% + min(var(--callout-radius), 20%)) with 100% 50% from origin /
+      100% 50% from origin;
   }
 
-  .callout-gallery__sample--ribbon {
-    --callout-shape: shape(
-      from 0 0,
-      line to calc(100% - var(--callout-radius)) 0,
-      curve to calc(100% - var(--callout-cut) * 0.16) 8% with
-        calc(100% - var(--callout-radius) * 0.2) 0 from origin / 100% 0 from
-        origin,
-      line to calc(100% - var(--callout-cut)) 50%,
-      line to calc(100% - var(--callout-cut) * 0.16) 92%,
-      curve to calc(100% - var(--callout-radius)) 100% with 100% 100% from
-        origin / calc(100% - var(--callout-radius) * 0.2) 100% from origin,
-      line to 0 100%,
-      close
-    );
+  .callout-gallery__sample--tag-sharp {
+    --callout-tip:
+      line to 100% 50%,
+      line to calc(100% - var(--callout-cut) * 0.4)
+        calc(50% + min(var(--callout-radius), 20%));
   }
 
   .callout-gallery__sample--tab {
