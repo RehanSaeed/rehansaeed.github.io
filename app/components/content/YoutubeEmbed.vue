@@ -6,7 +6,7 @@
           class="youtube-embed__video"
           :src="src"
           :title="`YouTube video: ${src.split('/').pop()}`"
-          allow="autoplay; encrypted-media"
+          allow="autoplay; encrypted-media; picture-in-picture"
           allowfullscreen />
       </div>
     </div>
