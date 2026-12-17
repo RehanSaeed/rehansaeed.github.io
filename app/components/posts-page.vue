@@ -6,15 +6,10 @@
     <div class="posts__items">
       <u-post-card
         data-view-transition-source
-        :key="posts[0]!.id"
-        :post="posts[0]!"
-        priority />
-      <u-card-shape-picker class="posts__shape-picker" />
-      <u-post-card
-        data-view-transition-source
-        v-for="post of remainingPosts"
+        v-for="(post, index) of posts"
         :key="post.id"
-        :post="post" />
+        :post="post"
+        :priority="index === 0" />
     </div>
 
     <u-pager class="posts__pager" :page-info="pageInfo" />
@@ -70,7 +65,6 @@ if (!data.value?.posts.length || props.page > totalPages) {
 }
 
 const posts = computed(() => data.value!.posts);
-const remainingPosts = computed(() => posts.value.slice(1));
 const pageInfo = {
   totalPages,
   currentPage: props.page,
@@ -169,10 +163,6 @@ useHead({
   );
   justify-content: center;
   margin-block-start: var(--global-space-fixed-5);
-}
-
-.posts__shape-picker {
-  grid-column: 1 / -1;
 }
 
 .posts__items > .post-card {

@@ -238,6 +238,13 @@ test("ticket cards without tags keep a visible fallback notch", async ({
   page,
 }) => {
   await page.goto("/tag/microsoft/", { waitUntil: "domcontentloaded" });
+  const cards = page.locator(".post-card");
+  await expect(cards).not.toHaveCount(0);
+  expect(
+    await cards.evaluateAll((elements) =>
+      elements.every((element) => element.classList.contains("card--ticket")),
+    ),
+  ).toBe(true);
   const card = page.locator(".post-card").first();
   await expect(card.locator(".tags__link")).toHaveCount(0);
   const shape = await card.evaluate((element) => ({
@@ -252,129 +259,6 @@ test("ticket cards without tags keep a visible fallback notch", async ({
   }));
   expect(shape.value.includes("shape(")).toBe(shape.supported);
   expect(shape.supported || shape.clip.includes("polygon(")).toBe(true);
-});
-
-test("the card shape picker offers 51 distinct rendered shapes", async ({
-  page,
-}) => {
-  await page.goto("/tag/microsoft/");
-  await waitForHydration(page);
-  const picker = page.getByLabel("Try a card shape");
-  const options = await picker
-    .locator("option")
-    .evaluateAll((elements) =>
-      elements.map((element) => (element as HTMLOptionElement).value),
-    );
-  expect(options).toHaveLength(51);
-  expect(options.slice(0, 2)).toEqual(["ticket", "ticket-interlocking"]);
-  const card = page.locator(".post-card").first();
-  const shapes = new Set<string>();
-
-  for (const option of options) {
-    await picker.selectOption(option);
-    const shape = await card.evaluate((element) => {
-      const style = getComputedStyle(element, "::after");
-      return `${style.getPropertyValue("border-shape")}|${style.clipPath}`;
-    });
-    shapes.add(shape);
-  }
-  expect(shapes.size).toBe(51);
-});
-
-test("interlocking tickets have matching edges and rounded corners", async ({
-  page,
-}) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/tag/microsoft/");
-  await waitForHydration(page);
-  await page.getByLabel("Try a card shape").selectOption("ticket-interlocking");
-  await page.addStyleTag({
-    content: `
-      .card::before, .card::after { box-shadow: none !important; }
-      .card__ticket-shadow { filter: none !important; }
-    `,
-  });
-  const cards = page.locator(".post-card");
-  await expect(cards).toHaveCount(2);
-  const edges = [];
-  for (const card of [cards.first(), cards.last()]) {
-    const screenshot = await card.screenshot({ animations: "disabled" });
-    const { data, info } = await sharp(screenshot)
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const pixel = (x: number, y: number) => {
-      const start = (y * info.width + x) * 3;
-      return [...data.subarray(start, start + 3)];
-    };
-    const centre = Math.floor(info.width / 2);
-    const side = Math.floor(info.width * 0.05);
-    edges.push({
-      topCorner: pixel(1, 1),
-      topCentre: pixel(centre, 2),
-      topSide: pixel(side, 2),
-      bottomCorner: pixel(1, info.height - 2),
-      bottomCentre: pixel(centre, info.height - 3),
-      bottomSide: pixel(side, info.height - 3),
-    });
-  }
-  expect(edges[0]!.topCentre).toEqual(edges[0]!.topSide);
-  expect(edges[0]!.topCorner).not.toEqual(edges[0]!.topCentre);
-  expect(edges[0]!.bottomCentre).not.toEqual(edges[0]!.bottomSide);
-  expect(edges[1]!.topCentre).not.toEqual(edges[1]!.topSide);
-  expect(edges[1]!.bottomCentre).toEqual(edges[1]!.bottomSide);
-  expect(edges[1]!.bottomCorner).not.toEqual(edges[1]!.bottomCentre);
-});
-
-test("shape preview shadows follow the card instead of its rectangular bounds", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto("/portfolio/");
-  await waitForHydration(page);
-  await page.addStyleTag({
-    content: `
-      :root { --global-shadow-color: black; }
-      .card--ticket.card--shape-preview > .card__ticket-shadow {
-        border-shape: none !important;
-        transition: none !important;
-      }
-    `,
-  });
-  await page.getByLabel("Try a card shape").selectOption("bevel");
-  const card = page.locator(".portfolio-card").first();
-  await expect(card).toHaveClass(/card--shape-bevel/);
-  await card.scrollIntoViewIfNeeded();
-  await page.evaluate(() => {
-    window.scrollBy(0, 300);
-  });
-  const box = await card.boundingBox();
-  expect(box).not.toBeNull();
-  const shadow = card.locator(".card__ticket-shadow");
-  const before = await page.screenshot();
-  await shadow.evaluate((element) => {
-    element.style.visibility = "hidden";
-  });
-  const after = await page.screenshot();
-  const { data: first, info } = await sharp(before)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const second = await sharp(after).removeAlpha().raw().toBuffer();
-  const difference = (fraction: number) => {
-    const scale = info.width / 1440;
-    const y = Math.floor((box!.y + box!.height * fraction) * scale);
-    const x = Math.floor(box!.x * scale) - 4;
-    const start = (y * info.width + x) * 3;
-    return first
-      .subarray(start, start + 12)
-      .reduce(
-        (sum, value, index) => sum + Math.abs(value - second[start + index]!),
-        0,
-      );
-  };
-  expect(difference(0.98)).toBeLessThan(3);
-  expect(difference(0.5)).toBeGreaterThan(10);
 });
 
 test("the default ticket does not paint a second rectangular shadow", async ({
@@ -392,59 +276,4 @@ test("the default ticket does not paint a second rectangular shadow", async ({
   const first = await sharp(before).raw().toBuffer();
   const second = await sharp(after).raw().toBuffer();
   expect(first.equals(second)).toBe(true);
-});
-
-for (const [path, selector] of [
-  ["/", "post-card"],
-  ["/portfolio/", "portfolio-card"],
-  ["/tag/microsoft/", "post-card"],
-] as const) {
-  test(`shape picker changes all listing cards on ${path}`, async ({
-    page,
-  }) => {
-    await page.goto(path);
-    await waitForHydration(page);
-    const picker = page.getByLabel("Try a card shape");
-    const cards = page.locator(`.${selector}`);
-    await picker.selectOption("tag-left");
-    await expect(cards.first()).toHaveClass(/card--shape-tag-left/);
-    expect(
-      await cards.evaluateAll((elements) =>
-        elements.every((element) =>
-          element.classList.contains("card--shape-tag-left"),
-        ),
-      ),
-    ).toBe(true);
-
-    const title = cards.first().locator(`.${selector}__title a`);
-    await title.focus();
-    await expect(title).toBeFocused();
-    await expect(title).toHaveAttribute("href", /.+/);
-
-    await page.emulateMedia({ forcedColors: "active" });
-    await expect(
-      page.getByText("Shape previews are hidden in high contrast mode."),
-    ).toBeVisible();
-    await expect
-      .poll(() =>
-        cards
-          .first()
-          .evaluate((element) => getComputedStyle(element, "::after").content),
-      )
-      .toBe("none");
-  });
-}
-
-test("the chosen shape follows client navigation between listings", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await waitForHydration(page);
-  await page.getByLabel("Try a card shape").selectOption("tag-left");
-  await page.locator(".post-card .tags__link").first().click();
-  await expect(page).toHaveURL(/\/tag\//);
-  await expect(page.getByLabel("Try a card shape")).toHaveValue("tag-left");
-  await page.getByRole("link", { name: "Portfolio", exact: true }).click();
-  await expect(page).toHaveURL(/\/portfolio\/$/);
-  await expect(page.getByLabel("Try a card shape")).toHaveValue("tag-left");
 });

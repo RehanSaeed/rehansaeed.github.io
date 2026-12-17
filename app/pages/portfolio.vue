@@ -13,8 +13,6 @@
 
     <u-arrows class="portfolio__arrows" />
 
-    <u-card-shape-picker />
-
     <section
       class="portfolio__section portfolio__microsoft"
       aria-labelledby="portfolio-microsoft">
