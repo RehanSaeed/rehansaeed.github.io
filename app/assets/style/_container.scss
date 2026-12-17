@@ -23,10 +23,10 @@
   }
 
   &.tip {
-    --custom-block-border-color: var(--global-info-border-color);
+    --custom-block-background-color: var(--global-info-background-color);
 
-    background-color: var(--global-info-background-color);
-    border-color: var(--custom-block-border-color);
+    background-color: var(--custom-block-background-color);
+    border-color: var(--global-info-border-color);
     color: var(--global-info-body-color);
 
     .custom-block-title {
@@ -35,10 +35,10 @@
   }
 
   &.warning {
-    --custom-block-border-color: var(--global-warning-border-color);
+    --custom-block-background-color: var(--global-warning-background-color);
 
-    background-color: var(--global-warning-background-color);
-    border-color: var(--custom-block-border-color);
+    background-color: var(--custom-block-background-color);
+    border-color: var(--global-warning-border-color);
     color: var(--global-warning-body-color);
 
     .custom-block-title {
@@ -47,10 +47,10 @@
   }
 
   &.danger {
-    --custom-block-border-color: var(--global-danger-border-color);
+    --custom-block-background-color: var(--global-danger-background-color);
 
-    background-color: var(--global-danger-background-color);
-    border-color: var(--custom-block-border-color);
+    background-color: var(--custom-block-background-color);
+    border-color: var(--global-danger-border-color);
     color: var(--global-danger-body-color);
 
     .custom-block-title {
@@ -58,39 +58,63 @@
     }
   }
 
-  @supports (border-shape: polygon(0 0, 100% 0, 100% 100%)) {
-    &.tip,
-    &.warning,
-    &.danger {
-      position: relative;
-      border-inline-start-color: transparent;
+  @supports (border-shape: shape(from 0 0, line to 100% 0, close)) {
+    @media (forced-colors: none) {
+      &.tip,
+      &.warning,
+      &.danger {
+        --custom-block-cut: 1rem;
+        --custom-block-radius: var(--global-border-radius-2);
 
-      &::before {
-        content: "";
-
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: calc(var(--global-border-width-5) * -1);
-        inline-size: var(--global-border-width-5);
-        border-shape: polygon(
-          0 0,
-          100% var(--global-space-fixed-3),
-          100% calc(100% - var(--global-space-fixed-3)),
-          0 100%
+        position: relative;
+        isolation: isolate;
+        padding-inline-end: calc(
+          var(--global-space-fixed-5) + var(--custom-block-cut)
         );
-        background-color: var(--custom-block-border-color);
-        pointer-events: none;
-      }
-
-      &:dir(rtl)::before {
-        scale: -1 1;
-      }
-
-      @media (forced-colors: active) {
-        border-inline-start-color: var(--custom-block-border-color);
+        background-color: transparent;
 
         &::before {
-          content: none;
+          content: "";
+
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          border-shape: shape(
+            from 0 0,
+            line to
+              calc(100% - var(--custom-block-cut) - var(--custom-block-radius))
+              0,
+            curve to calc(100% - var(--custom-block-cut) * 0.8) 10% with
+              calc(
+                100% - var(--custom-block-cut) - var(--custom-block-radius) *
+                  0.2
+              )
+              0 from origin / calc(100% - var(--custom-block-cut) * 0.96) 2%
+              from origin,
+            line to calc(100% - var(--custom-block-cut) * 0.4)
+              calc(50% - min(var(--custom-block-radius), 20%)),
+            curve to calc(100% - var(--custom-block-cut) * 0.4)
+              calc(50% + min(var(--custom-block-radius), 20%)) with 100% 50%
+              from origin / 100% 50% from origin,
+            line to calc(100% - var(--custom-block-cut) * 0.8) 90%,
+            curve to
+              calc(100% - var(--custom-block-cut) - var(--custom-block-radius))
+              100% with calc(100% - var(--custom-block-cut) * 0.96) 98% from
+              origin /
+              calc(
+                100% - var(--custom-block-cut) - var(--custom-block-radius) *
+                  0.2
+              )
+              100% from origin,
+            line to 0 100%,
+            close
+          );
+          background-color: var(--custom-block-background-color);
+          pointer-events: none;
+        }
+
+        &:dir(rtl)::before {
+          scale: -1 1;
         }
       }
     }
