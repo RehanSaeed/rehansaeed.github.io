@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { usePreferredReducedMotion } from "@vueuse/core";
-import type { CircuitRow } from "~/utils/table-of-contents-geometry";
+import type { ICircuitRow } from "~/utils/table-of-contents-geometry";
 
 const props = defineProps<{
   /** Height of the rendered circuit in CSS pixels. */
@@ -31,7 +31,7 @@ let animation: Animation | undefined;
 let selectedRowId: string | undefined;
 
 const animateToRow = (
-  row: Pick<CircuitRow, "id" | "top" | "bottom"> | undefined,
+  row: Pick<ICircuitRow, "id" | "top" | "bottom"> | undefined,
   force = false,
 ) => {
   if (!row) {

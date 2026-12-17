@@ -1,5 +1,5 @@
 /** A table-of-contents link and its measured circuit position. */
-export interface CircuitRow {
+export interface ICircuitRow {
   /** The link represented by this row. */
   link: HTMLElement;
   /** The heading fragment identifier without its leading hash. */
@@ -12,15 +12,15 @@ export interface CircuitRow {
   x: number;
 }
 
-interface CircuitPoint {
+interface ICircuitPoint {
   x: number;
   y: number;
 }
 
-interface CircuitSegment {
-  start: CircuitPoint;
-  end: CircuitPoint;
-  control?: CircuitPoint;
+interface ICircuitSegment {
+  start: ICircuitPoint;
+  end: ICircuitPoint;
+  control?: ICircuitPoint;
 }
 
 /** Measures table-of-contents links and aligns circuit positions by depth. */
@@ -29,7 +29,7 @@ export const measureRows = (
   rootRect: DOMRect,
   halfStroke: number,
   rtl: boolean,
-): CircuitRow[] => {
+): ICircuitRow[] => {
   const firstBounds = links[0]!.getBoundingClientRect();
   const firstStart = rtl
     ? rootRect.right - firstBounds.right
@@ -51,9 +51,9 @@ export const measureRows = (
 
 /** Creates circuit points that follow the indentation of the measured links. */
 export const circuitPoints = (
-  rows: CircuitRow[],
+  rows: ICircuitRow[],
   bend: number,
-): CircuitPoint[] => {
+): ICircuitPoint[] => {
   const points = [{ x: rows[0]!.x, y: rows[0]!.top }];
   for (const [index, row] of rows.entries()) {
     if (index && rows[index - 1]!.x !== row.x) {
@@ -76,16 +76,16 @@ export const circuitPoints = (
 };
 
 /** Builds the circuit SVG path and its segments for link-highlight geometry. */
-export const createCircuit = (points: CircuitPoint[], radius: number) => {
+export const createCircuit = (points: ICircuitPoint[], radius: number) => {
   let path = `M ${points[0]!.x} ${points[0]!.y}`;
   let cursor = points[0]!;
-  const segments: CircuitSegment[] = [];
-  const lineTo = (end: CircuitPoint) => {
+  const segments: ICircuitSegment[] = [];
+  const lineTo = (end: ICircuitPoint) => {
     path += ` L ${end.x} ${end.y}`;
     segments.push({ start: cursor, end });
     cursor = end;
   };
-  const curveTo = (control: CircuitPoint, end: CircuitPoint) => {
+  const curveTo = (control: ICircuitPoint, end: ICircuitPoint) => {
     path += ` Q ${control.x} ${control.y} ${end.x} ${end.y}`;
     segments.push({ start: cursor, control, end });
     cursor = end;
@@ -114,7 +114,7 @@ export const createCircuit = (points: CircuitPoint[], radius: number) => {
   return { path, segments };
 };
 
-const circuitXAt = (segments: CircuitSegment[], y: number): number => {
+const circuitXAt = (segments: ICircuitSegment[], y: number): number => {
   const segment = segments.find((item) => item.end.y >= y) ?? segments.at(-1)!;
   const { start, end, control } = segment;
   if (!control) {
@@ -147,8 +147,8 @@ const circuitXAt = (segments: CircuitSegment[], y: number): number => {
 
 /** Builds the decorative SVG backgrounds that follow each link's circuit. */
 export const createBackgrounds = (
-  rows: CircuitRow[],
-  segments: CircuitSegment[],
+  rows: ICircuitRow[],
+  segments: ICircuitSegment[],
   rootRect: DOMRect,
   halfStroke: number,
   radius: number,
