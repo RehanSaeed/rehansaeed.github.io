@@ -145,7 +145,7 @@ const refresh = async () => {
     min-inline-size: 0;
   }
 
-  .comments__github {
+  :scope .comments__github {
     flex: none;
     min-inline-size: 0;
     max-inline-size: 100%;
