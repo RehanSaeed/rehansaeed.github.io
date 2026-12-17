@@ -84,10 +84,10 @@ watch(
     padding: 0;
     border: 0;
     pointer-events: none;
+  }
 
-    &--dragging {
-      visibility: hidden;
-    }
+  :where(:scope).carousel-arrows--dragging {
+    visibility: hidden;
   }
 
   .carousel-arrows__legend {

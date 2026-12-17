@@ -162,8 +162,9 @@ export default defineNuxtConfig({
   seo: {
     // Search/filter parameters do not create separate indexable blog pages.
     canonicalQueryWhitelist: [],
-    // Body minification changes Shiki's hydrated style text without updating its Content payload.
-    minify: { build: false, runtime: true },
+    // Body minification changes hydrated Shiki text; runtime CSS minification
+    // removes descendant combinators before :scope in inlined styles.
+    minify: { build: false, runtime: false },
   },
 
   robots: {

@@ -107,7 +107,7 @@ const edited = computed(() =>
     grid-template-areas: "body";
   }
 
-  .comment__avatar {
+  :scope .comment__avatar {
     grid-area: avatar;
     align-self: start;
     margin: 0;

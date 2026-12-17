@@ -59,8 +59,8 @@ defineProps<{
       block-size: 100%;
     }
 
-    :is(h1, h2, h3, h4, h5, h6):hover &,
-    :is(h1, h2, h3, h4, h5, h6):focus &,
+    :scope:hover &,
+    :scope:focus &,
     &:focus {
       color: var(--global-link-color);
       opacity: 1;

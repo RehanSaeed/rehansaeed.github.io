@@ -123,7 +123,7 @@ onMounted(syncAnimation);
 @use "~/assets/style/abstracts/visually-hidden";
 
 @scope (.number-ticker) to (:scope .number-ticker) {
-  :scope {
+  :where(:scope) {
     --number-ticker-font-size-base: 1rem;
     --number-ticker-font-size-min: calc(
       var(--number-ticker-font-size-base) * 0.75
@@ -134,7 +134,9 @@ onMounted(syncAnimation);
     --number-ticker-separator-width: 0.32em;
     --number-ticker-digit-gap: 0.035em;
     --number-ticker-digit-duration: 450ms;
+  }
 
+  :scope {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;

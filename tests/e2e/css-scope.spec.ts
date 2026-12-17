@@ -12,6 +12,9 @@ for (const theme of ["light", "dark"]) {
     page,
   }) => {
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("button", { name: "Open search" }),
+    ).toBeEnabled();
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
       const fixture = document.createElement("section");
@@ -45,6 +48,9 @@ for (const theme of ["light", "dark"]) {
     page,
   }) => {
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+    await expect(
+      page.getByRole("button", { name: "Open search" }),
+    ).toBeEnabled();
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
       const fixture = document.createElement("section");
