@@ -224,9 +224,20 @@ test("Carousel arrows lift together on hover and keyboard focus and settle when 
     });
     for (const control of [previous, next]) {
       const shell = control.locator("..");
-      await control.hover();
-      await expect(control.and(page.locator(":hover"))).toHaveCount(1);
-      await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -2)");
+      await expect
+        .poll(async () => {
+          // A layout shift can move the arrow away from the mouse after hover().
+          if (
+            !(await control.evaluate((element) => element.matches(":hover")))
+          ) {
+            await control.hover();
+          }
+          return control.evaluate((element) => ({
+            hovered: element.matches(":hover"),
+            transform: getComputedStyle(element.parentElement!).transform,
+          }));
+        })
+        .toEqual({ hovered: true, transform: "matrix(1, 0, 0, 1, 0, -2)" });
       await page.mouse.down();
       await expect(control.and(page.locator(":active"))).toHaveCount(1);
       await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
