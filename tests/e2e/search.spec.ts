@@ -282,9 +282,8 @@ test.describe("Search", () => {
   test("Search portfolio", async ({ page }) => {
     await page.goto("/");
     await openSearch(page);
-    await page
-      .getByRole("searchbox", { name: "Search", exact: true })
-      .fill("Schema.NET");
+    const input = page.getByRole("searchbox", { name: "Search", exact: true });
+    await input.fill("Schema.NET");
 
     await expect(page.locator(".search-result__link").first()).toHaveAttribute(
       "href",
@@ -297,6 +296,93 @@ test.describe("Search", () => {
     const count = await page.locator(".search-result").count();
     await expect(page.locator(".nuxt-announcer")).toHaveText(
       `${count} search ${count === 1 ? "result" : "results"}.`,
+    );
+  });
+
+  test("Highlights literal matches and removes them when results are cleared", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await openSearch(page);
+    const input = page.getByRole("searchbox", { name: "Search", exact: true });
+    await input.fill("Schema.NET");
+    await expect(page.locator(".search-result__link").first()).toHaveAttribute(
+      "href",
+      "https://github.com/RehanSaeed/Schema.NET",
+    );
+
+    const matches = await page.evaluate<
+      Array<{ text: string; isTitle: boolean; isDescription: boolean }>
+    >(
+      `Array.from(CSS.highlights.get("search-result-match"), (range) => ({
+        text: range.cloneContents().textContent || "",
+        isTitle: Boolean(range.startContainer.parentElement.closest(".search-result__title")),
+        isDescription: Boolean(range.startContainer.parentElement.closest(".search-result__description"))
+      }))`,
+    );
+    expect(
+      matches.some(
+        (match) => match.text.toLowerCase() === "schema.net" && match.isTitle,
+      ),
+    ).toBe(true);
+    expect(
+      matches.some(
+        (match) =>
+          match.text.toLowerCase() === "schema.net" && match.isDescription,
+      ),
+    ).toBe(true);
+    await expect(page.locator(".search-result__title").first()).toContainText(
+      "Schema.NET",
+    );
+
+    await input.fill("AI");
+    await expect(
+      page
+        .getByRole("dialog", { name: "Search" })
+        .getByRole("link", { name: /AI Gone Rogue/ }),
+    ).toBeVisible();
+    const updatedMatches = await page.evaluate<string[]>(
+      `Array.from(CSS.highlights.get("search-result-match"), (range) =>
+        range.cloneContents().textContent || ""
+      )`,
+    );
+    expect(updatedMatches.some((match) => match.toLowerCase() === "ai")).toBe(
+      true,
+    );
+    expect(
+      updatedMatches.some((match) => match.toLowerCase() === "schema.net"),
+    ).toBe(false);
+
+    await input.fill("zzzznonexistentsearchterm");
+    await expect(page.locator(".search-result")).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate<boolean>(`CSS.highlights.has("search-result-match")`),
+      )
+      .toBe(false);
+  });
+
+  test("Search results remain available when the Custom Highlight API is unavailable", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(globalThis, "Highlight", {
+        configurable: true,
+        value: undefined,
+      });
+    });
+    await page.goto("/");
+    await openSearch(page);
+    await page
+      .getByRole("searchbox", { name: "Search", exact: true })
+      .fill("Schema.NET");
+
+    await expect(page.locator(".search-result__link").first()).toHaveAttribute(
+      "href",
+      "https://github.com/RehanSaeed/Schema.NET",
+    );
+    await expect(page.locator(".search-result__title").first()).toContainText(
+      "Schema.NET",
     );
   });
 
