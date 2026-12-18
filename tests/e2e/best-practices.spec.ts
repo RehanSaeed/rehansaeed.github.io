@@ -195,9 +195,9 @@ test.describe("Nuxt best practices", () => {
       .split(",")
       .map((family) => family.trim().replace(/^["']|["']$/g, ""));
     expect(headingFamilies[0]).toBe("Audiowide");
-    expect(headingFamilies[1]).toBe("Audiowide Fallback: Verdana");
+    expect(headingFamilies[1]).toBe("Audiowide Fallback: Segoe UI");
     expect(headingFamilies.at(-1)).toBe("system-ui");
-    expect(html).toContain("local(Verdana)");
+    expect(headingFamilies).not.toContain("Audiowide Fallback: Verdana");
     expect(html).toContain("local(Segoe UI)");
     expect(html).toContain("local(Helvetica Neue)");
     expect(html).toContain("local(Noto Sans)");
