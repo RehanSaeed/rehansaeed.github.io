@@ -19,24 +19,26 @@
 <style lang="scss">
 @use "~/assets/style/abstracts/breakpoints";
 
-@include breakpoints.respond-above(xl) {
-  .navigation {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: var(--global-z-index-navigation);
+@scope (#app) to (:scope #app) {
+  @include breakpoints.respond-above(xl) {
+    .navigation {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--global-z-index-navigation);
+    }
   }
-}
 
-.main {
-  margin: 0 auto;
-  padding-inline: var(--global-space-main);
+  .main {
+    margin: 0 auto;
+    padding-inline: var(--global-space-main);
 
-  @include breakpoints.respond-below(sm) {
-    padding-inline: 0;
+    @include breakpoints.respond-below(sm) {
+      padding-inline: 0;
+    }
   }
-}
 
-.footer {
-  margin-block-start: var(--global-space-fluid-5);
+  .footer {
+    margin-block-start: var(--global-space-fluid-5);
+  }
 }
 </style>

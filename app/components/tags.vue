@@ -26,9 +26,11 @@ defineProps({
 </script>
 
 <style lang="scss">
-.tags {
-  display: flex;
-  gap: calc(var(--global-space-fixed-4) / 2);
-  flex-wrap: wrap;
+@scope (.tags) to (:scope .tags) {
+  :scope {
+    display: flex;
+    gap: calc(var(--global-space-fixed-4) / 2);
+    flex-wrap: wrap;
+  }
 }
 </style>

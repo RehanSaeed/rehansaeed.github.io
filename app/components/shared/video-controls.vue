@@ -266,247 +266,249 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
-.prose-video__controls {
-  display: grid;
-  color: var(--video-foreground);
-  background: transparent;
-  border: 0;
-  padding-block: 0 8px;
-  padding-inline: 8px;
-  margin: 0;
-  min-inline-size: 0;
-
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 1;
-}
-
-.prose-video__volume-input {
-  appearance: auto;
-  accent-color: var(--video-accent);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 0;
-  inline-size: 100%;
-  min-inline-size: 0;
-  block-size: 44px;
-}
-
-.prose-video__row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0;
-}
-
-.prose-video__playback,
-.prose-video__utilities {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: min(3px, var(--video-control-gap));
-  background: var(--video-panel);
-  border-radius: 999px;
-}
-
-.prose-video__button {
-  &--active {
-    box-shadow: inset 0 -3px currentColor;
-  }
-}
-
-.prose-video__button.button--icon {
-  background-clip: content-box;
-  font-size: 20px;
-  padding: 4px;
-}
-
-.prose-video__controls :focus-visible {
-  outline: var(--global-border-width-2) solid var(--video-accent);
-  outline-offset: var(--global-focus-outline-offset);
-}
-
-.prose-video__volume {
-  display: grid;
-  align-items: center;
-  inline-size: 72px;
-  margin-block: 0;
-  margin-inline: 0;
-}
-
-.prose-video__time {
-  font-family: var(--global-font-family-monospace);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  padding-inline: 12px 16px;
-}
-
-.prose-video__spacer {
-  min-inline-size: 0;
-}
-
-.prose-video__disclosure {
-  position: static;
-}
-
-.prose-video__summary {
-  list-style: none;
-
-  &::marker,
-  &::-webkit-details-marker {
-    display: none;
-  }
-}
-
-.prose-video__summary.button.button--icon.prose-video__summary--pressed:not(
-    :disabled
-  ) {
-  color: var(--button-icon-active-color);
-  background-color: var(--button-icon-active-background);
-}
-
-.prose-video__menu {
-  display: grid;
-  gap: 0;
-  background: var(--video-panel);
-  border: 0;
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  padding: 5px;
-  margin: 0;
-  inline-size: max-content;
-  min-inline-size: 0;
-  max-inline-size: calc(100% - 16px);
-  max-block-size: min(280px, 40cqw, 60vh);
-  overflow-y: auto;
-  position: absolute;
-  inset-inline-end: 8px;
-  inset-block-end: calc(100% + 12px);
-  z-index: 2;
-}
-
-.prose-video__menu-button {
-  color: var(--video-foreground);
-  background: transparent;
-  border: 0;
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  font: inherit;
-  text-align: start;
-  padding: 8px 16px;
-  min-inline-size: 88px;
-  min-block-size: 44px;
-  inline-size: 100%;
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-
-  &:is(:hover, :focus-visible):not(:disabled) {
-    color: var(--video-hover-foreground);
-    background-color: var(--button-icon-hover-background);
-  }
-
-  &:active:not(:disabled) {
-    color: var(--button-icon-active-color);
-    background-color: var(--button-icon-active-background);
-  }
-}
-
-.prose-video__visually-hidden {
-  position: absolute;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.prose-video--idle .prose-video__controls {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.prose-video--idle:focus-within .prose-video__controls {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@container (max-width: 600px) {
-  .prose-video__volume {
-    display: none;
-  }
-
-  .prose-video__time {
-    font-size: 0.6875rem;
-    padding-inline: 8px 8px;
-  }
-}
-
-@container (max-width: 420px) {
-  .prose-video__duration {
-    display: none;
-  }
-}
-
-@container (max-width: 340px) {
+@scope (.prose-video) to (:scope .prose-video) {
   .prose-video__controls {
-    --video-control-gap: 0px;
+    display: grid;
+    color: var(--video-foreground);
+    background: transparent;
+    border: 0;
+    padding-block: 0 8px;
+    padding-inline: 8px;
+    margin: 0;
+    min-inline-size: 0;
+
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1;
   }
 
-  .prose-video__time {
-    padding-inline-start: 4px;
+  .prose-video__volume-input {
+    appearance: auto;
+    accent-color: var(--video-accent);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 44px;
   }
-}
 
-@media (forced-colors: active) {
-  .prose-video__summary.button.button--icon.prose-video__summary--pressed:not(
-      :disabled
-    ) {
-    color: ButtonFace;
-    background-color: ButtonText;
-    border-color: ButtonText;
-  }
-
-  .prose-video__menu {
-    color: CanvasText;
-    background: Canvas;
-    border: 1px solid CanvasText;
+  .prose-video__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0;
   }
 
   .prose-video__playback,
   .prose-video__utilities {
-    color: CanvasText;
-    background: Canvas;
-    outline: 1px solid CanvasText;
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: min(3px, var(--video-control-gap));
+    background: var(--video-panel);
+    border-radius: 999px;
   }
 
-  .prose-video__button,
+  .prose-video__button {
+    &--active {
+      box-shadow: inset 0 -3px currentColor;
+    }
+  }
+
+  :scope .prose-video__button.button--icon {
+    background-clip: content-box;
+    font-size: 20px;
+    padding: 4px;
+  }
+
+  .prose-video__controls :focus-visible {
+    outline: var(--global-border-width-2) solid var(--video-accent);
+    outline-offset: var(--global-focus-outline-offset);
+  }
+
+  .prose-video__volume {
+    display: grid;
+    align-items: center;
+    inline-size: 72px;
+    margin-block: 0;
+    margin-inline: 0;
+  }
+
+  .prose-video__time {
+    font-family: var(--global-font-family-monospace);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    padding-inline: 12px 16px;
+  }
+
+  .prose-video__spacer {
+    min-inline-size: 0;
+  }
+
+  .prose-video__disclosure {
+    position: static;
+  }
+
+  .prose-video__summary {
+    list-style: none;
+
+    &::marker,
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .prose-video__summary.button.button--icon.prose-video__summary--pressed:not(
+      :disabled
+    ) {
+    color: var(--button-icon-active-color);
+    background-color: var(--button-icon-active-background);
+  }
+
+  .prose-video__menu {
+    display: grid;
+    gap: 0;
+    background: var(--video-panel);
+    border: 0;
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    padding: 5px;
+    margin: 0;
+    inline-size: max-content;
+    min-inline-size: 0;
+    max-inline-size: calc(100% - 16px);
+    max-block-size: min(280px, 40cqw, 60vh);
+    overflow-y: auto;
+    position: absolute;
+    inset-inline-end: 8px;
+    inset-block-end: calc(100% + 12px);
+    z-index: 2;
+  }
+
   .prose-video__menu-button {
-    color: ButtonText;
-    background: ButtonFace;
-    border: 1px solid ButtonText;
+    color: var(--video-foreground);
+    background: transparent;
+    border: 0;
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    font: inherit;
+    text-align: start;
+    padding: 8px 16px;
+    min-inline-size: 88px;
+    min-block-size: 44px;
+    inline-size: 100%;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
 
     &:is(:hover, :focus-visible):not(:disabled) {
-      color: HighlightText;
-      background: Highlight;
+      color: var(--video-hover-foreground);
+      background-color: var(--button-icon-hover-background);
     }
 
     &:active:not(:disabled) {
+      color: var(--button-icon-active-color);
+      background-color: var(--button-icon-active-background);
+    }
+  }
+
+  .prose-video__visually-hidden {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  :where(:scope).prose-video--idle .prose-video__controls {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :where(:scope).prose-video--idle:focus-within .prose-video__controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @container (max-width: 600px) {
+    .prose-video__volume {
+      display: none;
+    }
+
+    .prose-video__time {
+      font-size: 0.6875rem;
+      padding-inline: 8px 8px;
+    }
+  }
+
+  @container (max-width: 420px) {
+    .prose-video__duration {
+      display: none;
+    }
+  }
+
+  @container (max-width: 340px) {
+    .prose-video__controls {
+      --video-control-gap: 0px;
+    }
+
+    .prose-video__time {
+      padding-inline-start: 4px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .prose-video__summary.button.button--icon.prose-video__summary--pressed:not(
+        :disabled
+      ) {
       color: ButtonFace;
       background-color: ButtonText;
       border-color: ButtonText;
     }
-  }
 
-  .prose-video__button[aria-pressed="true"],
-  .prose-video__button--active {
-    border-block-end: 3px solid Highlight;
-  }
+    .prose-video__menu {
+      color: CanvasText;
+      background: Canvas;
+      border: 1px solid CanvasText;
+    }
 
-  .prose-video__controls :focus-visible {
-    outline-color: Highlight;
+    .prose-video__playback,
+    .prose-video__utilities {
+      color: CanvasText;
+      background: Canvas;
+      outline: 1px solid CanvasText;
+    }
+
+    .prose-video__button,
+    .prose-video__menu-button {
+      color: ButtonText;
+      background: ButtonFace;
+      border: 1px solid ButtonText;
+
+      &:is(:hover, :focus-visible):not(:disabled) {
+        color: HighlightText;
+        background: Highlight;
+      }
+
+      &:active:not(:disabled) {
+        color: ButtonFace;
+        background-color: ButtonText;
+        border-color: ButtonText;
+      }
+    }
+
+    .prose-video__button[aria-pressed="true"],
+    .prose-video__button--active {
+      border-block-end: 3px solid Highlight;
+    }
+
+    .prose-video__controls :focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
 </style>

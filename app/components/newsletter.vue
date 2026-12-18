@@ -48,54 +48,56 @@ const metadata = useAppConfig().site;
 <style lang="scss">
 @use "~/assets/style/abstracts/breakpoints";
 
-.newsletter {
-  content-visibility: auto;
-  contain-intrinsic-size: 354px;
-}
-
-.newsletter__form {
-  display: grid;
-  gap: var(--global-space-fluid-3);
-  grid-template-areas:
-    "title title title title"
-    "label label label label"
-    ". input button .";
-  grid-template-columns: 1fr auto auto 1fr;
-
-  @include breakpoints.respond-below(md) {
-    grid-template-areas:
-      "title title title"
-      "label label label"
-      ". input ."
-      ". button .";
-    grid-template-columns: 1fr auto 1fr;
+@scope (.newsletter) to (:scope .newsletter) {
+  :scope {
+    content-visibility: auto;
+    contain-intrinsic-size: 354px;
   }
-}
 
-.newsletter__title {
-  grid-area: title;
-  margin-block-start: 0;
-  text-align: center;
-}
+  .newsletter__form {
+    display: grid;
+    gap: var(--global-space-fluid-3);
+    grid-template-areas:
+      "title title title title"
+      "label label label label"
+      ". input button .";
+    grid-template-columns: 1fr auto auto 1fr;
 
-.newsletter__label {
-  grid-area: label;
-  justify-self: center;
-  margin-block-end: var(--global-space-fixed-4);
-  text-align: center;
-}
+    @include breakpoints.respond-below(md) {
+      grid-template-areas:
+        "title title title"
+        "label label label"
+        ". input ."
+        ". button .";
+      grid-template-columns: 1fr auto 1fr;
+    }
+  }
 
-.newsletter__input {
-  grid-area: input;
-}
+  .newsletter__title {
+    grid-area: title;
+    margin-block-start: 0;
+    text-align: center;
+  }
 
-.newsletter__button {
-  grid-area: button;
-}
+  .newsletter__label {
+    grid-area: label;
+    justify-self: center;
+    margin-block-end: var(--global-space-fixed-4);
+    text-align: center;
+  }
 
-@media print {
-  .newsletter {
-    display: none;
+  .newsletter__input {
+    grid-area: input;
+  }
+
+  .newsletter__button {
+    grid-area: button;
+  }
+
+  @media print {
+    :scope {
+      display: none;
+    }
   }
 }
 </style>

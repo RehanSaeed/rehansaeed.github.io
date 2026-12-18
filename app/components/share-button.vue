@@ -118,9 +118,11 @@ const onClick = () => {
 </script>
 
 <style lang="scss">
-.share-dialogue__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--global-space-fixed-3);
+@scope (.share-dialogue) to (:scope .share-dialogue) {
+  .share-dialogue__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--global-space-fixed-3);
+  }
 }
 </style>

@@ -47,41 +47,43 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.portfolio-statistics {
-  --portfolio-statistics-font-size-min: 16px;
+@scope (.portfolio-statistics) to (:scope .portfolio-statistics) {
+  :scope {
+    --portfolio-statistics-font-size-min: 16px;
 
-  display: grid;
-  min-inline-size: 0;
-  inline-size: 100%;
-  justify-items: center;
-  gap: var(--global-space-fixed-4);
-  text-align: center;
-}
-
-.portfolio-statistics__totals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(
-    calc(var(--global-space-fixed-4) / 2),
-    2vw,
-    calc(var(--global-space-fixed-4) * 2)
-  );
-  inline-size: 100%;
-  max-inline-size: var(--global-space-card-max-width);
-  min-inline-size: 0;
-  font-size: max(
-    var(--portfolio-statistics-font-size-min),
-    var(--global-font-size-1)
-  );
-}
-
-.portfolio-statistics--borderless {
-  .number-ticker {
-    border: 0;
-    background: none;
+    display: grid;
+    min-inline-size: 0;
+    inline-size: 100%;
+    justify-items: center;
+    gap: var(--global-space-fixed-4);
+    text-align: center;
   }
-  .number-ticker__label {
-    min-block-size: 0;
+
+  .portfolio-statistics__totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(
+      calc(var(--global-space-fixed-4) / 2),
+      2vw,
+      calc(var(--global-space-fixed-4) * 2)
+    );
+    inline-size: 100%;
+    max-inline-size: var(--global-space-card-max-width);
+    min-inline-size: 0;
+    font-size: max(
+      var(--portfolio-statistics-font-size-min),
+      var(--global-font-size-1)
+    );
+  }
+
+  :where(:scope).portfolio-statistics--borderless {
+    .number-ticker {
+      border: 0;
+      background: none;
+    }
+    .number-ticker__label {
+      min-block-size: 0;
+    }
   }
 }
 </style>

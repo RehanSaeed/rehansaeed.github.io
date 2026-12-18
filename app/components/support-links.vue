@@ -48,11 +48,13 @@ const metadata = useAppConfig().site;
 </script>
 
 <style lang="scss">
-.support-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--global-space-fixed-4);
-  justify-content: center;
+@scope (.support-links) to (:scope .support-links) {
+  :scope {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--global-space-fixed-4);
+    justify-content: center;
+  }
 }
 </style>

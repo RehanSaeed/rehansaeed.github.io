@@ -37,30 +37,32 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.thumbnail {
-  display: grid;
-  grid-template-areas: "content";
+@scope (.thumbnail) to (:scope .thumbnail) {
+  :scope {
+    display: grid;
+    grid-template-areas: "content";
 
-  background-repeat: no-repeat;
-  background-size: cover;
-  overflow: hidden;
-  padding: var(--global-space-fluid-6);
-  position: relative;
-  inline-size: 1920px;
-  block-size: 1080px;
-}
-.thumbnail--background-light {
-  background-color: var(--global-content-background-color);
-}
-.thumbnail--background-dark {
-  background-color: var(--global-body-color);
-}
+    background-repeat: no-repeat;
+    background-size: cover;
+    overflow: hidden;
+    padding: var(--global-space-fluid-6);
+    position: relative;
+    inline-size: 1920px;
+    block-size: 1080px;
+  }
+  :where(:scope).thumbnail--background-light {
+    background-color: var(--global-content-background-color);
+  }
+  :where(:scope).thumbnail--background-dark {
+    background-color: var(--global-body-color);
+  }
 
-.thumbnail__logo,
-.thumbnail__title,
-.thumbnail__image1,
-.thumbnail__image2,
-.thumbnail__image3 {
-  grid-area: content;
+  .thumbnail__logo,
+  .thumbnail__title,
+  .thumbnail__image1,
+  .thumbnail__image2,
+  .thumbnail__image3 {
+    grid-area: content;
+  }
 }
 </style>

@@ -384,120 +384,122 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
 </script>
 
 <style lang="scss">
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--global-space-fluid-5);
-  justify-items: center;
-}
-
-.about__title {
-  text-align: center;
-}
-
-.about__arrows {
-  justify-self: normal;
-  margin-inline: calc(var(--global-space-main) * -1);
-}
-
-.about__container {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  justify-items: center;
-  // Avoid a speculative transform layer around the WebGL map.
-  will-change: auto;
-
-  &:last-child {
-    margin-block-end: 0;
+@scope (.about) to (:scope .about) {
+  :scope {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--global-space-fluid-5);
+    justify-items: center;
   }
-}
 
-.about__portrait {
-  inline-size: 320px;
-}
+  .about__title {
+    text-align: center;
+  }
 
-.about__image {
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  display: block;
-  max-inline-size: 320px;
-}
+  .about__arrows {
+    justify-self: normal;
+    margin-inline: calc(var(--global-space-main) * -1);
+  }
 
-.about__social-links {
-  margin-block-end: var(--global-space-fluid-3);
-}
+  .about__container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    justify-items: center;
+    // Avoid a speculative transform layer around the WebGL map.
+    will-change: auto;
 
-.about__statistics {
-  margin-block-end: var(--global-space-fixed-5);
-}
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
 
-.about__youtube-images {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--global-space-fixed-4);
+  .about__portrait {
+    inline-size: 320px;
+  }
 
-  margin-block-end: var(--global-space-fixed-5);
-}
-.about__youtube-image {
-  block-size: 30px;
-  inline-size: auto;
-}
-.about__github-statistics {
-  block-size: 26rem;
-  margin-block-end: var(--global-space-fixed-5);
-}
+  .about__image {
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    display: block;
+    max-inline-size: 320px;
+  }
 
-.about__stack-overflow-image {
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  display: block;
-  margin-block-end: var(--global-space-fixed-5);
-  inline-size: 208px;
-  block-size: 58px;
-}
+  .about__social-links {
+    margin-block-end: var(--global-space-fluid-3);
+  }
 
-.about__mvp-images {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--global-space-fixed-5);
+  .about__statistics {
+    margin-block-end: var(--global-space-fixed-5);
+  }
 
-  margin-block-end: var(--global-space-fixed-5);
-}
-.about__mvp-image {
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  inline-size: 208px;
-  block-size: 84px;
-}
+  .about__youtube-images {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--global-space-fixed-4);
 
-.about__badge-image {
-  inline-size: 150px;
-  block-size: 150px;
-}
-.about__badge-image--wide {
-  inline-size: 175px;
-}
+    margin-block-end: var(--global-space-fixed-5);
+  }
+  .about__youtube-image {
+    block-size: 30px;
+    inline-size: auto;
+  }
+  .about__github-statistics {
+    block-size: 26rem;
+    margin-block-end: var(--global-space-fixed-5);
+  }
 
-.about_awards-images {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--global-space-fixed-5);
+  .about__stack-overflow-image {
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    display: block;
+    margin-block-end: var(--global-space-fixed-5);
+    inline-size: 208px;
+    block-size: 58px;
+  }
 
-  margin-block-end: var(--global-space-fixed-5);
-  max-inline-size: 800px;
-}
-.about__open-uk-honours-image {
-  border: 1px solid var(--global-accent-color);
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  inline-size: 322px;
-  block-size: 99x;
+  .about__mvp-images {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--global-space-fixed-5);
+
+    margin-block-end: var(--global-space-fixed-5);
+  }
+  .about__mvp-image {
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    inline-size: 208px;
+    block-size: 84px;
+  }
+
+  .about__badge-image {
+    inline-size: 150px;
+    block-size: 150px;
+  }
+  .about__badge-image--wide {
+    inline-size: 175px;
+  }
+
+  .about_awards-images {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--global-space-fixed-5);
+
+    margin-block-end: var(--global-space-fixed-5);
+    max-inline-size: 800px;
+  }
+  .about__open-uk-honours-image {
+    border: 1px solid var(--global-accent-color);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    inline-size: 322px;
+    block-size: 99x;
+  }
 }
 </style>

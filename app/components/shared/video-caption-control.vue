@@ -84,16 +84,18 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
-.prose-video__menu:not(.prose-video__menu--speed)
-  .prose-video__menu-button[aria-pressed="true"] {
-  box-shadow: inset 3px 0 currentColor;
-  font-weight: bold;
-}
-
-@media (forced-colors: active) {
+@scope (.prose-video) to (:scope .prose-video) {
   .prose-video__menu:not(.prose-video__menu--speed)
     .prose-video__menu-button[aria-pressed="true"] {
-    border-block-end: 3px solid Highlight;
+    box-shadow: inset 3px 0 currentColor;
+    font-weight: bold;
+  }
+
+  @media (forced-colors: active) {
+    .prose-video__menu:not(.prose-video__menu--speed)
+      .prose-video__menu-button[aria-pressed="true"] {
+      border-block-end: 3px solid Highlight;
+    }
   }
 }
 </style>

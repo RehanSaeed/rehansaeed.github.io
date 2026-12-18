@@ -117,21 +117,23 @@ const openEmail = (event: MouseEvent) => {
 </script>
 
 <style lang="scss">
-.social {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--global-space-fixed-4);
-  justify-content: center;
+@scope (.social) to (:scope .social) {
+  :scope {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--global-space-fixed-4);
+    justify-content: center;
 
-  font-size: var(--global-font-size-7);
-}
+    font-size: var(--global-font-size-7);
+  }
 
-.social .social__link {
-  transition-timing-function: ease;
+  :scope .social__link {
+    transition-timing-function: ease;
 
-  &:hover {
-    transform: scale(1.5);
+    &:hover {
+      transform: scale(1.5);
+    }
   }
 }
 </style>

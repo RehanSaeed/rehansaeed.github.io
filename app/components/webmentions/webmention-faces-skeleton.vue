@@ -54,7 +54,9 @@ useResizeObserver(skeleton, (entries) => {
 </script>
 
 <style lang="scss">
-.webmention-faces-skeleton {
-  block-size: 2.5rem;
+@scope (.webmention-faces-skeleton) to (:scope .webmention-faces-skeleton) {
+  :scope {
+    block-size: 2.5rem;
+  }
 }
 </style>

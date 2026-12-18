@@ -55,17 +55,23 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.thumbnail-image__picture {
-  grid-area: content;
-}
+@scope (.thumbnail-image__picture) to (:scope .thumbnail-image__picture) {
+  :scope {
+    grid-area: content;
+  }
 
-.thumbnail-image {
-  filter: drop-shadow(
-      0 0 var(--global-space-fluid-3) var(--global-background-color)
-    )
-    drop-shadow(0 0 var(--global-space-fluid-3) var(--global-background-color))
-    drop-shadow(0 0 var(--global-space-fluid-3) var(--global-background-color));
-  position: absolute;
-  z-index: 1;
+  .thumbnail-image {
+    filter: drop-shadow(
+        0 0 var(--global-space-fluid-3) var(--global-background-color)
+      )
+      drop-shadow(
+        0 0 var(--global-space-fluid-3) var(--global-background-color)
+      )
+      drop-shadow(
+        0 0 var(--global-space-fluid-3) var(--global-background-color)
+      );
+    position: absolute;
+    z-index: 1;
+  }
 }
 </style>

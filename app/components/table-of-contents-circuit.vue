@@ -98,52 +98,54 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-.table-of-contents-circuit {
-  --table-of-contents-circuit-highlight: var(--global-link-color);
-  --table-of-contents-circuit-track: var(--global-placeholder-color);
+@scope (.table-of-contents-circuit) to (:scope .table-of-contents-circuit) {
+  :scope {
+    --table-of-contents-circuit-highlight: var(--global-link-color);
+    --table-of-contents-circuit-track: var(--global-placeholder-color);
 
-  inline-size: var(--global-space-fixed-5);
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  overflow: visible;
-  pointer-events: none;
-  position: absolute;
+    inline-size: var(--global-space-fixed-5);
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: visible;
+    pointer-events: none;
+    position: absolute;
 
-  &:dir(rtl) {
-    transform: scaleX(-1);
-  }
-}
-
-.table-of-contents-circuit__track,
-.table-of-contents-circuit__marker {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: var(--global-border-width-3);
-}
-
-.table-of-contents-circuit__track {
-  stroke: var(--table-of-contents-circuit-track);
-}
-
-.table-of-contents-circuit__marker {
-  opacity: 0;
-  stroke: var(--table-of-contents-circuit-highlight);
-}
-
-.table-of-contents-circuit__marker--visible {
-  opacity: 1;
-}
-
-@media (forced-colors: active) {
-  .table-of-contents-circuit {
-    --table-of-contents-circuit-highlight: Highlight;
-    --table-of-contents-circuit-track: CanvasText;
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
   }
 
   .table-of-contents-circuit__track,
   .table-of-contents-circuit__marker {
-    forced-color-adjust: none;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--global-border-width-3);
+  }
+
+  .table-of-contents-circuit__track {
+    stroke: var(--table-of-contents-circuit-track);
+  }
+
+  .table-of-contents-circuit__marker {
+    opacity: 0;
+    stroke: var(--table-of-contents-circuit-highlight);
+  }
+
+  .table-of-contents-circuit__marker--visible {
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    :scope {
+      --table-of-contents-circuit-highlight: Highlight;
+      --table-of-contents-circuit-track: CanvasText;
+    }
+
+    .table-of-contents-circuit__track,
+    .table-of-contents-circuit__marker {
+      forced-color-adjust: none;
+    }
   }
 }
 </style>

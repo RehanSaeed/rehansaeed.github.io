@@ -317,151 +317,151 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-.table-of-contents {
-  --table-of-contents-gap: var(--global-border-width-3);
-  --table-of-contents-indent: calc(var(--global-space-fixed-4) * 0.875);
-  --table-of-contents-text-padding: 14px;
+@scope (.table-of-contents) to (:scope .table-of-contents) {
+  :scope {
+    --table-of-contents-gap: var(--global-border-width-3);
+    --table-of-contents-indent: calc(var(--global-space-fixed-4) * 0.875);
+    --table-of-contents-text-padding: 14px;
 
-  margin-block-end: var(--global-space-fixed-5);
-  position: relative;
-}
-
-.table-of-contents__title {
-  margin-block: 0 var(--global-space-fixed-2);
-}
-
-.table-of-contents__content {
-  padding-inline-start: calc(
-    var(--global-border-width-3) + var(--table-of-contents-gap)
-  );
-}
-
-.table-of-contents__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.table-of-contents__list .table-of-contents__list {
-  padding-inline-start: var(--table-of-contents-indent);
-}
-
-.table-of-contents__list .table-of-contents__item {
-  margin-block: 0;
-}
-
-.table-of-contents__link,
-.table-of-contents__link:visited {
-  border-radius: var(--global-border-radius-1);
-  color: var(--global-body-color);
-  corner-shape: squircle;
-  display: block;
-  font-size: var(--global-font-size-1);
-  isolation: isolate;
-  line-height: var(--global-line-height-2);
-  padding-block: var(--global-space-fixed-1);
-  padding-inline: var(--table-of-contents-text-padding)
-    var(--global-space-fixed-2);
-  position: relative;
-  text-decoration: none;
-  transition: opacity var(--global-duration-1) var(--ease-in-out-cubic);
-}
-
-.table-of-contents__link-background {
-  block-size: 100%;
-  border-radius: inherit;
-  corner-shape: inherit;
-  fill: transparent;
-  inline-size: 100%;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  max-inline-size: none;
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-  z-index: -1;
-}
-
-@for $depth from 1 through 5 {
-  .table-of-contents__link-background--depth-#{$depth} {
-    inline-size: calc(100% + #{$depth} * var(--table-of-contents-indent));
-    inset-inline-start: calc(-#{$depth} * var(--table-of-contents-indent));
-  }
-}
-
-.table-of-contents__link-text {
-  display: block;
-  overflow-wrap: anywhere;
-}
-
-.table-of-contents__link:hover,
-.table-of-contents__link:focus-visible {
-  background-color: var(--global-border-color);
-  color: var(--global-link-color);
-  opacity: 1;
-}
-
-.table-of-contents__link:focus-visible {
-  outline: var(--global-border-width-2) solid var(--global-accent-color);
-  outline-offset: var(--global-focus-outline-offset);
-}
-
-.table-of-contents:not(.table-of-contents--adaptive)
-  .table-of-contents__link:active,
-.table-of-contents__link.table-of-contents__link--pressed {
-  background-color: var(--global-accent-color);
-  color: var(--global-content-background-color);
-}
-
-@media (forced-colors: none) {
-  .table-of-contents--adaptive
-    .table-of-contents__link:is(
-      :hover,
-      :focus-visible,
-      .table-of-contents__link--pressed
-    ) {
-    background-color: transparent;
+    margin-block-end: var(--global-space-fixed-5);
+    position: relative;
   }
 
-  .table-of-contents--adaptive
-    .table-of-contents__link:is(:hover, :focus-visible)
-    .table-of-contents__link-background {
-    fill: var(--global-border-color);
+  .table-of-contents__title {
+    margin-block: 0 var(--global-space-fixed-2);
   }
 
-  .table-of-contents--adaptive
-    .table-of-contents__link.table-of-contents__link--pressed
-    .table-of-contents__link-background {
-    fill: var(--global-accent-color);
+  .table-of-contents__content {
+    padding-inline-start: calc(
+      var(--global-border-width-3) + var(--table-of-contents-gap)
+    );
   }
 
-  .table-of-contents--adaptive
-    .table-of-contents__link.table-of-contents__link--pressed
-    .table-of-contents__link-text {
-    background-color: var(--global-accent-color);
+  .table-of-contents__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
-}
 
-@media (forced-colors: active) {
+  .table-of-contents__list .table-of-contents__list {
+    padding-inline-start: var(--table-of-contents-indent);
+  }
+
+  .table-of-contents__list .table-of-contents__item {
+    margin-block: 0;
+  }
+
+  .table-of-contents__link,
+  .table-of-contents__link:visited {
+    border-radius: var(--global-border-radius-1);
+    color: var(--global-body-color);
+    corner-shape: squircle;
+    display: block;
+    font-size: var(--global-font-size-1);
+    isolation: isolate;
+    line-height: var(--global-line-height-2);
+    padding-block: var(--global-space-fixed-1);
+    padding-inline: var(--table-of-contents-text-padding)
+      var(--global-space-fixed-2);
+    position: relative;
+    text-decoration: none;
+    transition: opacity var(--global-duration-1) var(--ease-in-out-cubic);
+  }
+
+  .table-of-contents__link-background {
+    block-size: 100%;
+    border-radius: inherit;
+    corner-shape: inherit;
+    fill: transparent;
+    inline-size: 100%;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    max-inline-size: none;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+
+  @for $depth from 1 through 5 {
+    .table-of-contents__link-background--depth-#{$depth} {
+      inline-size: calc(100% + #{$depth} * var(--table-of-contents-indent));
+      inset-inline-start: calc(-#{$depth} * var(--table-of-contents-indent));
+    }
+  }
+
   .table-of-contents__link-text {
-    background-color: inherit;
-    forced-color-adjust: none;
+    display: block;
+    overflow-wrap: anywhere;
   }
 
   .table-of-contents__link:hover,
   .table-of-contents__link:focus-visible {
-    background-color: Highlight;
-    color: HighlightText;
+    background-color: var(--global-border-color);
+    color: var(--global-link-color);
+    opacity: 1;
   }
 
-  .table-of-contents:not(.table-of-contents--adaptive)
-    .table-of-contents__link:active,
-  .table-of-contents__link.table-of-contents__link--pressed {
-    background-color: CanvasText;
-    color: Canvas;
-    forced-color-adjust: none;
-    outline: var(--global-border-width-2) dashed CanvasText;
+  .table-of-contents__link:focus-visible {
+    outline: var(--global-border-width-2) solid var(--global-accent-color);
     outline-offset: var(--global-focus-outline-offset);
+  }
+
+  :scope:not(.table-of-contents--adaptive) .table-of-contents__link:active,
+  .table-of-contents__link.table-of-contents__link--pressed {
+    background-color: var(--global-accent-color);
+    color: var(--global-content-background-color);
+  }
+
+  @media (forced-colors: none) {
+    :where(:scope).table-of-contents--adaptive
+      .table-of-contents__link:is(
+        :hover,
+        :focus-visible,
+        .table-of-contents__link--pressed
+      ) {
+      background-color: transparent;
+    }
+
+    :where(:scope).table-of-contents--adaptive
+      .table-of-contents__link:is(:hover, :focus-visible)
+      .table-of-contents__link-background {
+      fill: var(--global-border-color);
+    }
+
+    :where(:scope).table-of-contents--adaptive
+      .table-of-contents__link.table-of-contents__link--pressed
+      .table-of-contents__link-background {
+      fill: var(--global-accent-color);
+    }
+
+    :where(:scope).table-of-contents--adaptive
+      .table-of-contents__link.table-of-contents__link--pressed
+      .table-of-contents__link-text {
+      background-color: var(--global-accent-color);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .table-of-contents__link-text {
+      background-color: inherit;
+      forced-color-adjust: none;
+    }
+
+    .table-of-contents__link:hover,
+    .table-of-contents__link:focus-visible {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    :scope:not(.table-of-contents--adaptive) .table-of-contents__link:active,
+    .table-of-contents__link.table-of-contents__link--pressed {
+      background-color: CanvasText;
+      color: Canvas;
+      forced-color-adjust: none;
+      outline: var(--global-border-width-2) dashed CanvasText;
+      outline-offset: var(--global-focus-outline-offset);
+    }
   }
 }
 </style>

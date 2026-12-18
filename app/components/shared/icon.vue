@@ -16,13 +16,15 @@ defineProps<{
 </script>
 
 <style scoped>
-.icon {
-  display: block;
-  inline-size: 1em;
-  block-size: 1em;
-}
+@scope (.icon) to (:scope .icon) {
+  :scope {
+    display: block;
+    inline-size: 1em;
+    block-size: 1em;
+  }
 
-.icon--inline {
-  display: inline;
+  :where(:scope).icon--inline {
+    display: inline;
+  }
 }
 </style>

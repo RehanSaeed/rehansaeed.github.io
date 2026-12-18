@@ -34,33 +34,35 @@ const metadata = useAppConfig().site;
 </script>
 
 <style lang="scss">
-.footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--global-space-fluid-5);
-}
-
-.footer__newsletter {
-  justify-self: center;
-  max-inline-size: 100%;
-}
-
-.footer__text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-block-end: var(--global-space-fluid-5);
-  text-align: center;
-  font-size: var(--global-font-size-1);
-
-  > span {
-    margin: 0 0.35em;
+@scope (.footer) to (:scope .footer) {
+  :scope {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--global-space-fluid-5);
   }
-}
 
-@media print {
-  .footer {
-    display: none;
+  .footer__newsletter {
+    justify-self: center;
+    max-inline-size: 100%;
+  }
+
+  .footer__text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block-end: var(--global-space-fluid-5);
+    text-align: center;
+    font-size: var(--global-font-size-1);
+
+    > span {
+      margin: 0 0.35em;
+    }
+  }
+
+  @media print {
+    :scope {
+      display: none;
+    }
   }
 }
 </style>
