@@ -25,8 +25,11 @@ for (const width of [320, 1280]) {
       await link.scrollIntoViewIfNeeded();
       const state = await callout.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
-        const frame = getComputedStyle(element, "::before");
         const style = getComputedStyle(element);
+        const card = element.closest(".card");
+        if (!card) {
+          throw new Error("Expected article card was not found");
+        }
         return {
           left: bounds.left,
           right: bounds.right,
@@ -36,20 +39,22 @@ for (const width of [320, 1280]) {
             style.borderInlineEndWidth,
             style.borderBlockEndWidth,
           ].map(Number.parseFloat),
-          shape: frame.getPropertyValue("border-shape"),
-          frameContent: frame.content,
-          supportsShape: CSS.supports(
-            "border-shape",
-            "shape(from 0 0, line to 100% 0, close)",
-          ),
+          startRadii: [
+            style.borderStartStartRadius,
+            style.borderEndStartRadius,
+          ],
+          endRadii: [style.borderStartEndRadius, style.borderEndEndRadius],
+          cardRadius: getComputedStyle(card).borderTopRightRadius,
         };
       });
       expect(state.left).toBeGreaterThanOrEqual(0);
       expect(state.right).toBeLessThanOrEqual(width);
       expect(state.accentWidth).toBeGreaterThan(0);
       expect(state.otherBorders).toEqual([0, 0, 0]);
-      expect(state.shape.includes("curve")).toBe(state.supportsShape);
-      expect(state.frameContent === '""').toBe(state.supportsShape);
+      expect(state.startRadii).toEqual(["0px", "0px"]);
+      expect(Number.parseFloat(state.endRadii[0]!)).toBeGreaterThan(0);
+      expect(state.endRadii[0]).toBe(state.endRadii[1]);
+      expect(state.endRadii[0]).toBe(state.cardRadius);
       await expect(link).toBeInViewport();
       await link.click({ trial: true });
       await link.focus();
@@ -58,17 +63,13 @@ for (const width of [320, 1280]) {
 
     await page.emulateMedia({ forcedColors: "active" });
     await expect(link).toBeVisible();
-    const frameContent = await callout.evaluate(
-      (element) => getComputedStyle(element, "::before").content,
-    );
-    expect(["none", "normal"]).toContain(frameContent);
     await expect(callout).toHaveCSS("border-inline-start-style", "solid");
     await link.focus();
     await expect(link).toBeFocused();
   });
 }
 
-test("Callout variants use the selected shape and keep their forced-colour fallback", async ({
+test("Callout variants have rounded end corners and a visible forced-colour border", async ({
   page,
 }) => {
   await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
@@ -78,30 +79,37 @@ test("Callout variants use the selected shape and keep their forced-colour fallb
     await expect(callout).toBeVisible();
     const state = await callout.evaluate((element) => {
       const style = getComputedStyle(element);
-      const surface = getComputedStyle(element, "::before");
       return {
         accent: style.borderInlineStartStyle,
         color: style.borderInlineStartColor,
-        shape: surface.getPropertyValue("border-shape"),
-        supportsShape: CSS.supports(
-          "border-shape",
-          "shape(from 0 0, line to 100% 0, close)",
-        ),
+        startRadii: [style.borderStartStartRadius, style.borderEndStartRadius],
+        endRadii: [style.borderStartEndRadius, style.borderEndEndRadius],
       };
     });
     expect(state.accent).toBe("solid");
     expect(state.color).not.toBe("rgba(0, 0, 0, 0)");
-    expect(state.shape.includes("curve")).toBe(state.supportsShape);
+    expect(state.startRadii).toEqual(["0px", "0px"]);
+    expect(Number.parseFloat(state.endRadii[0]!)).toBeGreaterThan(0);
+    expect(state.endRadii[0]).toBe(state.endRadii[1]);
   }
+
+  const rtl = await page
+    .locator(".custom-block.tip")
+    .first()
+    .evaluate((element) => {
+      element.setAttribute("dir", "rtl");
+      const style = getComputedStyle(element);
+      return {
+        left: style.borderTopLeftRadius,
+        right: style.borderTopRightRadius,
+      };
+    });
+  expect(Number.parseFloat(rtl.left)).toBeGreaterThan(0);
+  expect(rtl.right).toBe("0px");
 
   await page.emulateMedia({ forcedColors: "active" });
   for (const kind of ["tip", "warning", "danger"]) {
     const callout = page.locator(`.custom-block.${kind}`).first();
     await expect(callout).toHaveCSS("border-inline-start-style", "solid");
-    expect(
-      await callout.evaluate(
-        (element) => getComputedStyle(element, "::before").content,
-      ),
-    ).toMatch(/^(none|normal)$/);
   }
 });

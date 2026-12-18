@@ -20,12 +20,13 @@
     padding: var(--global-space-fixed-4) var(--global-space-fixed-5);
     border-inline-start-width: var(--global-border-width-5);
     border-inline-start-style: solid;
+    border-start-end-radius: var(--global-border-radius-2);
+    border-end-end-radius: var(--global-border-radius-2);
+    corner-shape: squircle;
   }
 
   &.tip {
-    --custom-block-background-color: var(--global-info-background-color);
-
-    background-color: var(--custom-block-background-color);
+    background-color: var(--global-info-background-color);
     border-color: var(--global-info-border-color);
     color: var(--global-info-body-color);
 
@@ -35,9 +36,7 @@
   }
 
   &.warning {
-    --custom-block-background-color: var(--global-warning-background-color);
-
-    background-color: var(--custom-block-background-color);
+    background-color: var(--global-warning-background-color);
     border-color: var(--global-warning-border-color);
     color: var(--global-warning-body-color);
 
@@ -47,76 +46,12 @@
   }
 
   &.danger {
-    --custom-block-background-color: var(--global-danger-background-color);
-
-    background-color: var(--custom-block-background-color);
+    background-color: var(--global-danger-background-color);
     border-color: var(--global-danger-border-color);
     color: var(--global-danger-body-color);
 
     .custom-block-title {
       color: var(--global-danger-title-color);
-    }
-  }
-
-  @supports (border-shape: shape(from 0 0, line to 100% 0, close)) {
-    @media (forced-colors: none) {
-      &.tip,
-      &.warning,
-      &.danger {
-        --custom-block-cut: 1rem;
-        --custom-block-radius: var(--global-border-radius-2);
-
-        position: relative;
-        isolation: isolate;
-        padding-inline-end: calc(
-          var(--global-space-fixed-5) + var(--custom-block-cut)
-        );
-        background-color: transparent;
-
-        &::before {
-          content: "";
-
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          border-shape: shape(
-            from 0 0,
-            line to
-              calc(100% - var(--custom-block-cut) - var(--custom-block-radius))
-              0,
-            curve to calc(100% - var(--custom-block-cut) * 0.8) 10% with
-              calc(
-                100% - var(--custom-block-cut) - var(--custom-block-radius) *
-                  0.2
-              )
-              0 from origin / calc(100% - var(--custom-block-cut) * 0.96) 2%
-              from origin,
-            line to calc(100% - var(--custom-block-cut) * 0.4)
-              calc(50% - min(var(--custom-block-radius), 20%)),
-            curve to calc(100% - var(--custom-block-cut) * 0.4)
-              calc(50% + min(var(--custom-block-radius), 20%)) with 100% 50%
-              from origin / 100% 50% from origin,
-            line to calc(100% - var(--custom-block-cut) * 0.8) 90%,
-            curve to
-              calc(100% - var(--custom-block-cut) - var(--custom-block-radius))
-              100% with calc(100% - var(--custom-block-cut) * 0.96) 98% from
-              origin /
-              calc(
-                100% - var(--custom-block-cut) - var(--custom-block-radius) *
-                  0.2
-              )
-              100% from origin,
-            line to 0 100%,
-            close
-          );
-          background-color: var(--custom-block-background-color);
-          pointer-events: none;
-        }
-
-        &:dir(rtl)::before {
-          scale: -1 1;
-        }
-      }
     }
   }
 
