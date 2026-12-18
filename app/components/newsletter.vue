@@ -53,6 +53,23 @@ const metadata = useAppConfig().site;
   contain-intrinsic-size: 354px;
 }
 
+@media (forced-colors: none) {
+  @supports (border-shape: polygon(0 0, 100% 0, 100% 100%)) {
+    .newsletter {
+      --newsletter-bevel: min(4%, var(--global-space-fluid-6) / 2);
+
+      border-shape: polygon(
+        var(--newsletter-bevel) 0,
+        calc(100% - var(--newsletter-bevel)) 0,
+        100% 50%,
+        calc(100% - var(--newsletter-bevel)) 100%,
+        var(--newsletter-bevel) 100%,
+        0 50%
+      );
+    }
+  }
+}
+
 .newsletter__form {
   display: grid;
   gap: var(--global-space-fluid-3);
