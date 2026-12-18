@@ -125,6 +125,7 @@ const close = () => {
   corner-shape: squircle;
   inline-size: 90vw;
   block-size: 90vh;
+  block-size: 90dvb;
 }
 
 .dialog::backdrop {
