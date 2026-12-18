@@ -199,29 +199,47 @@ test("Carousel arrows lift together on hover and keyboard focus and settle when 
   page,
 }) => {
   await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const gallery = page
     .getByRole("region", { name: "Image gallery" })
     .filter({ has: page.locator("figure") });
-  await gallery.scrollIntoViewIfNeeded();
-  await gallery.getByRole("button", { name: "Go to image 2 of 6" }).click();
+  const secondDot = gallery.getByRole("button", {
+    name: "Go to image 2 of 6",
+  });
+  await secondDot.click();
   await expect(gallery.locator(".carousel__position")).toHaveText(
     "Image 2 of 6",
   );
   const previous = gallery.getByRole("button", { name: "Previous image" });
   const next = gallery.getByRole("button", { name: "Next image" });
-  await previous.evaluate((element) => {
-    element.scrollIntoView({ block: "center", behavior: "instant" });
-  });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
     }, theme);
+    // Keep focus off the arrows so focus-within cannot satisfy the hover check.
+    await secondDot.focus();
+    await previous.evaluate((element) => {
+      element.scrollIntoView({ block: "center", behavior: "instant" });
+    });
     for (const control of [previous, next]) {
       const shell = control.locator("..");
-      await control.hover();
-      await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -2)");
+      await expect
+        .poll(async () => {
+          // A layout shift can move the arrow away from the mouse after hover().
+          if (
+            !(await control.evaluate((element) => element.matches(":hover")))
+          ) {
+            await control.hover();
+          }
+          return control.evaluate((element) => ({
+            hovered: element.matches(":hover"),
+            transform: getComputedStyle(element.parentElement!).transform,
+          }));
+        })
+        .toEqual({ hovered: true, transform: "matrix(1, 0, 0, 1, 0, -2)" });
       await page.mouse.down();
+      await expect(control.and(page.locator(":active"))).toHaveCount(1);
       await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
       await page.mouse.move(0, 0);
       await page.mouse.up();
