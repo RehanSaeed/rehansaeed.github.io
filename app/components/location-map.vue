@@ -26,9 +26,7 @@
             class="location-map__connection-motion-path"
             id="location-map-connection-motion-path"
             ref="connectionMotionPath" />
-          <circle
-            class="location-map__connection-motion-dot"
-            r="3" />
+          <circle class="location-map__connection-motion-dot" r="3" />
         </svg>
         <svg
           class="location-map__illustration"

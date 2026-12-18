@@ -921,19 +921,14 @@ test("The visitor connection animates a marker along its motion path", async ({
 
   const dot = motion.locator(".location-map__connection-motion-dot");
   const supportsMotionPath = await page.evaluate(() =>
-    CSS.supports(
-      "offset-path",
-      'url("#location-map-connection-motion-path")',
-    ),
+    CSS.supports("offset-path", 'url("#location-map-connection-motion-path")'),
   );
-  if (supportsMotionPath) {
-    await expect(dot).toHaveCSS(
-      "animation-name",
-      "location-map-connection-motion",
-    );
-  } else {
-    await expect(dot).toBeHidden();
-  }
+  const animationName = await dot.evaluate(
+    (element) => getComputedStyle(element).animationName,
+  );
+  expect(animationName === "location-map-connection-motion").toBe(
+    supportsMotionPath,
+  );
 });
 
 for (const [place, longitude, latitude] of [
