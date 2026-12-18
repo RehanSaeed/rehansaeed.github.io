@@ -105,14 +105,21 @@ const animateEntrance = (dialog: HTMLDialogElement, button?: DOMRect) => {
     Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
   const x = button.left + button.width / 2 - target.left - target.width / 2;
   const y = button.top + button.height / 2 - target.top - target.height / 2;
+  // Start at the button's own size so the dialog visibly morphs out of it.
+  const scaleX = Math.min(button.width / target.width, 1);
+  const scaleY = Math.min(button.height / target.height, 1);
   entrance = dialog.animate(
     [
-      { transform: `translate(${x}px, ${y}px) scale(0.1)` },
-      { transform: "none" },
+      {
+        opacity: 0,
+        transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`,
+      },
+      { opacity: 1, offset: 0.3 },
+      { opacity: 1, transform: "none" },
     ],
     {
-      duration: durationMs,
-      easing: style.getPropertyValue("--ease-out-cubic").trim(),
+      duration: durationMs * 1.75,
+      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
     },
   );
 };
