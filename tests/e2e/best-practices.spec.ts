@@ -217,7 +217,7 @@ test.describe("Nuxt best practices", () => {
       .toBe(true);
   });
 
-  test("Preloads the unchanged local heading font with metric-adjusted fallbacks", async ({
+  test("Preloads Audiowide with metric-adjusted operating-system fallbacks", async ({
     page,
   }) => {
     const response = await page.goto(postPath);
@@ -233,7 +233,12 @@ test.describe("Nuxt best practices", () => {
 
     const files = readdirSync(join(process.cwd(), "dist", "_nuxt", "fonts"));
     expect(files).toContain(href!.split("/").at(-1));
-    expect(files).toHaveLength(3);
+    expect(html).not.toContain("Michroma");
+    const systemFallbackFace = html.match(
+      /font-family:Audiowide Fallback[^}]+/,
+    )?.[0];
+    expect(systemFallbackFace).toContain("src:local(");
+    expect(systemFallbackFace).not.toContain("url(");
     expect(readFileSync(join(process.cwd(), "dist", href!.slice(1)))).toEqual(
       readFileSync(
         join(
@@ -247,9 +252,19 @@ test.describe("Nuxt best practices", () => {
       ),
     );
     const heading = page.locator("h1").first();
-    expect(
-      await heading.evaluate((element) => getComputedStyle(element).fontFamily),
-    ).toContain("Audiowide Fallback");
+    const headingFamily = await heading.evaluate(
+      (element) => getComputedStyle(element).fontFamily,
+    );
+    const headingFamilies = headingFamily
+      .split(",")
+      .map((family) => family.trim().replace(/^["']|["']$/g, ""));
+    expect(headingFamilies[0]).toBe("Audiowide");
+    expect(headingFamilies[1]).toBe("Audiowide Fallback: Segoe UI");
+    expect(headingFamilies.at(-1)).toBe("system-ui");
+    expect(headingFamilies).not.toContain("Audiowide Fallback: Verdana");
+    expect(html).toContain("local(Segoe UI)");
+    expect(html).toContain("local(Helvetica Neue)");
+    expect(html).toContain("local(Noto Sans)");
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     expect(
       await page.evaluate(() =>
