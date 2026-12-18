@@ -90,71 +90,71 @@ defineProps({
   :where(:scope).card--focusable:focus-within::before {
     opacity: 1;
   }
-}
 
-.card--ticket {
-  --card-ticket-notch-center: calc(
-    100% - var(
-        --card-ticket-offset,
-        calc(
-          var(--card-space) + var(--global-space-fixed-5) +
-            var(--global-space-fixed-4)
+  :where(:scope).card--ticket {
+    --card-ticket-notch-center: calc(
+      100% - var(
+          --card-ticket-offset,
+          calc(
+            var(--card-space) + var(--global-space-fixed-5) +
+              var(--global-space-fixed-4)
+          )
         )
-      )
-  );
-}
+    );
+  }
 
-@supports (border-shape: shape(from 0 0, line to 100% 100%, close)) {
-  @media (forced-colors: none) {
-    .card--ticket {
-      --card-ticket-corner: var(--global-border-radius-2);
-      --card-ticket-notch: var(--global-space-fixed-3);
-      --card-ticket-shape: shape(
-        from var(--card-ticket-corner) 0,
-        line to calc(100% - var(--card-ticket-corner)) 0,
-        arc to 100% var(--card-ticket-corner) of var(--card-ticket-corner) cw,
-        vline to
-          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
-        arc to 100%
-          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)) of
-          var(--card-ticket-notch) ccw,
-        vline to calc(100% - var(--card-ticket-corner)),
-        arc to calc(100% - var(--card-ticket-corner)) 100% of
-          var(--card-ticket-corner) cw,
-        hline to var(--card-ticket-corner),
-        arc to 0 calc(100% - var(--card-ticket-corner)) of
-          var(--card-ticket-corner) cw,
-        vline to
-          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
-        arc to 0
-          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)) of
-          var(--card-ticket-notch) ccw,
-        vline to var(--card-ticket-corner),
-        arc to var(--card-ticket-corner) 0 of var(--card-ticket-corner) cw,
-        close
-      );
+  @supports (border-shape: shape(from 0 0, line to 100% 100%, close)) {
+    @media (forced-colors: none) {
+      :where(:scope).card--ticket {
+        --card-ticket-corner: var(--global-border-radius-2);
+        --card-ticket-notch: var(--global-space-fixed-3);
+        --card-ticket-shape: shape(
+          from var(--card-ticket-corner) 0,
+          line to calc(100% - var(--card-ticket-corner)) 0,
+          arc to 100% var(--card-ticket-corner) of var(--card-ticket-corner) cw,
+          vline to
+            calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
+          arc to 100%
+            calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)) of
+            var(--card-ticket-notch) ccw,
+          vline to calc(100% - var(--card-ticket-corner)),
+          arc to calc(100% - var(--card-ticket-corner)) 100% of
+            var(--card-ticket-corner) cw,
+          hline to var(--card-ticket-corner),
+          arc to 0 calc(100% - var(--card-ticket-corner)) of
+            var(--card-ticket-corner) cw,
+          vline to
+            calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
+          arc to 0
+            calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)) of
+            var(--card-ticket-notch) ccw,
+          vline to var(--card-ticket-corner),
+          arc to var(--card-ticket-corner) 0 of var(--card-ticket-corner) cw,
+          close
+        );
 
-      position: relative;
-      background: transparent;
-      box-shadow: none;
-      isolation: isolate;
-    }
+        position: relative;
+        background: transparent;
+        box-shadow: none;
+        isolation: isolate;
+      }
 
-    .card--ticket::before,
-    .card--ticket::after {
-      border-shape: var(--card-ticket-shape);
-      pointer-events: none;
-    }
+      :where(:scope).card--ticket::before,
+      :where(:scope).card--ticket::after {
+        border-shape: var(--card-ticket-shape);
+        pointer-events: none;
+      }
 
-    .card--ticket::after {
-      content: "";
+      :where(:scope).card--ticket::after {
+        content: "";
 
-      position: absolute;
-      inset: 0;
-      z-index: -1;
+        position: absolute;
+        inset: 0;
+        z-index: -1;
 
-      background: var(--global-content-background-color);
-      box-shadow: var(--global-shadow-1);
+        background: var(--global-content-background-color);
+        box-shadow: var(--global-shadow-1);
+      }
     }
   }
 }
