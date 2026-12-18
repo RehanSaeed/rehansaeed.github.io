@@ -567,7 +567,11 @@ test.describe("Dialog transitions", () => {
                 keyframes,
                 options,
               ]);
-              if (this instanceof HTMLDialogElement) {
+              if (
+                this instanceof HTMLDialogElement &&
+                Array.isArray(keyframes) &&
+                keyframes[0]?.opacity === 0
+              ) {
                 animation.pause();
                 animation.currentTime = 0;
               }
@@ -605,12 +609,16 @@ test.describe("Dialog transitions", () => {
             };
           });
           expect(bounds.hasAnimation).toBe(true);
-          expect(
-            Math.abs(bounds.x - (button!.x + button!.width / 2)),
-          ).toBeLessThan(2);
-          expect(
-            Math.abs(bounds.y - (button!.y + button!.height / 2)),
-          ).toBeLessThan(2);
+          const distance = (x: number, y: number) =>
+            Math.hypot(
+              x - button!.x - button!.width / 2,
+              y - button!.y - button!.height / 2,
+            );
+          // Full-screen Search only drifts towards its button.
+          const remaining = { Search: 0.8 }[title] ?? 0;
+          expect(distance(bounds.x, bounds.y)).toBeLessThanOrEqual(
+            remaining * distance(viewport.width / 2, viewport.height / 2) + 2,
+          );
           expect(bounds.width).toBeGreaterThan(0);
           expect(bounds.height).toBeGreaterThan(0);
 
@@ -627,6 +635,80 @@ test.describe("Dialog transitions", () => {
         });
       }
     }
+
+    test("closes into its button, then restores focus", async ({ page }) => {
+      await page.goto("/on-the-etiquette-of-pull-request-comments/");
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "share", { value: undefined });
+      });
+      await page.reload();
+      const opener = page.getByRole("button", { name: "Share", exact: true });
+      await opener.scrollIntoViewIfNeeded();
+      await opener.click();
+      const dialog = page.getByRole("dialog", { name: "Share", exact: true });
+      await expect(dialog).toBeVisible();
+      await expect
+        .poll(() =>
+          dialog.evaluate((element) =>
+            element
+              .getAnimations()
+              .every((animation) => animation.playState === "finished"),
+          ),
+        )
+        .toBe(true);
+      await dialog.getByRole("button", { name: "Close Share" }).click();
+      await expect
+        .poll(() =>
+          dialog.evaluate((element) =>
+            element
+              .getAnimations()
+              .some((animation) => !(animation instanceof CSSTransition)),
+          ),
+        )
+        .toBe(true);
+      await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
+    });
+
+    test.describe("forced colors", () => {
+      test.use({ forcedColors: "active" });
+
+      test("outlines the dialog", async ({ page }) => {
+        await page.goto("/");
+        await page
+          .getByRole("button", { name: "Open search", exact: true })
+          .click();
+        const dialog = page.getByRole("dialog", {
+          name: "Search",
+          exact: true,
+        });
+        await expect(dialog).toBeVisible();
+        await expect(dialog).not.toHaveCSS("border-top-width", "0px");
+      });
+    });
+
+    test("keeps the dialog within a 200% zoom viewport", async ({ page }) => {
+      await page.setViewportSize({ width: 640, height: 450 });
+      await page.goto("/");
+      await page
+        .getByRole("button", { name: "Open search", exact: true })
+        .click();
+      const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+      await expect(dialog).toBeVisible();
+      const close = dialog.getByRole("button", {
+        name: "Close Search",
+        exact: true,
+      });
+      for (const box of [
+        await dialog.boundingBox(),
+        await close.boundingBox(),
+      ]) {
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.y).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(640);
+        expect(box!.y + box!.height).toBeLessThanOrEqual(450);
+      }
+    });
 
     test("opens a search deep link without an opener animation", async ({
       page,

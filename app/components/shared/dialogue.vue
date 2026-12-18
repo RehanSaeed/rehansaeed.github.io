@@ -10,7 +10,7 @@
       class="dialog"
       :class="{
         'dialog--fullscreen': fullscreen,
-        'dialog--instant-close': !animateClose,
+        'dialog--instant-close': !animateClose || exiting,
         'dialog--from-opener': hasOpener,
       }"
       :aria-labelledby="titleId"
@@ -60,7 +60,8 @@ const titleId = useId();
 const dialogElement = ref<HTMLDialogElement | null>(null);
 const supportsNativeTransitions = ref(false);
 const preferredMotion = usePreferredReducedMotion();
-let entrance: Animation | undefined;
+const exiting = ref(false);
+let animations: Animation[] = [];
 const props = defineProps({
   /** Whether closing waits for the dialog's leave animation. */ animateClose: {
     default: true,
@@ -85,45 +86,82 @@ const props = defineProps({
 });
 
 const hasOpener = computed(() => !!props.opener?.isConnected);
-const cancelEntrance = () => {
-  entrance?.cancel();
-  entrance = undefined;
+const cancelAnimations = () => {
+  for (const animation of animations) {
+    animation.cancel();
+  }
+  animations = [];
+  exiting.value = false;
 };
-const animateEntrance = (dialog: HTMLDialogElement, button?: DOMRect) => {
-  cancelEntrance();
-  if (!button || preferredMotion.value !== "no-preference") {
-    return;
+const animateFromOpener = (
+  dialog: HTMLDialogElement,
+  direction: "enter" | "exit",
+) => {
+  const button = props.opener?.isConnected
+    ? props.opener.getBoundingClientRect()
+    : undefined;
+  const target = dialog.getBoundingClientRect();
+  if (
+    !button?.width ||
+    !button.height ||
+    !target.width ||
+    !target.height ||
+    preferredMotion.value !== "no-preference" ||
+    (direction === "exit" && !props.animateClose)
+  ) {
+    return undefined;
   }
 
-  const target = dialog.getBoundingClientRect();
-  if (!button.width || !button.height || !target.width || !target.height) {
-    return;
-  }
   const style = getComputedStyle(dialog);
-  const duration = style.getPropertyValue("--global-duration-2").trim();
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  const duration = token("--global-duration-2");
   const durationMs =
     Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
-  const x = button.left + button.width / 2 - target.left - target.width / 2;
-  const y = button.top + button.height / 2 - target.top - target.height / 2;
-  // Start at the button's own size so the dialog visibly morphs out of it.
-  const scaleX = Math.min(button.width / target.width, 1);
-  const scaleY = Math.min(button.height / target.height, 1);
-  entrance = dialog.animate(
-    [
-      {
-        opacity: 0,
-        transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})`,
-      },
-      { opacity: 1, offset: 0.3 },
-      { opacity: 1, transform: "none" },
-    ],
-    {
-      duration: durationMs * 1.75,
-      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-    },
+  // A near-full-screen dialog only drifts towards its button rather than
+  // shrinking from a huge distance and scale.
+  const reach = props.fullscreen ? 0.25 : 1;
+  const x =
+    (button.left + button.width / 2 - target.left - target.width / 2) * reach;
+  const y =
+    (button.top + button.height / 2 - target.top - target.height / 2) * reach;
+  const scaleX = props.fullscreen ? 0.9 : button.width / target.width;
+  const scaleY = props.fullscreen ? 0.9 : button.height / target.height;
+  const collapsed = `translate(${x}px, ${y}px) scale(${Math.min(scaleX, 1)}, ${Math.min(scaleY, 1)})`;
+  const entering = direction === "enter";
+  const options: KeyframeAnimationOptions = {
+    duration: entering ? durationMs * 1.75 : durationMs,
+    easing: token(entering ? "--ease-out-quart" : "--ease-in-quart"),
+    fill: "forwards",
+  };
+
+  const dialogAnimation = dialog.animate(
+    entering
+      ? [
+          { opacity: 0, transform: collapsed },
+          { opacity: 1, offset: 0.3 },
+          { opacity: 1, transform: "none" },
+        ]
+      : [
+          { opacity: 1, transform: "none" },
+          { opacity: 1, offset: 0.7 },
+          { opacity: 0, transform: collapsed },
+        ],
+    options,
   );
+  animations = [dialogAnimation];
+  if (!entering) {
+    animations.push(
+      dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+        ...options,
+        easing: "ease-out",
+        pseudoElement: "::backdrop",
+      }),
+    );
+  }
+  return dialogAnimation;
 };
 const show = (dialog: HTMLDialogElement) => {
+  cancelAnimations();
   const button = props.opener?.isConnected
     ? props.opener.getBoundingClientRect()
     : undefined;
@@ -135,7 +173,29 @@ const show = (dialog: HTMLDialogElement) => {
         ?.focus({ preventScroll: true });
     }
   });
-  animateEntrance(dialog, button);
+  if (button) {
+    animateFromOpener(dialog, "enter");
+  }
+};
+const hideToOpener = (dialog: HTMLDialogElement) => {
+  cancelAnimations();
+  const animation = animateFromOpener(dialog, "exit");
+  if (!animation) {
+    dialog.close();
+    return;
+  }
+
+  // The class disables the native exit transition so it cannot flash the
+  // dialog again after this animation has finished.
+  exiting.value = true;
+  animation.finished
+    .then(() => {
+      if (!props.isOpen && animations.includes(animation)) {
+        dialog.close();
+        cancelAnimations();
+      }
+    })
+    .catch(() => undefined);
 };
 const syncDialog = () => {
   const dialog = dialogElement.value;
@@ -145,9 +205,10 @@ const syncDialog = () => {
 
   if (props.isOpen && !dialog.open) {
     show(dialog);
+  } else if (props.isOpen && exiting.value) {
+    cancelAnimations();
   } else if (!props.isOpen && dialog.open) {
-    cancelEntrance();
-    dialog.close();
+    hideToOpener(dialog);
   }
 };
 const open = (dialog: Element) => {
@@ -187,20 +248,12 @@ onMounted(() => {
 watch([supportsNativeTransitions, () => props.isOpen], syncDialog, {
   flush: "post",
 });
-watch(
-  () => props.isOpen,
-  (isOpen) => {
-    if (!isOpen) {
-      cancelEntrance();
-    }
-  },
-);
 watch(preferredMotion, (motion) => {
   if (motion === "reduce") {
-    cancelEntrance();
+    cancelAnimations();
   }
 });
-onBeforeUnmount(cancelEntrance);
+onBeforeUnmount(cancelAnimations);
 </script>
 
 <style lang="scss">
@@ -245,6 +298,12 @@ onBeforeUnmount(cancelEntrance);
 .dialog::backdrop {
   background: hsl(0 0% 0% / 0.2);
   backdrop-filter: blur(3px);
+}
+
+@media (forced-colors: active) {
+  .dialog {
+    border: var(--global-border-width-2) solid CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
