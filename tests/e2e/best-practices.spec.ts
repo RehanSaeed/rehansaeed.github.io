@@ -153,7 +153,7 @@ test.describe("Nuxt best practices", () => {
       .toBe(true);
   });
 
-  test("Preloads Audiowide with an operating-system system UI fallback", async ({
+  test("Preloads Audiowide with metric-adjusted operating-system fallbacks", async ({
     page,
   }) => {
     const response = await page.goto(postPath);
@@ -195,11 +195,9 @@ test.describe("Nuxt best practices", () => {
       .split(",")
       .map((family) => family.trim().replace(/^["']|["']$/g, ""));
     expect(headingFamilies[0]).toBe("Audiowide");
-    expect(
-      headingFamilies.some((family) =>
-        family.startsWith("Audiowide Fallback:"),
-      ),
-    ).toBe(true);
+    expect(headingFamilies[1]).toBe("Audiowide Fallback: Verdana");
+    expect(headingFamilies.at(-1)).toBe("system-ui");
+    expect(html).toContain("local(Verdana)");
     expect(html).toContain("local(Segoe UI)");
     expect(html).toContain("local(Helvetica Neue)");
     expect(html).toContain("local(Noto Sans)");
