@@ -86,6 +86,42 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("Nested tables do not inherit outer table row styles", async ({
+  page,
+}) => {
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
+  await page.evaluate(() => {
+    const fixture = document.createElement("div");
+    fixture.id = "scope-table-fixture";
+    fixture.innerHTML = `
+      <table>
+        <tbody>
+          <tr><td>
+            <table>
+              <thead><tr><th>First</th></tr><tr><th>Second</th></tr></thead>
+              <tbody><tr><td>First</td></tr><tr><td>Second</td></tr></tbody>
+            </table>
+          </td></tr>
+          <tr><td>Outer second row</td></tr>
+        </tbody>
+      </table>`;
+    document.querySelector("main")!.append(fixture);
+  });
+  const fixture = page.locator("#scope-table-fixture");
+  const nested = fixture.locator("table table");
+  await expect(nested).toHaveCSS("display", "block");
+  await expect(nested.locator("thead tr").nth(1)).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  const outerStripe = fixture.locator(":scope > table > tbody > tr").nth(1);
+  await expect(nested.locator("tbody > tr").nth(1)).toHaveCSS(
+    "background-color",
+    await outerStripe.evaluate((row) => getComputedStyle(row).backgroundColor),
+  );
+});
+
 test("Component element classes do not style unrelated markup outside their root", async ({
   page,
 }) => {
