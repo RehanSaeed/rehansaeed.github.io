@@ -23,8 +23,12 @@
         placeholder="youremail@example.com"
         required
         type="email"
+        aria-describedby="newsletter-email-error"
         autocapitalize="off"
         autocorrect="off" />
+      <p id="newsletter-email-error" class="newsletter__error">
+        Enter an email address in the format you@example.com.
+      </p>
       <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
       <input
         aria-hidden="true"
@@ -87,6 +91,24 @@ const metadata = useAppConfig().site;
 
 .newsletter__input {
   grid-area: input;
+
+  &:user-invalid {
+    background-color: var(--global-danger-background-color);
+    border-color: var(--global-danger-border-color);
+    border-style: dashed;
+    color: var(--global-danger-body-color);
+  }
+}
+
+.newsletter__error {
+  display: none;
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+}
+
+.newsletter__input:user-invalid ~ .newsletter__error {
+  display: block;
 }
 
 .newsletter__button {
