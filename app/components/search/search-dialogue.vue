@@ -5,6 +5,7 @@
       fullscreen
       title="Search"
       :is-open="isOpen"
+      :opener="opener"
       :animate-close="animateClose"
       @close="onClose"
       class="search-dialogue">
@@ -17,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import {
   searchOpened,
   searchClosed,
@@ -29,6 +30,7 @@ const route = useRoute();
 const router = useRouter();
 const nuxtApp = useNuxtApp();
 const isOpen = ref(false);
+const opener = shallowRef<HTMLElement | null>(null);
 const animateClose = ref(true);
 let focusDestination: string | undefined;
 const initialSearch = computed(() => {
@@ -36,7 +38,9 @@ const initialSearch = computed(() => {
   return (Array.isArray(value) ? value[0] : value) ?? undefined;
 });
 
-const onOpen = () => {
+const onOpen = (event?: MouseEvent) => {
+  opener.value =
+    event?.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   focusDestination = undefined;
   animateClose.value = true;
   isOpen.value = true;
