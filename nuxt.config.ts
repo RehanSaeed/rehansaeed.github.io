@@ -179,7 +179,12 @@ export default defineNuxtConfig({
     credits: false,
     discoverImages: true,
     discoverVideos: false,
-    exclude: [notFoundRoute, "/streaming/border", "/streaming/thumbnail"],
+    exclude: [
+      notFoundRoute,
+      "/parallax-preview",
+      "/streaming/border",
+      "/streaming/thumbnail",
+    ],
   },
 
   schemaOrg: {
