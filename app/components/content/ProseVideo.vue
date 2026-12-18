@@ -551,6 +551,12 @@ watch(controlsHidden, positionCaptions);
   --video-hover-foreground: var(--global-alternate-accent-color);
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .prose-video {
+    --video-panel: #000;
+  }
+}
+
 .prose-video__status {
   color: var(--video-foreground);
   background: var(--video-panel);
