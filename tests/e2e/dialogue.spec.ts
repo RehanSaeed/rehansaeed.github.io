@@ -450,22 +450,46 @@ test.describe("Dialog transitions", () => {
       page.getByRole("button", { name: "Open search", exact: true }),
     ).toBeEnabled();
     const dialog = page.locator(".search-dialogue");
-    const frames = await dialog.evaluate(async (element: HTMLDialogElement) => {
-      const sample = async () => {
-        // Vue applies transition targets over two animation frames.
-        await new Promise(requestAnimationFrame);
-        await new Promise(requestAnimationFrame);
-        await new Promise(requestAnimationFrame);
-        const animations = element.getAnimations({ subtree: true });
-        for (const animation of animations) {
-          animation.pause();
-          const duration = animation.effect!.getComputedTiming().duration;
-          if (typeof duration === "number") {
-            animation.currentTime = duration / 2;
+    const sample = (phase: "enter" | "leave") =>
+      dialog.evaluate(async (element: HTMLDialogElement, phase) => {
+        // Capture the transitions as Vue applies their targets, before another paint.
+        await new Promise<void>((resolve) => {
+          const observer = new MutationObserver(() => {
+            if (
+              !element.classList.contains(`dialog-${phase}-active`) ||
+              !element.classList.contains(`dialog-${phase}-to`)
+            ) {
+              return;
+            }
+            observer.disconnect();
+            resolve();
+          });
+          observer.observe(element, {
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+          if (phase === "enter") {
+            document
+              .querySelector<HTMLButtonElement>(".search-button")!
+              .click();
+          } else {
+            element.querySelector<HTMLButtonElement>(".dialog__close")!.click();
           }
+        });
+        const animations = element
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation instanceof CSSTransition)
+          .filter(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.target === element,
+          );
+        for (const animation of animations) {
+          const { activeDuration } = animation.effect!.getComputedTiming();
+          animation.pause();
+          animation.currentTime = activeDuration / 2;
         }
-        return {
-          animations,
+        const frame = {
           opacity: Number(getComputedStyle(element).opacity),
           backdropOpacity: Number(
             getComputedStyle(element, "::backdrop").opacity,
@@ -476,35 +500,21 @@ test.describe("Dialog transitions", () => {
           ),
           scale: getComputedStyle(element).scale,
           easing: animations
-            .filter(
-              (animation) =>
-                animation instanceof CSSTransition &&
-                animation.transitionProperty === "translate",
-            )
+            .filter((animation) => animation.transitionProperty === "translate")
             .map((animation) => animation.effect!.getTiming().easing),
           open: element.open,
         };
-      };
+        for (const animation of animations) {
+          animation.finish();
+        }
+        return frame;
+      }, phase);
 
-      document.querySelector<HTMLButtonElement>(".search-button")!.click();
-      const { animations: entranceAnimations, ...entrance } = await sample();
-      for (const animation of entranceAnimations) {
-        animation.finish();
-      }
-      await new Promise(requestAnimationFrame);
-      await new Promise(requestAnimationFrame);
-      element.querySelector<HTMLButtonElement>(".dialog__close")!.click();
-      const { animations: exitAnimations, ...exit } = await sample();
-      for (const animation of exitAnimations) {
-        animation.finish();
-      }
-      await new Promise(requestAnimationFrame);
-      await new Promise(requestAnimationFrame);
-      const closedDisplay = getComputedStyle(element).display;
-      return { entrance, exit, closedDisplay, closed: !element.open };
-    });
+    const entrance = await sample("enter");
+    await expect(dialog).not.toHaveClass(/\bdialog-enter-active\b/);
+    const exit = await sample("leave");
 
-    for (const frame of [frames.entrance, frames.exit]) {
+    for (const frame of [entrance, exit]) {
       expect(frame.opacity).toBeGreaterThan(0);
       expect(frame.opacity).toBeLessThan(1);
       expect(frame.backdropOpacity).toBeGreaterThan(0);
@@ -515,14 +525,10 @@ test.describe("Dialog transitions", () => {
       expect(frame.translateY).toBeLessThan(96);
       expect(frame.scale).toBe("none");
     }
-    expect(frames.entrance.easing).toEqual([
-      "cubic-bezier(0.215, 0.61, 0.355, 1)",
-    ]);
-    expect(frames.exit.easing).toEqual([
-      "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
-    ]);
-    expect(frames.closedDisplay).toBe("none");
-    expect(frames.closed).toBe(true);
+    expect(entrance.easing).toEqual(["cubic-bezier(0.215, 0.61, 0.355, 1)"]);
+    expect(exit.easing).toEqual(["cubic-bezier(0.55, 0.055, 0.675, 0.19)"]);
+    await expect(dialog).toHaveCSS("display", "none");
+    await expect(dialog).toHaveJSProperty("open", false);
   });
 
   test("skips transitions when reduced motion is requested", async ({

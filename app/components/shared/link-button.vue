@@ -63,6 +63,8 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
 </script>
 
 <style lang="scss">
+@use "../../assets/style/abstracts/button-lift";
+
 @scope (.link-button) to (:scope .link-button) {
   :scope {
     animation: none;
@@ -104,8 +106,9 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
     &:hover,
     &:focus {
       color: var(--global-title-color);
-      transform: none;
     }
+
+    @include button-lift.button-lift();
 
     &:is(:hover, :focus-visible) {
       color: var(--global-accent-color);
@@ -341,7 +344,22 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :scope:where(:scope).link-button--icon {
+      transition: transform var(--global-duration-1) var(--ease-in-out-cubic);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    :scope:where(:scope).link-button--icon {
+      &:hover,
+      &:focus,
+      &:focus-within,
+      &:active {
+        transform: none;
+      }
+    }
+
     :scope:where(:scope).link-button--tag {
       transform: none;
       transition: none;
