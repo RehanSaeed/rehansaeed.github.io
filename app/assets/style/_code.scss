@@ -1,4 +1,5 @@
 @use "abstracts/type";
+@use "abstracts/scroll-hints";
 
 // Code blocks are highlighted at build time by Shiki (see nuxt.config.ts and ProsePre.vue):
 // <div class="code-title"><span>Title</span></div>
@@ -56,6 +57,36 @@ pre[class*="language-"] {
     background-color var(--global-duration-3) ease-out,
     border-color var(--global-duration-3) ease-out,
     color var(--global-duration-3) ease-out;
+}
+
+@supports (container-type: scroll-state) {
+  pre[class*="language-"] {
+    container: code-scroll / scroll-state;
+  }
+
+  pre[class*="language-"] > code::before {
+    @include scroll-hints.inline-hint();
+
+    translate: 0 var(--global-space-fixed--3);
+  }
+
+  @container code-scroll scroll-state(scrollable: inline-start) {
+    pre[class*="language-"] > code::before {
+      --scroll-hint-start: var(--global-accent-color);
+    }
+  }
+
+  @container code-scroll scroll-state(scrollable: inline-end) {
+    pre[class*="language-"] > code::before {
+      --scroll-hint-end: var(--global-accent-color);
+    }
+  }
+
+  @media (forced-colors: active) {
+    pre[class*="language-"] > code::before {
+      display: none;
+    }
+  }
 }
 
 /* Inline code */
