@@ -5,9 +5,11 @@
     tag="article"
     compact
     hoverable
-    focusable>
+    focusable
+    :class="{ 'portfolio-card--adaptive': adaptive && portfolio.heroImage }">
     <figure class="portfolio-card__header">
       <NuxtPicture
+        class="portfolio-card__picture"
         format="avif"
         :alt="portfolio.title"
         v-if="portfolio.heroImage"
@@ -107,6 +109,11 @@ import { contentImageSizes } from "#shared/utils/images";
 
 defineOptions({ name: "u-portfolio-card" });
 const props = defineProps({
+  /** Adapt to a horizontal layout when the containing card is wide enough. */ adaptive:
+    {
+      type: Boolean,
+      default: false,
+    },
   /** Prioritize above-fold portfolio images. */ priority: {
     type: Boolean,
     default: false,
@@ -211,5 +218,32 @@ const imageMeta = computed(() => getImageMetadata(props.portfolio.heroImage));
   margin-block-start: 0;
   position: relative;
   z-index: 1;
+}
+
+@container (min-width: 40rem) {
+  .portfolio-card--adaptive {
+    align-items: start;
+    column-gap: var(--global-space-fixed-5);
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .portfolio-card--adaptive .portfolio-card__header {
+    align-self: stretch;
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--global-border-radius-2);
+    margin-block: calc(var(--card-space) * -1);
+    margin-inline-end: 0;
+  }
+
+  .portfolio-card--adaptive .portfolio-card__picture {
+    block-size: 100%;
+    display: block;
+  }
+
+  .portfolio-card--adaptive .portfolio-card__image {
+    block-size: 100%;
+    object-fit: cover;
+  }
 }
 </style>

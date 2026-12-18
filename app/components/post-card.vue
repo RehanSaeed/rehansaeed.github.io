@@ -7,9 +7,13 @@
     compact
     hoverable
     focusable
-    :class="{ 'post-card--has-poster': post.poster }">
+    :class="{
+      'post-card--has-poster': post.poster,
+      'post-card--adaptive': adaptive && post.heroImage && imageMeta,
+    }">
     <div class="post-card__header">
       <NuxtPicture
+        class="post-card__picture"
         format="avif"
         v-if="post.heroImage && imageMeta"
         :img-attrs="{
@@ -52,6 +56,11 @@ import { contentImageSizes } from "#shared/utils/images";
 
 defineOptions({ name: "u-post-card" });
 const props = defineProps({
+  /** Adapt to a horizontal layout when the containing card is wide enough. */ adaptive:
+    {
+      type: Boolean,
+      default: false,
+    },
   /** Whether to load the post's hero image eagerly. */ priority: {
     type: Boolean,
     default: false,
@@ -118,5 +127,32 @@ const imageMeta = computed(() =>
   margin-block-start: var(--global-space-fixed-4);
   position: relative;
   z-index: 1;
+}
+
+@container (min-width: 40rem) {
+  .post-card--adaptive {
+    align-items: start;
+    column-gap: var(--global-space-fixed-5);
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  .post-card--adaptive .post-card__header {
+    align-self: stretch;
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--global-border-radius-2);
+    margin-block: calc(var(--card-space) * -1);
+    margin-inline-end: 0;
+  }
+
+  .post-card--adaptive .post-card__picture {
+    block-size: 100%;
+    display: block;
+  }
+
+  .post-card--adaptive .post-card__image {
+    block-size: 100%;
+    object-fit: cover;
+  }
 }
 </style>

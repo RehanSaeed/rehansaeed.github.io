@@ -134,6 +134,7 @@ await test("manual diagnostics stay bounded, fixed and separate from production 
         name: z.string(),
         run: z.string().optional(),
         if: z.string().optional(),
+        env: z.record(z.string(), z.string()).optional(),
         with: z.record(z.string(), z.unknown()).optional(),
     });
     const jobSchema = z.object({
@@ -160,8 +161,24 @@ await test("manual diagnostics stay bounded, fixed and separate from production 
         .parse(value);
     assert.deepEqual(Object.keys(workflow.on.workflow_dispatch.inputs), [
         "diagnostic_run",
+        "layout_lab",
     ]);
+    assert.deepEqual(
+        z
+            .object({
+                type: z.string(),
+                required: z.boolean(),
+                default: z.boolean(),
+            })
+            .parse(workflow.on.workflow_dispatch.inputs.layout_lab),
+        { type: "boolean", required: false, default: false },
+    );
     const { jobs } = workflow;
+    assert.equal(
+        jobs.build.steps.find((step) => step.name === "NPM Build")?.env
+            ?.LAYOUT_LAB,
+        "${{ inputs.layout_lab && '1' || '0' }}",
+    );
     assert.equal(
         jobs.diagnostic.if,
         "github.event_name == 'workflow_dispatch' && inputs.diagnostic_run != ''",

@@ -266,6 +266,7 @@ export default defineNuxtModule({
       "/streaming/border",
       "/streaming/thumbnail",
       "/404-not-found",
+      "/layout-lab",
     ]);
     nuxt.hook("ai-ready:page:markdown", (page) => {
       if (unlistedRoutes.has(page.route.replace(/\/$/, ""))) {
