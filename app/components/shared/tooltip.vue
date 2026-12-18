@@ -343,36 +343,47 @@ watch(
     position: absolute;
     inline-size: 10px;
     block-size: 10px;
-    border: inherit;
-    border-top: 0;
-    border-left: 0;
-    background: inherit;
-  }
-
-  &[data-placement="top"] .tooltip__arrow {
-    bottom: -7px;
-    transform: rotate(45deg);
-  }
-
-  &[data-placement="bottom"] .tooltip__arrow {
-    top: -7px;
-    transform: rotate(225deg);
-  }
-
-  &[data-placement="left"] .tooltip__arrow {
-    right: -7px;
-    transform: rotate(-45deg);
-  }
-
-  &[data-placement="right"] .tooltip__arrow {
-    left: -7px;
-    transform: rotate(135deg);
+    visibility: hidden;
   }
 }
 
 @media print {
   .tooltip {
     display: none;
+  }
+}
+
+@supports (border-shape: polygon(0 0, 100% 0, 50% 100%)) {
+  // Overlap the squircle border and clip the triangle's base to join the outlines.
+  .tooltip .tooltip__arrow {
+    visibility: visible;
+    border: var(--global-border-width-2) solid
+      var(--tooltip-border-color, var(--global-accent-color));
+    background: var(--tooltip-background, var(--global-background-color));
+  }
+
+  .tooltip[data-placement="top"] .tooltip__arrow {
+    border-shape: polygon(0 0, 100% 0, 50% 100%);
+    clip-path: inset(var(--global-border-width-2) 0 0);
+    bottom: calc(-10px + 2 * var(--global-border-width-2));
+  }
+
+  .tooltip[data-placement="bottom"] .tooltip__arrow {
+    border-shape: polygon(0 100%, 100% 100%, 50% 0);
+    clip-path: inset(0 0 var(--global-border-width-2));
+    top: calc(-10px + 2 * var(--global-border-width-2));
+  }
+
+  .tooltip[data-placement="left"] .tooltip__arrow {
+    border-shape: polygon(0 0, 100% 50%, 0 100%);
+    clip-path: inset(0 0 0 var(--global-border-width-2));
+    right: calc(-10px + 2 * var(--global-border-width-2));
+  }
+
+  .tooltip[data-placement="right"] .tooltip__arrow {
+    border-shape: polygon(100% 0, 100% 100%, 0 50%);
+    clip-path: inset(0 var(--global-border-width-2) 0 0);
+    left: calc(-10px + 2 * var(--global-border-width-2));
   }
 }
 </style>

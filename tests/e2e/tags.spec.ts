@@ -51,6 +51,32 @@ for (const { theme, width, minimumRows } of [
     await expect(first).toHaveCSS("text-decoration-line", "none");
     await expect(first).toHaveCSS("border-top-left-radius", "0px");
     await expect(first).toHaveCSS("border-bottom-left-radius", "0px");
+    const shapeStyles = await first.evaluate((element) => {
+      const surface = element.querySelector(".link-button__tag-surface")!;
+      return {
+        supported: CSS.supports(
+          "border-shape",
+          "polygon(0 0, 100% 0, 50% 100%)",
+        ),
+        cornerShapeSupported: CSS.supports("corner-shape", "squircle"),
+        controlBorderShape:
+          getComputedStyle(element).getPropertyValue("border-shape"),
+        bodyCornerShape: getComputedStyle(surface, "::before").getPropertyValue(
+          "corner-shape",
+        ),
+        pointBorderShape: getComputedStyle(surface, "::after").getPropertyValue(
+          "border-shape",
+        ),
+      };
+    });
+    expect(["", "none"]).toContain(shapeStyles.controlBorderShape);
+    expect(
+      ["squircle", "superellipse(2)"].includes(shapeStyles.bodyCornerShape),
+    ).toBe(shapeStyles.cornerShapeSupported);
+    expect(
+      shapeStyles.pointBorderShape !== "" &&
+        shapeStyles.pointBorderShape !== "none",
+    ).toBe(shapeStyles.supported);
     const radius = await first.evaluate(
       (element) => getComputedStyle(element).borderBottomRightRadius,
     );
@@ -187,13 +213,27 @@ for (const { theme, width, minimumRows } of [
       await expect(shadow).toHaveCSS("opacity", "0");
     }
     const colours = await postSurface.evaluate((element) => ({
+      borderShapeSupported: CSS.supports(
+        "border-shape",
+        "polygon(0 0, 100% 0, 50% 100%)",
+      ),
       edge: getComputedStyle(element, "::before").backgroundImage,
+      edgeBorderStyle: getComputedStyle(element, "::before").borderTopStyle,
       fill: getComputedStyle(element, "::after").backgroundColor,
+      pointBorderShape: getComputedStyle(element, "::after").getPropertyValue(
+        "border-shape",
+      ),
       text: getComputedStyle(element).color,
     }));
-    expect(colours.edge).toBe(
-      `linear-gradient(${colours.text}, ${colours.text}), none`,
+    expect(colours.edge.includes("linear-gradient")).toBe(
+      !colours.borderShapeSupported,
     );
+    expect(colours.edgeBorderStyle === "solid").toBe(
+      colours.borderShapeSupported,
+    );
+    expect(
+      colours.pointBorderShape !== "" && colours.pointBorderShape !== "none",
+    ).toBe(colours.borderShapeSupported);
     expect(colours.text).not.toBe(colours.fill);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(tagPath(name));

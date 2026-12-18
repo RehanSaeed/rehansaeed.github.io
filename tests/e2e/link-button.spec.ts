@@ -239,11 +239,34 @@ for (const theme of ["light", "dark"]) {
     await expect(link).toHaveCSS("clip-path", "none");
     await expect(surface).toHaveAttribute("aria-hidden", "true");
     await expect(surface).toHaveCSS("clip-path", "none");
+    const shapeStyles = await link.evaluate((element) => {
+      const surface = element.querySelector(".link-button__tag-surface")!;
+      return {
+        supported: CSS.supports(
+          "border-shape",
+          "polygon(0 0, 100% 0, 50% 100%)",
+        ),
+        cornerShapeSupported: CSS.supports("corner-shape", "squircle"),
+        controlBorderShape:
+          getComputedStyle(element).getPropertyValue("border-shape"),
+        bodyCornerShape: getComputedStyle(surface, "::before").getPropertyValue(
+          "corner-shape",
+        ),
+        bodyClipPath: getComputedStyle(surface, "::before").clipPath,
+        pointBorderShape: getComputedStyle(surface, "::after").getPropertyValue(
+          "border-shape",
+        ),
+      };
+    });
+    expect(["", "none"]).toContain(shapeStyles.controlBorderShape);
     expect(
-      await surface.evaluate(
-        (element) => getComputedStyle(element, "::before").clipPath,
-      ),
-    ).not.toBe("none");
+      ["squircle", "superellipse(2)"].includes(shapeStyles.bodyCornerShape),
+    ).toBe(shapeStyles.cornerShapeSupported);
+    expect(shapeStyles.bodyClipPath === "none").toBe(shapeStyles.supported);
+    expect(
+      shapeStyles.pointBorderShape !== "" &&
+        shapeStyles.pointBorderShape !== "none",
+    ).toBe(shapeStyles.supported);
     const tokens = await link.evaluate((element) => {
       const probe = document.createElement("span");
       element.append(probe);
@@ -575,8 +598,20 @@ for (const theme of ["light", "dark"]) {
       const linkText = getComputedStyle(probe).color;
       probe.remove();
       return {
+        borderShapeSupported: CSS.supports(
+          "border-shape",
+          "polygon(0 0, 100% 0, 50% 100%)",
+        ),
         edge: getComputedStyle(element, "::before").backgroundImage,
+        edgeBorderStyle: getComputedStyle(element, "::before").borderTopStyle,
         fill: getComputedStyle(element, "::after").backgroundColor,
+        pointBorderShapeActive:
+          getComputedStyle(element, "::after").getPropertyValue(
+            "border-shape",
+          ) !== "" &&
+          getComputedStyle(element, "::after").getPropertyValue(
+            "border-shape",
+          ) !== "none",
         linkText,
       };
     });
@@ -584,8 +619,14 @@ for (const theme of ["light", "dark"]) {
     for (const shadow of await shadows.all()) {
       await expect(shadow).toHaveCSS("opacity", "0");
     }
-    expect(surfaceColours.edge).toBe(
-      `linear-gradient(${surfaceColours.linkText}, ${surfaceColours.linkText}), none`,
+    expect(surfaceColours.edge.includes("linear-gradient")).toBe(
+      !surfaceColours.borderShapeSupported,
+    );
+    expect(surfaceColours.edgeBorderStyle === "solid").toBe(
+      surfaceColours.borderShapeSupported,
+    );
+    expect(surfaceColours.pointBorderShapeActive).toBe(
+      surfaceColours.borderShapeSupported,
     );
     expect(surfaceColours.linkText).not.toBe(surfaceColours.fill);
   });
