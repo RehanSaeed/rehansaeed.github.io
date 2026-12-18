@@ -409,7 +409,7 @@ export default defineNuxtConfig({
         { name: "msapplication-TileColor", content: "#6b17e8" },
         { name: "msapplication-TileImage", content: `${site.url}/favicon.png` },
         // Referrer
-        { name: "referrer", content: "no-referrer-when-downgrade" },
+        { name: "referrer", content: "strict-origin-when-cross-origin" },
       ],
       link: [
         {
@@ -631,6 +631,21 @@ export default defineNuxtConfig({
     },
   },
 
+  prerender: {
+    crawlLinks: true,
+    ignore: ["/404-not-found.md", "/404.md", "/200.md"],
+    routes: [
+      "/",
+      "/flexsearch.json",
+      "/rss.xml",
+      "/feed/index.xml",
+      "/atom.xml",
+      "/atom.xml.atom",
+      "/feed.json",
+      notFoundRoute,
+    ],
+  },
+
   nitro: {
     serverAssets: [
       {
@@ -650,19 +665,7 @@ export default defineNuxtConfig({
     prerender: {
       concurrency: 4,
       autoSubfolderIndex: true,
-      crawlLinks: true,
       failOnError: true,
-      ignore: ["/404-not-found.md", "/404.md", "/200.md"],
-      routes: [
-        "/",
-        "/flexsearch.json",
-        "/rss.xml",
-        "/feed/index.xml",
-        "/atom.xml",
-        "/atom.xml.atom",
-        "/feed.json",
-        notFoundRoute,
-      ],
     },
   },
 

@@ -33,8 +33,8 @@ declare global {
 
 const destination = "/tag/net/";
 const activators = {
-  mouse: (link: Locator) => link.click({ noWaitAfter: true }),
-  Enter: (link: Locator) => link.press("Enter", { noWaitAfter: true }),
+  mouse: (link: Locator) => link.click(),
+  Enter: (link: Locator) => link.press("Enter"),
 };
 const bypasses = {
   "reduced motion": (page: Page) =>

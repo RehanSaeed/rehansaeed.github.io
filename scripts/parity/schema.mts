@@ -1,4 +1,4 @@
-export interface SchemaImage {
+export interface ISchemaImage {
     /** Schema.org type identifying this entity. */
     "@type": "ImageObject";
     /** URL identifying the referenced resource. */
@@ -13,12 +13,12 @@ export interface SchemaImage {
     alternativeHeadline?: string;
 }
 
-interface Reference {
+interface IReference {
     /** Stable identifier used to reference this entity. */
     "@id": string;
 }
 
-interface GraphNode extends Reference {
+interface IGraphNode extends IReference {
     /** Display name of the entity. */
     name?: string;
     /** URL identifying the referenced resource. */
@@ -26,23 +26,23 @@ interface GraphNode extends Reference {
 }
 
 export type SchemaNode =
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type": "Person";
       })
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type": "Organization";
           /** Logo representing the entity. */
-          logo: SchemaImage | string;
+          logo: ISchemaImage | string;
       })
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type": "WebSite";
           /** Reference to the author. */
-          author: Reference;
+          author: IReference;
           /** Reference to the publisher. */
-          publisher: Reference;
+          publisher: IReference;
           /** Actions supported by the website. */
           potentialAction: {
               /** Destination of the action. */
@@ -52,7 +52,7 @@ export type SchemaNode =
               };
           }[];
       })
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type":
               | "WebPage"
@@ -60,9 +60,9 @@ export type SchemaNode =
               | "ProfilePage"
               | ("WebPage" | "CollectionPage" | "ProfilePage")[];
           /** Reference to the page's main entity. */
-          mainEntity?: Reference;
+          mainEntity?: IReference;
       })
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type": "Article";
           /** Article headline. */
@@ -72,19 +72,19 @@ export type SchemaNode =
           /** Keywords associated with the article. */
           keywords?: string[];
           /** Reference to the author. */
-          author: Reference;
+          author: IReference;
           /** Reference to the publisher. */
-          publisher: Reference;
+          publisher: IReference;
           /** Reference to the article's containing page. */
-          mainEntityOfPage: Reference;
+          mainEntityOfPage: IReference;
           /** Images describing the entity. */
-          image: SchemaImage[];
+          image: ISchemaImage[];
           /** Original publication date. */
           datePublished: string;
           /** Last modification date. */
           dateModified: string;
       })
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type": "ItemList";
           /** Ordered entries in the list. */
@@ -100,36 +100,36 @@ export type SchemaNode =
               };
           }[];
       })
-    | (GraphNode & {
+    | (IGraphNode & {
           /** Schema.org type identifying this entity. */
           "@type": "BreadcrumbList";
           /** Ordered entries in the list. */
           itemListElement: {
               /** Resource represented by the breadcrumb. */
-              item: Reference | string;
+              item: IReference | string;
           }[];
       })
-    | (GraphNode & SchemaImage);
+    | (IGraphNode & ISchemaImage);
 
-export interface SchemaGraph {
+export interface ISchemaGraph {
     /** Schema.org vocabulary URL. */
     "@context": string;
     /** Entities in the structured-data graph. */
     "@graph": SchemaNode[];
 }
 
-interface LegacyIdentity {
+interface ILegacyIdentity {
     /** Logo representing the entity. */
-    logo?: SchemaImage[];
+    logo?: ISchemaImage[];
     /** Images describing the entity. */
-    image?: SchemaImage[];
+    image?: ISchemaImage[];
 }
 
 export type LegacySchema = {
     /** Reference to the author. */
-    author?: LegacyIdentity;
+    author?: ILegacyIdentity;
     /** Images describing the entity. */
-    image: SchemaImage[];
+    image: ISchemaImage[];
     /** URL identifying the referenced resource. */
     url: string;
 } & (
@@ -147,7 +147,7 @@ export type LegacySchema = {
           /** Keywords associated with the article. */
           keywords: string;
           /** Reference to the article's containing page. */
-          mainEntityOfPage: Reference;
+          mainEntityOfPage: IReference;
           /** Original publication date. */
           datePublished: string;
           /** Last modification date. */
