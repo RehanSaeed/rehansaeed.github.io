@@ -49,6 +49,10 @@ const sizes = computed(() => {
   justify-items: center;
   inline-size: calc(100% + (2 * var(--global-space-fluid-6)));
   margin-inline: var(--global-space-fluid--6);
+
+  // Public presentation hooks for the containing gallery's visual effects.
+  opacity: var(--prose-image-opacity, 1);
+  transform: var(--prose-image-transform, none);
 }
 
 .prose-image :deep(.prose-image__image) {
