@@ -104,7 +104,7 @@ const close = () => {
   &:before {
     content: "";
     background: linear-gradient(
-      to right,
+      to right in srgb,
       var(--global-accent-color) 0%,
       var(--global-alternate-accent-color) 100%
     );
@@ -128,7 +128,7 @@ const close = () => {
 }
 
 .dialog::backdrop {
-  background: hsl(0 0% 0% / 0.2);
+  background: oklch(0% 0 0 / 0.2);
   backdrop-filter: blur(3px);
 }
 

@@ -211,7 +211,7 @@ const neighbours = computed(() =>
   z-index: 1;
 
   background: linear-gradient(
-    to bottom,
+    to bottom in srgb,
     color-mix(in srgb, var(--global-content-background-color) 65%, transparent),
     color-mix(in srgb, var(--global-content-background-color) 88%, transparent)
       calc((100% - var(--post-navigation-caption-offset)) * 0.35),

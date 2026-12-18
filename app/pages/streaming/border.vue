@@ -28,11 +28,27 @@ onMounted(() => {
 
 <style lang="scss">
 .border {
-  color: hsl(0 0% 96%);
+  color: oklch(96.95514632% 0 0);
   --gradient: radial-gradient(
-    circle,
-    hsl(var(--hue1) var(--saturation1) var(--lightness1)) 0%,
-    hsl(var(--hue2) var(--saturation2) var(--lightness2)) 100%
+    circle in srgb,
+    oklch(
+        from
+          hsl(
+            var(--hue1) clamp(0%, var(--saturation1), 100%)
+              clamp(0%, var(--lightness1), 100%)
+          )
+          l c h
+      )
+      0%,
+    oklch(
+        from
+          hsl(
+            var(--hue2) clamp(0%, var(--saturation2), 100%)
+              clamp(0%, var(--lightness2), 100%)
+          )
+          l c h
+      )
+      100%
   );
 
   mask:

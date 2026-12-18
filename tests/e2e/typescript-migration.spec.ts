@@ -83,3 +83,45 @@ test("Streaming tools retain the empty layout, query settings and input events",
   );
   expect(errors).toEqual([]);
 });
+
+test("Streaming border preserves HSL query colours in its OKLCH gradient", async ({
+  page,
+}) => {
+  await page.goto(
+    "/streaming/border/?hue1=120&saturation1=100&lightness1=50&hue2=240&saturation2=120&lightness2=30",
+  );
+  const colors = await page.locator(".border").evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Canvas colour conversion is unavailable");
+    }
+    const rgb = (color: string) => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const gradient = styles.getPropertyValue("--gradient");
+    const colors = [
+      ...gradient.matchAll(
+        /oklch\(\s*from\s+hsl\((?:[^()]|\([^()]*\))*\)\s*l\s+c\s+h\s*\)/g,
+      ),
+    ].map(([color]) => color);
+    return {
+      gradient,
+      actual: colors.map(rgb),
+      expected: [rgb("hsl(120 100% 50%)"), rgb("hsl(240 120% 30%)")],
+    };
+  });
+
+  expect(colors.gradient).toContain("in srgb");
+  expect(colors.actual).toHaveLength(2);
+  for (const [index, actual] of colors.actual.entries()) {
+    for (const [channel, value] of actual.entries()) {
+      expect(
+        Math.abs(value - colors.expected[index]![channel]!),
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});

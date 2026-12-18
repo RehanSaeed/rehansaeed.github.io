@@ -130,7 +130,7 @@ export default defineComponent({
   @media (prefers-reduced-motion: no-preference) {
     animation: skeleton-animation 2s infinite linear;
     background: linear-gradient(
-        to right,
+        to right in srgb,
         var(--global-skeleton-light-color) 0%,
         var(--global-skeleton-dark-color) 30%,
         var(--global-skeleton-dark-color) 70%,
