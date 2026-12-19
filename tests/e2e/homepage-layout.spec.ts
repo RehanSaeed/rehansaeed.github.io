@@ -200,6 +200,32 @@ for (const colorScheme of ["light", "dark"] as const) {
   }
 }
 
+test("Pagination icon links lift on hover and focus unless motion is reduced", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/2/");
+  const previous = page.getByRole("link", {
+    name: "Previous page",
+    exact: true,
+  });
+  const next = page.getByRole("link", { name: "Next page", exact: true });
+  await next.scrollIntoViewIfNeeded();
+  await expect(next).toHaveCSS("transform", "none");
+  await next.hover();
+  await expect(next).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -2)");
+  await page.mouse.down();
+  await expect(next).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await previous.focus();
+  await expect(previous).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -2)");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(previous).toHaveCSS("transform", "none");
+  await next.hover();
+  await expect(next).toHaveCSS("transform", "none");
+});
+
 for (const { width, height } of [
   { width: 320, height: 844 },
   { width: 390, height: 844 },
