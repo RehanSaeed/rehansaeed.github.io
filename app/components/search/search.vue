@@ -22,20 +22,25 @@
       :status="searchStatus"
       :minimum-search-term-length="minimumSearchTermLength"
       @retry="retrySearch" />
-    <div class="search__results">
+    <div
+      class="search__results"
+      v-search-highlights="{
+        term: searchTerm,
+        isOpen,
+        results: searchResults,
+      }">
       <u-search-result
         v-for="searchResult of searchResults"
         :key="searchResult.id"
         :searchResult="searchResult"
-        :search="searchTerm"
         @selected="onSelected" />
     </div>
   </section>
 </template>
 
 <script lang="ts">
-import { onMounted, ref, useId, watch } from "vue";
-import type { Document } from "flexsearch";
+import { onMounted, ref, useId, watch, type ObjectDirective } from "vue";
+import type { Document, Encoder } from "flexsearch";
 import { z } from "zod";
 import {
   searchDocumentSchema,
@@ -45,6 +50,94 @@ import {
 const minimumSearchTermLength = 2;
 const resultLimit = 8;
 let indexPromise: Promise<Document<SearchDocument>> | undefined;
+let encoder: Encoder | undefined;
+const highlightName = "search-result-match";
+const highlightRanges = new Map<HTMLElement, Range[]>();
+
+const supportsHighlights = () =>
+  typeof Highlight !== "undefined" &&
+  typeof CSS !== "undefined" &&
+  typeof CSS.highlights !== "undefined";
+
+const updateHighlightRegistry = () => {
+  if (!supportsHighlights()) {
+    return;
+  }
+  const highlight = new Highlight(
+    ...Array.from(highlightRanges.values()).flat(),
+  );
+  if (highlight.size) {
+    CSS.highlights.set(highlightName, highlight);
+  } else {
+    CSS.highlights.delete(highlightName);
+  }
+};
+
+const updateHighlights: NonNullable<
+  ObjectDirective<
+    HTMLElement,
+    { term: string; isOpen: boolean; results: SearchDocument[] }
+  >["updated"]
+> = (element, binding) => {
+  const ranges: Range[] = [];
+  if (binding.value.isOpen && encoder && supportsHighlights()) {
+    const terms = encoder.encode(binding.value.term);
+    const literalTerms = binding.value.term.match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+    const literalExpressions = literalTerms.map(
+      (term) => new RegExp(`^${term}`, "iu"),
+    );
+    for (const target of element.querySelectorAll(
+      ".search-result__title, .search-result__description",
+    )) {
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        for (const word of (node.textContent ?? "").matchAll(
+          /[\p{L}\p{N}\p{M}]+/gu,
+        )) {
+          const literal = literalExpressions
+            .map((expression) => expression.exec(word[0])?.[0])
+            .filter((match): match is string => match !== undefined)
+            .sort((a, b) => b.length - a.length)[0];
+          const encoded = encoder.encode(word[0]);
+          if (
+            literal ||
+            encoded.some((value) =>
+              terms.some((term) => value.startsWith(term)),
+            )
+          ) {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(
+              node,
+              word.index + (literal?.length ?? word[0].length),
+            );
+            ranges.push(range);
+          }
+        }
+        node = walker.nextNode();
+      }
+    }
+  }
+  if (ranges.length) {
+    highlightRanges.set(element, ranges);
+  } else {
+    highlightRanges.delete(element);
+  }
+  updateHighlightRegistry();
+};
+
+const vSearchHighlights: ObjectDirective<
+  HTMLElement,
+  { term: string; isOpen: boolean; results: SearchDocument[] }
+> = {
+  mounted: updateHighlights,
+  updated: updateHighlights,
+  beforeUnmount: (element) => {
+    highlightRanges.delete(element);
+    updateHighlightRegistry();
+  },
+};
 
 // Downloads the prerendered /flexsearch.json once and builds the index in the browser.
 const loadIndex = () => {
@@ -52,8 +145,9 @@ const loadIndex = () => {
     $fetch<unknown>("/flexsearch.json"),
     import("flexsearch"),
   ])
-    .then(([response, { Document }]) => {
+    .then(([response, { Document, Encoder }]) => {
       const documents = z.array(searchDocumentSchema).parse(response);
+      encoder = new Encoder();
       const index = new Document<SearchDocument>({
         tokenize: "forward",
         document: {
