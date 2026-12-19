@@ -39,7 +39,14 @@
 </template>
 
 <script lang="ts">
-import { onMounted, ref, useId, watch, type ObjectDirective } from "vue";
+import {
+  onMounted,
+  ref,
+  useId,
+  watch,
+  type DirectiveBinding,
+  type ObjectDirective,
+} from "vue";
 import type { Document, Encoder } from "flexsearch";
 import { z } from "zod";
 import {
@@ -53,6 +60,11 @@ let indexPromise: Promise<Document<SearchDocument>> | undefined;
 let encoder: Encoder | undefined;
 const highlightName = "search-result-match";
 const highlightRanges = new Map<HTMLElement, Range[]>();
+type SearchHighlightBinding = {
+  term: string;
+  isOpen: boolean;
+  results: SearchDocument[];
+};
 
 const supportsHighlights = () =>
   typeof Highlight !== "undefined" &&
@@ -73,12 +85,10 @@ const updateHighlightRegistry = () => {
   }
 };
 
-const updateHighlights: NonNullable<
-  ObjectDirective<
-    HTMLElement,
-    { term: string; isOpen: boolean; results: SearchDocument[] }
-  >["updated"]
-> = (element, binding) => {
+const updateHighlights = (
+  element: HTMLElement,
+  binding: DirectiveBinding<SearchHighlightBinding>,
+) => {
   const ranges: Range[] = [];
   if (binding.value.isOpen && encoder && supportsHighlights()) {
     const terms = encoder.encode(binding.value.term);
@@ -127,17 +137,15 @@ const updateHighlights: NonNullable<
   updateHighlightRegistry();
 };
 
-const vSearchHighlights: ObjectDirective<
-  HTMLElement,
-  { term: string; isOpen: boolean; results: SearchDocument[] }
-> = {
-  mounted: updateHighlights,
-  updated: updateHighlights,
-  beforeUnmount: (element) => {
-    highlightRanges.delete(element);
-    updateHighlightRegistry();
-  },
-};
+const vSearchHighlights: ObjectDirective<HTMLElement, SearchHighlightBinding> =
+  {
+    mounted: updateHighlights,
+    updated: updateHighlights,
+    beforeUnmount: (element) => {
+      highlightRanges.delete(element);
+      updateHighlightRegistry();
+    },
+  };
 
 // Downloads the prerendered /flexsearch.json once and builds the index in the browser.
 const loadIndex = () => {
