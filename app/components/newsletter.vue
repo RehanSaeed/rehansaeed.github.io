@@ -20,7 +20,7 @@
         id="email"
         class="newsletter__input"
         name="EMAIL"
-        placeholder="youremail@example.com"
+        placeholder="you@example.com"
         required
         type="email"
         aria-describedby="newsletter-email-error"
