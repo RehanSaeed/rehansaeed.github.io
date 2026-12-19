@@ -214,6 +214,48 @@ test("Install button waits for browser eligibility and consumes each prompt once
   await expect(page.locator("html")).toHaveAttribute("data-prompt-calls", "2");
 });
 
+test("Install eligibility waits for a known installation state", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
+  await page.evaluate(() => {
+    const root = document.querySelector<
+      HTMLElement & {
+        __vue_app__: { config: { globalProperties: { $nuxt: NuxtApp } } };
+      }
+    >("#__nuxt")!;
+    const pwa = root.__vue_app__.config.globalProperties.$nuxt.$pwa!;
+    Reflect.set(pwa, "isPWAInstalled", undefined);
+  });
+  await announcePrompt(page);
+  const button = page.getByRole("button", { name: "Install the app" });
+  await expect(button).toBeHidden();
+  const promoEvents = () =>
+    page.evaluate(() => {
+      const queue: unknown = Reflect.get(window, "dataLayer");
+      return Array.isArray(queue)
+        ? queue.filter(
+            (command: unknown) =>
+              typeof command === "object" &&
+              command !== null &&
+              Object.values(command)[1] === "promo_shown",
+          ).length
+        : 0;
+    });
+  expect(await promoEvents()).toBe(0);
+  await page.evaluate(() => {
+    const root = document.querySelector<
+      HTMLElement & {
+        __vue_app__: { config: { globalProperties: { $nuxt: NuxtApp } } };
+      }
+    >("#__nuxt")!;
+    root.__vue_app__.config.globalProperties.$nuxt.$pwa!.isPWAInstalled = false;
+  });
+  await expect(button).toBeVisible();
+  await expect.poll(promoEvents).toBe(1);
+});
+
 test("Update dismiss control describes its action and removes its tooltip", async ({
   page,
 }) => {
