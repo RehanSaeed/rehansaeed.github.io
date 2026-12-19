@@ -22,6 +22,30 @@ const dialogs = [
   },
 ];
 
+const pauseDialogExit = () => {
+  // eslint-disable-next-line @typescript-eslint/unbound-method
+  const getAnimations = Element.prototype.getAnimations;
+  Element.prototype.getAnimations = function (options) {
+    const animations: Animation[] = Reflect.apply(getAnimations, this, [
+      options,
+    ]);
+    if (
+      this instanceof HTMLDialogElement &&
+      this.classList.contains("dialog--exiting")
+    ) {
+      for (const animation of animations) {
+        if (
+          animation instanceof CSSTransition &&
+          animation.transitionProperty === "transform"
+        ) {
+          animation.pause();
+        }
+      }
+    }
+    return animations;
+  };
+};
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test.describe(`Dialogs with ${reducedMotion} motion`, () => {
     test.use({ reducedMotion });
@@ -474,7 +498,8 @@ test.describe("Dialog transitions", () => {
           animation.pause();
           const duration = animation.effect!.getComputedTiming().duration;
           if (typeof duration === "number") {
-            animation.currentTime = duration / 2;
+            animation.currentTime =
+              (animation.effect!.getTiming().delay ?? 0) + duration / 2;
           }
         }
         return {
@@ -488,11 +513,12 @@ test.describe("Dialog transitions", () => {
             getComputedStyle(element).translate.split(" ")[1] ?? "0",
           ),
           scale: getComputedStyle(element).scale,
+          transform: getComputedStyle(element).transform,
           easing: animations
             .filter(
               (animation) =>
                 animation instanceof CSSTransition &&
-                animation.transitionProperty === "translate",
+                animation.transitionProperty === "transform",
             )
             .map((animation) => animation.effect!.getTiming().easing),
           open: element.open,
@@ -519,9 +545,6 @@ test.describe("Dialog transitions", () => {
         exit,
         closedDisplay,
         closed: !element.open,
-        nativeTransitions:
-          CSS.supports("transition-behavior", "allow-discrete") &&
-          CSS.supports("overlay", "auto"),
       };
     });
 
@@ -534,13 +557,15 @@ test.describe("Dialog transitions", () => {
       expect(frame.scale).toBe("none");
     }
     expect(frames.entrance.translateY).toBe(0);
-    expect(frames.exit.translateY).toBeGreaterThan(5);
-    expect(frames.exit.translateY).toBeLessThan(96);
+    expect(frames.entrance.transform).not.toBe("none");
+    expect(frames.exit.transform).not.toBe("none");
     expect(frames.entrance.open).toBe(true);
-    expect(frames.exit.open).toBe(!frames.nativeTransitions);
-    expect(frames.entrance.easing).toEqual([]);
+    expect(frames.exit.open).toBe(true);
+    expect(frames.entrance.easing).toEqual([
+      "cubic-bezier(0.165, 0.84, 0.44, 1)",
+    ]);
     expect(frames.exit.easing).toEqual([
-      "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
+      "cubic-bezier(0.895, 0.03, 0.685, 0.22)",
     ]);
     expect(frames.closedDisplay).toBe("none");
     expect(frames.closed).toBe(true);
@@ -560,23 +585,6 @@ test.describe("Dialog transitions", () => {
           await page.setViewportSize(viewport);
           await page.addInitScript(() => {
             Object.defineProperty(navigator, "share", { value: undefined });
-            // eslint-disable-next-line @typescript-eslint/unbound-method
-            const originalAnimate = Element.prototype.animate;
-            Element.prototype.animate = function (keyframes, options) {
-              const animation = Reflect.apply(originalAnimate, this, [
-                keyframes,
-                options,
-              ]);
-              if (
-                this instanceof HTMLDialogElement &&
-                Array.isArray(keyframes) &&
-                keyframes[0]?.opacity === 0
-              ) {
-                animation.pause();
-                animation.currentTime = 0;
-              }
-              return animation;
-            };
           });
           await page.goto(
             title === "Search"
@@ -587,6 +595,7 @@ test.describe("Dialog transitions", () => {
             name: trigger,
             exact: true,
           });
+          await expect(opener).toBeEnabled();
           await opener.scrollIntoViewIfNeeded();
           await opener.focus();
           const button = await opener.boundingBox();
@@ -598,7 +607,15 @@ test.describe("Dialog transitions", () => {
           const bounds = await dialog.evaluate((element) => {
             const animation = element
               .getAnimations()
-              .find((item) => !(item instanceof CSSTransition));
+              .find(
+                (item) =>
+                  item instanceof CSSTransition &&
+                  item.transitionProperty === "transform",
+              );
+            animation?.pause();
+            if (animation) {
+              animation.currentTime = 0;
+            }
             const dialogBox = element.getBoundingClientRect();
             return {
               hasAnimation: !!animation,
@@ -637,13 +654,14 @@ test.describe("Dialog transitions", () => {
     }
 
     test("closes into its button, then restores focus", async ({ page }) => {
-      await page.goto("/on-the-etiquette-of-pull-request-comments/");
+      await page.addInitScript(pauseDialogExit);
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "share", { value: undefined });
       });
-      await page.reload();
+      await page.goto("/on-the-etiquette-of-pull-request-comments/");
       const opener = page.getByRole("button", { name: "Share", exact: true });
       await opener.scrollIntoViewIfNeeded();
+      const button = await opener.boundingBox();
       await opener.click();
       const dialog = page.getByRole("dialog", { name: "Share", exact: true });
       await expect(dialog).toBeVisible();
@@ -662,12 +680,77 @@ test.describe("Dialog transitions", () => {
           dialog.evaluate((element) =>
             element
               .getAnimations()
-              .some((animation) => !(animation instanceof CSSTransition)),
+              .some(
+                (animation) =>
+                  animation instanceof CSSTransition &&
+                  animation.transitionProperty === "transform",
+              ),
           ),
         )
         .toBe(true);
+      await expect(dialog).toHaveJSProperty("open", true);
+      const end = await dialog.evaluate((element) => {
+        const transition = element
+          .getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === "transform",
+          );
+        const duration = transition?.effect?.getComputedTiming().duration;
+        if (!transition || typeof duration !== "number") {
+          return null;
+        }
+        transition.currentTime = duration - 0.01;
+        const rect = element.getBoundingClientRect();
+        const result = {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+        transition.finish();
+        return result;
+      });
+      expect(end).not.toBeNull();
+      expect(button).not.toBeNull();
+      expect(Math.abs(end!.x - button!.x - button!.width / 2)).toBeLessThan(2);
+      expect(Math.abs(end!.y - button!.y - button!.height / 2)).toBeLessThan(2);
       await expect(dialog).toBeHidden();
       await expect(opener).toBeFocused();
+    });
+
+    test.describe("interrupted exit", () => {
+      test.beforeEach(async ({ page }) => {
+        await page.addInitScript(pauseDialogExit);
+        await page.goto("/");
+        await page.getByRole("button", { name: "Open search" }).click();
+        const dialog = page.getByRole("dialog", { name: "Search" });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("button", { name: "Close Search" }).click();
+        await expect(dialog).toHaveClass(/dialog--exiting/);
+        await expect(dialog).toHaveJSProperty("open", true);
+      });
+
+      test("finishes closing when reduced motion is enabled", async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect(page.locator(".search-dialogue")).toBeHidden();
+        await expect(
+          page.getByRole("button", { name: "Open search" }),
+        ).toBeFocused();
+      });
+
+      test("cancels the exit if reopened", async ({ page }) => {
+        await page.locator(".search-button").evaluate((button: HTMLElement) => {
+          button.click();
+        });
+        const dialog = page.getByRole("dialog", { name: "Search" });
+        await expect(dialog).toBeVisible();
+        await expect(dialog).not.toHaveClass(/dialog--exiting/);
+        await expect(
+          dialog.getByRole("searchbox", { name: "Search" }),
+        ).toBeFocused();
+      });
     });
 
     test.describe("forced colors", () => {
@@ -720,7 +803,11 @@ test.describe("Dialog transitions", () => {
         await dialog.evaluate((element) =>
           element
             .getAnimations()
-            .some((animation) => !(animation instanceof CSSTransition)),
+            .some(
+              (animation) =>
+                animation instanceof CSSTransition &&
+                animation.transitionProperty === "transform",
+            ),
         ),
       ).toBe(false);
       await expect(
@@ -754,6 +841,22 @@ test.describe("Dialog transitions", () => {
     await expect(dialog).toHaveClass(/dialog-enter-active/);
     await expect(dialog).toBeVisible();
     await page.getByRole("button", { name: "Close Search" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test("opens and closes without constructable stylesheets", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(CSSStyleSheet.prototype, "replaceSync");
+    });
+    await page.goto("/");
+    const opener = page.getByRole("button", { name: "Open search" });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Search" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Close Search" }).click();
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
   });

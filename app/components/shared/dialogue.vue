@@ -3,6 +3,7 @@
     name="dialog"
     :css="!supportsNativeTransitions && (isOpen || animateClose)"
     @enter="open"
+    @before-leave="prepareLeave"
     @after-leave="hide">
     <dialog
       ref="dialogElement"
@@ -10,8 +11,7 @@
       class="dialog"
       :class="{
         'dialog--fullscreen': fullscreen,
-        'dialog--instant-close': !animateClose || exiting,
-        'dialog--from-opener': hasOpener,
+        'dialog--instant-close': !animateClose,
       }"
       :aria-labelledby="titleId"
       @cancel.prevent="close"
@@ -45,7 +45,6 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from "@vueuse/core";
 import {
-  computed,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -60,8 +59,9 @@ const titleId = useId();
 const dialogElement = ref<HTMLDialogElement | null>(null);
 const supportsNativeTransitions = ref(false);
 const preferredMotion = usePreferredReducedMotion();
-const exiting = ref(false);
-let animations: Animation[] = [];
+const originClass = `dialog--origin-${titleId}`;
+let originSheet: CSSStyleSheet | undefined;
+let closing: CSSTransition | undefined;
 const props = defineProps({
   /** Whether closing waits for the dialog's leave animation. */ animateClose: {
     default: true,
@@ -85,40 +85,22 @@ const props = defineProps({
   },
 });
 
-const hasOpener = computed(() => !!props.opener?.isConnected);
-const cancelAnimations = () => {
-  for (const animation of animations) {
-    animation.cancel();
-  }
-  animations = [];
-  exiting.value = false;
-};
-const animateFromOpener = (
-  dialog: HTMLDialogElement,
-  direction: "enter" | "exit",
-) => {
+const setOrigin = (dialog: HTMLDialogElement) => {
   const button = props.opener?.isConnected
     ? props.opener.getBoundingClientRect()
     : undefined;
   const target = dialog.getBoundingClientRect();
   if (
+    !originSheet ||
     !button?.width ||
     !button.height ||
     !target.width ||
     !target.height ||
-    preferredMotion.value !== "no-preference" ||
-    (direction === "exit" && !props.animateClose)
+    preferredMotion.value !== "no-preference"
   ) {
-    return undefined;
+    return false;
   }
 
-  const style = getComputedStyle(dialog);
-  const token = (name: string) => style.getPropertyValue(name).trim();
-  const duration = token("--global-duration-2");
-  const durationMs =
-    Number.parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
-  // A near-full-screen dialog only drifts towards its button rather than
-  // shrinking from a huge distance and scale.
   const reach = props.fullscreen ? 0.25 : 1;
   const x =
     (button.left + button.width / 2 - target.left - target.width / 2) * reach;
@@ -126,46 +108,12 @@ const animateFromOpener = (
     (button.top + button.height / 2 - target.top - target.height / 2) * reach;
   const scaleX = props.fullscreen ? 0.9 : button.width / target.width;
   const scaleY = props.fullscreen ? 0.9 : button.height / target.height;
-  const collapsed = `translate(${x}px, ${y}px) scale(${Math.min(scaleX, 1)}, ${Math.min(scaleY, 1)})`;
-  const entering = direction === "enter";
-  const options: KeyframeAnimationOptions = {
-    duration: entering ? durationMs * 1.75 : durationMs,
-    easing: token(entering ? "--ease-out-quart" : "--ease-in-quart"),
-    fill: "forwards",
-  };
-
-  const dialogAnimation = dialog.animate(
-    entering
-      ? [
-          { opacity: 0, transform: collapsed },
-          { opacity: 1, offset: 0.3 },
-          { opacity: 1, transform: "none" },
-        ]
-      : [
-          { opacity: 1, transform: "none" },
-          { opacity: 1, offset: 0.7 },
-          { opacity: 0, transform: collapsed },
-        ],
-    options,
+  originSheet.replaceSync(
+    `.${CSS.escape(originClass)} { --dialog-origin: translate(${x}px, ${y}px) scale(${Math.min(scaleX, 1)}, ${Math.min(scaleY, 1)}); }`,
   );
-  animations = [dialogAnimation];
-  if (!entering) {
-    animations.push(
-      dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-        ...options,
-        easing: "ease-out",
-        pseudoElement: "::backdrop",
-      }),
-    );
-  }
-  return dialogAnimation;
+  return true;
 };
-const show = (dialog: HTMLDialogElement) => {
-  cancelAnimations();
-  const button = props.opener?.isConnected
-    ? props.opener.getBoundingClientRect()
-    : undefined;
-  dialog.showModal();
+const focusAutofocus = (dialog: HTMLDialogElement) => {
   requestAnimationFrame(() => {
     if (dialog.open) {
       dialog
@@ -173,29 +121,87 @@ const show = (dialog: HTMLDialogElement) => {
         ?.focus({ preventScroll: true });
     }
   });
-  if (button) {
-    animateFromOpener(dialog, "enter");
+};
+const show = (dialog: HTMLDialogElement) => {
+  dialog.classList.remove("dialog--exiting", "dialog--from-opener");
+  const prepare =
+    preferredMotion.value === "no-preference" && props.opener?.isConnected;
+  if (prepare) {
+    originSheet?.replaceSync("");
+    dialog.classList.add(
+      "dialog--preparing",
+      "dialog--from-opener",
+      originClass,
+    );
   }
+  dialog.showModal();
+  if (prepare) {
+    if (setOrigin(dialog)) {
+      // Establish the collapsed state before enabling the CSS transition.
+      void getComputedStyle(dialog).getPropertyValue("transform");
+    } else {
+      dialog.classList.remove("dialog--from-opener");
+    }
+    dialog.classList.remove("dialog--preparing");
+  }
+  focusAutofocus(dialog);
+};
+const prepareOriginForExit = (dialog: HTMLDialogElement) => {
+  if (
+    !props.animateClose ||
+    preferredMotion.value !== "no-preference" ||
+    !dialog.classList.contains("dialog--from-opener") ||
+    !props.opener?.isConnected
+  ) {
+    return false;
+  }
+
+  for (const animation of dialog.getAnimations()) {
+    if (
+      animation instanceof CSSTransition &&
+      animation.transitionProperty === "transform"
+    ) {
+      animation.finish();
+    }
+  }
+  return setOrigin(dialog);
 };
 const hideToOpener = (dialog: HTMLDialogElement) => {
-  cancelAnimations();
-  const animation = animateFromOpener(dialog, "exit");
-  if (!animation) {
+  if (!prepareOriginForExit(dialog)) {
+    dialog.close();
+    return;
+  }
+  dialog.classList.add("dialog--exiting");
+  closing = dialog
+    .getAnimations()
+    .find(
+      (animation): animation is CSSTransition =>
+        animation instanceof CSSTransition &&
+        animation.transitionProperty === "transform",
+    );
+  if (!closing) {
     dialog.close();
     return;
   }
 
-  // The class disables the native exit transition so it cannot flash the
-  // dialog again after this animation has finished.
-  exiting.value = true;
-  animation.finished
-    .then(() => {
-      if (!props.isOpen && animations.includes(animation)) {
+  const transition = closing;
+  void Promise.allSettled([transition.finished]).then(() => {
+    if (closing === transition) {
+      closing = undefined;
+      if (!props.isOpen && dialog.open) {
         dialog.close();
-        cancelAnimations();
       }
-    })
-    .catch(() => undefined);
+    }
+  });
+};
+const prepareLeave = (dialog: Element) => {
+  if (
+    !supportsNativeTransitions.value &&
+    dialog instanceof HTMLDialogElement &&
+    !prepareOriginForExit(dialog)
+  ) {
+    dialog.classList.remove("dialog--from-opener");
+  }
 };
 const syncDialog = () => {
   const dialog = dialogElement.value;
@@ -205,8 +211,10 @@ const syncDialog = () => {
 
   if (props.isOpen && !dialog.open) {
     show(dialog);
-  } else if (props.isOpen && exiting.value) {
-    cancelAnimations();
+  } else if (props.isOpen && closing) {
+    closing = undefined;
+    dialog.classList.remove("dialog--exiting");
+    focusAutofocus(dialog);
   } else if (!props.isOpen && dialog.open) {
     hideToOpener(dialog);
   }
@@ -244,16 +252,34 @@ onMounted(() => {
   supportsNativeTransitions.value =
     CSS.supports("transition-behavior", "allow-discrete") &&
     CSS.supports("overlay", "auto");
+  if (
+    Reflect.has(globalThis, "CSSStyleSheet") &&
+    Reflect.has(CSSStyleSheet.prototype, "replaceSync") &&
+    Reflect.has(document, "adoptedStyleSheets")
+  ) {
+    // Keep measured values in a per-dialog stylesheet, not an inline style.
+    originSheet = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, originSheet];
+  }
 });
 watch([supportsNativeTransitions, () => props.isOpen], syncDialog, {
   flush: "post",
 });
 watch(preferredMotion, (motion) => {
   if (motion === "reduce") {
-    cancelAnimations();
+    closing = undefined;
+    if (!props.isOpen && dialogElement.value?.open) {
+      dialogElement.value.close();
+    }
   }
 });
-onBeforeUnmount(cancelAnimations);
+onBeforeUnmount(() => {
+  if (originSheet) {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+      (sheet) => sheet !== originSheet,
+    );
+  }
+});
 </script>
 
 <style lang="scss">
@@ -340,6 +366,31 @@ onBeforeUnmount(cancelAnimations);
   .dialog--from-opener.dialog-enter-from {
     translate: 0 0;
   }
+
+  .dialog--from-opener.dialog-enter-active {
+    transition:
+      transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
+      opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
+  }
+
+  .dialog--from-opener.dialog-leave-active {
+    transition:
+      transform var(--global-duration-2) var(--ease-in-quart),
+      opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
+        calc(var(--global-duration-2) * 0.7);
+  }
+
+  .dialog--preparing.dialog--from-opener,
+  .dialog--from-opener.dialog-enter-from,
+  .dialog--from-opener.dialog-leave-to {
+    transform: var(--dialog-origin);
+    translate: 0 0;
+  }
+
+  .dialog--preparing.dialog--from-opener {
+    opacity: 0;
+    transition: none;
+  }
 }
 
 @supports (transition-behavior: allow-discrete) and (overlay: auto) {
@@ -376,6 +427,41 @@ onBeforeUnmount(cancelAnimations);
 
     .dialog--instant-close,
     .dialog--instant-close::backdrop {
+      transition: none;
+    }
+
+    .dialog--from-opener[open] {
+      transform: none;
+      translate: 0 0;
+      transition:
+        transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
+        opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
+    }
+
+    .dialog--preparing.dialog--from-opener[open],
+    .dialog--exiting.dialog--from-opener[open] {
+      opacity: 0;
+      transform: var(--dialog-origin);
+    }
+
+    .dialog--preparing.dialog--from-opener[open] {
+      transition: none;
+    }
+
+    .dialog--exiting.dialog--from-opener[open] {
+      transition:
+        transform var(--global-duration-2) var(--ease-in-quart),
+        opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
+          calc(var(--global-duration-2) * 0.7);
+    }
+
+    .dialog--exiting.dialog--from-opener[open]::backdrop {
+      opacity: 0;
+      transition-duration: var(--global-duration-2);
+    }
+
+    .dialog--exiting.dialog--from-opener:not([open]),
+    .dialog--exiting.dialog--from-opener:not([open])::backdrop {
       transition: none;
     }
 
