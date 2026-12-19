@@ -3,11 +3,16 @@ import sharp from "sharp";
 import { expect, test } from "./fixtures";
 
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
-const text = "Picture the scene.";
+const text = "The next day the developer eagerly opens up";
+const dropCapText = "Picture the scene.";
 
-const openFragment = async (opener: Page, baseURL: string) => {
+const openFragment = async (
+  opener: Page,
+  baseURL: string,
+  fragment: string,
+) => {
   const url = new URL(
-    `${postPath}#:~:text=${encodeURIComponent(text)}`,
+    `${postPath}#:~:text=${encodeURIComponent(fragment)}`,
     baseURL,
   ).href;
   await opener.setContent('<a target="_blank" rel="noopener">Open article</a>');
@@ -49,7 +54,7 @@ for (const theme of ["light", "dark"] as const) {
     page: opener,
     baseURL,
   }) => {
-    const page = await openFragment(opener, baseURL!);
+    const page = await openFragment(opener, baseURL!, text);
     await page.emulateMedia({ colorScheme: theme });
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const paragraph = page
@@ -150,7 +155,7 @@ test("Forced colours keep the browser's text-fragment highlight", async ({
   page: opener,
   baseURL,
 }) => {
-  const page = await openFragment(opener, baseURL!);
+  const page = await openFragment(opener, baseURL!, text);
   await page.emulateMedia({ forcedColors: "active" });
   const paragraph = page.locator(".prose-paragraph").filter({ hasText: text });
   await expect(paragraph).toBeVisible();
@@ -162,5 +167,34 @@ test("Forced colours keep the browser's text-fragment highlight", async ({
     await page.goto(postPath);
     const normal = await paragraph.screenshot();
     expect(withFragment.equals(normal)).toBe(false);
+  });
+});
+
+test("A fragment starting at the drop cap is highlighted", async ({
+  page: opener,
+  baseURL,
+}, testInfo) => {
+  const page = await openFragment(opener, baseURL!, dropCapText);
+  const paragraph = page
+    .locator(".prose-paragraph")
+    .filter({ hasText: dropCapText });
+  await expect(paragraph).toBeVisible();
+  const styles = await paragraph.evaluate((element) => ({
+    supported: CSS.supports("selector(::target-text)"),
+    background: getComputedStyle(element, "::target-text").backgroundColor,
+  }));
+  await whenSupported(styles.supported, async () => {
+    const rgb = styles.background.match(/\d+/g)?.map(Number);
+    expect(rgb).toHaveLength(3);
+    const { data, info } = await sharp(await paragraph.screenshot())
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    test.fail(
+      ["chrome", "edge"].includes(testInfo.project.name),
+      "Chromium does not highlight text starting at the initial-letter or floated drop cap.",
+    );
+    expect(countMatchingPixels(data, info.channels, rgb!)).toBeGreaterThan(20);
   });
 });
