@@ -67,6 +67,11 @@ const onSelected = (event: MouseEvent) => {
 </script>
 
 <style lang="scss">
+::highlight(search-result-match) {
+  color: var(--global-title-color);
+  background-color: var(--global-alternate-accent-color);
+}
+
 .search-result__link {
   display: grid;
   grid-template-columns: auto 1fr;

@@ -4,6 +4,23 @@ import { expect, test } from "./fixtures";
 const openSearch = (page: Page) =>
   page.getByRole("button", { name: "Open search" }).click();
 
+const highlightedMatches = (page: Page) =>
+  page.evaluate(() =>
+    Array.from(CSS.highlights.get("search-result-match") ?? [])
+      .filter((range): range is Range => range instanceof Range)
+      .map((range) => ({
+        text: range.toString(),
+        isTitle: Boolean(
+          range.startContainer.parentElement?.closest(".search-result__title"),
+        ),
+        isDescription: Boolean(
+          range.startContainer.parentElement?.closest(
+            ".search-result__description",
+          ),
+        ),
+      })),
+  );
+
 const expectFeedbackVerticallyCentered = async (page: Page) => {
   const offset = await page.locator(".search").evaluate((search) => {
     const form = search.querySelector(".search__form")!.getBoundingClientRect();
@@ -282,9 +299,8 @@ test.describe("Search", () => {
   test("Search portfolio", async ({ page }) => {
     await page.goto("/");
     await openSearch(page);
-    await page
-      .getByRole("searchbox", { name: "Search", exact: true })
-      .fill("Schema.NET");
+    const input = page.getByRole("searchbox", { name: "Search", exact: true });
+    await input.fill("Schema.NET");
 
     await expect(page.locator(".search-result__link").first()).toHaveAttribute(
       "href",
@@ -299,6 +315,154 @@ test.describe("Search", () => {
       `${count} search ${count === 1 ? "result" : "results"}.`,
     );
   });
+
+  test("Highlights query terms and removes them when results are cleared", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await openSearch(page);
+    const input = page.getByRole("searchbox", { name: "Search", exact: true });
+    await input.fill("Schema.NET");
+    await expect(page.locator(".search-result__link").first()).toHaveAttribute(
+      "href",
+      "https://github.com/RehanSaeed/Schema.NET",
+    );
+
+    const matches = await highlightedMatches(page);
+    expect(
+      matches.some(
+        (match) => match.text.toLowerCase() === "schema" && match.isTitle,
+      ),
+    ).toBe(true);
+    expect(
+      matches.some(
+        (match) => match.text.toLowerCase() === "schema" && match.isDescription,
+      ),
+    ).toBe(true);
+    expect(matches.some((match) => match.text.toLowerCase() === "net")).toBe(
+      true,
+    );
+    expect(matches.every((match) => !match.text.includes("."))).toBe(true);
+    await expect(page.locator(".search-result__title").first()).toContainText(
+      "Schema.NET",
+    );
+
+    await input.fill("AI");
+    await expect(
+      page
+        .getByRole("dialog", { name: "Search" })
+        .getByRole("link", { name: /AI Gone Rogue/ }),
+    ).toBeVisible();
+    const updatedMatches = await highlightedMatches(page);
+    expect(
+      updatedMatches.some((match) => match.text.toLowerCase() === "ai"),
+    ).toBe(true);
+    expect(
+      updatedMatches.some((match) => match.text.toLowerCase() === "schema"),
+    ).toBe(false);
+
+    await input.fill("zzzznonexistentsearchterm");
+    await expect(page.locator(".search-result")).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() => CSS.highlights.has("search-result-match")),
+      )
+      .toBe(false);
+  });
+
+  test("Highlights reordered terms and clears and restores them on close", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await openSearch(page);
+    const input = page.getByRole("searchbox", { name: "Search", exact: true });
+    await input.fill("SCHEMA data");
+    const result = page.locator(".search-result__link").filter({
+      hasText: "Structured Data using Schema.NET",
+    });
+    await expect(result).toBeVisible();
+    await expect
+      .poll(async () =>
+        (await highlightedMatches(page)).map((match) =>
+          match.text.toLowerCase(),
+        ),
+      )
+      .toEqual(expect.arrayContaining(["schema", "data"]));
+    await page.getByRole("button", { name: "Close Search" }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => CSS.highlights.has("search-result-match")),
+      )
+      .toBe(false);
+    await openSearch(page);
+    await expect(input).toHaveValue("SCHEMA data");
+    await expect(result).toBeVisible();
+    await expect
+      .poll(async () => (await highlightedMatches(page)).length)
+      .toBeGreaterThan(0);
+  });
+
+  test("Highlights a result matched through accent normalisation", async ({
+    page,
+  }) => {
+    await page.route("**/flexsearch.json", (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: 1,
+            index: "post",
+            title: "Café encoding",
+            description: "A search example.",
+            heroImage: "",
+            permalink: "/example/",
+          },
+        ],
+      }),
+    );
+    await page.goto("/");
+    await openSearch(page);
+    await page.getByRole("searchbox", { name: "Search" }).fill("cafe");
+    await expect(
+      page.getByRole("link", { name: /Café encoding/ }),
+    ).toBeVisible();
+    await expect
+      .poll(async () =>
+        (await highlightedMatches(page)).map((match) => match.text),
+      )
+      .toContain("Café");
+  });
+
+  for (const missing of ["Highlight", "highlights"] as const) {
+    test(`Search remains available when ${missing} is unavailable`, async ({
+      page,
+    }) => {
+      await page.addInitScript((missingApi) => {
+        Object.defineProperty(
+          missingApi === "Highlight" ? globalThis : CSS,
+          missingApi,
+          {
+            configurable: true,
+            value: undefined,
+          },
+        );
+      }, missing);
+      const errors: Error[] = [];
+      page.on("pageerror", (error) => errors.push(error));
+      await page.goto("/");
+      await openSearch(page);
+      await page
+        .getByRole("searchbox", { name: "Search", exact: true })
+        .fill("Schema.NET");
+
+      await expect(
+        page.locator(".search-result__link").first(),
+      ).toHaveAttribute("href", "https://github.com/RehanSaeed/Schema.NET");
+      await expect(page.locator(".search-result__title").first()).toContainText(
+        "Schema.NET",
+      );
+      expect(errors).toEqual([]);
+    });
+  }
 
   test("Search post", async ({ page }) => {
     await page.goto("/");
