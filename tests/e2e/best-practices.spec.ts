@@ -12,6 +12,70 @@ import { z } from "zod";
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
 
 test.describe("Nuxt best practices", () => {
+  test("Declares generic and Apple web app capability metadata", async ({
+    page,
+  }) => {
+    const deprecatedWarnings: string[] = [];
+    page.on("console", (message) => {
+      if (/apple-mobile-web-app-capable.*deprecated/i.test(message.text())) {
+        deprecatedWarnings.push(message.text());
+      }
+    });
+    await page.goto(postPath);
+    await expect(
+      page.locator('meta[name="mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    await expect(
+      page.locator('meta[name="apple-mobile-web-app-capable"]'),
+    ).toHaveAttribute("content", "yes");
+    expect(deprecatedWarnings).toEqual([]);
+  });
+
+  test("Inlines the initial payload without preloading it and fetches payloads on navigation", async ({
+    page,
+    request,
+  }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).not.toMatch(/<link[^>]*_payload\.json[^>]*>/);
+    expect(html).toMatch(/<script[^>]*id="__NUXT_DATA__"/);
+    expect(html).not.toMatch(/<script[^>]*id="__NUXT_DATA__"[^>]*data-src=/);
+
+    const payloadRequests: string[] = [];
+    page.on("request", (pageRequest) => {
+      const { pathname } = new URL(pageRequest.url());
+      if (pathname.endsWith("/_payload.json")) {
+        payloadRequests.push(pathname);
+      }
+    });
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Open search", exact: true }),
+    ).toBeEnabled();
+    expect(payloadRequests).not.toContain("/_payload.json");
+    const link = page.locator(".post-card__title").first().getByRole("link");
+    const destination = await link.getAttribute("href");
+    const payload = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === `${destination}_payload.json`,
+    );
+    await link.click();
+    expect((await payload).ok()).toBe(true);
+    await expect(page).toHaveURL(destination!);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
+  test("Uses the same referrer policy in HTML as the production header", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const referrer = page.locator('meta[name="referrer"]');
+    await expect(referrer).toHaveCount(1);
+    await expect(referrer).toHaveAttribute(
+      "content",
+      "strict-origin-when-cross-origin",
+    );
+  });
+
   for (const width of [375, 1280]) {
     for (const colorScheme of ["light", "dark"] as const) {
       test(`Footer fits ${width}px in ${colorScheme} mode before and after rendering`, async ({
@@ -153,7 +217,7 @@ test.describe("Nuxt best practices", () => {
       .toBe(true);
   });
 
-  test("Preloads the unchanged local heading font with metric-adjusted fallbacks", async ({
+  test("Preloads Audiowide with metric-adjusted operating-system fallbacks", async ({
     page,
   }) => {
     const response = await page.goto(postPath);
@@ -169,7 +233,12 @@ test.describe("Nuxt best practices", () => {
 
     const files = readdirSync(join(process.cwd(), "dist", "_nuxt", "fonts"));
     expect(files).toContain(href!.split("/").at(-1));
-    expect(files).toHaveLength(3);
+    expect(html).not.toContain("Michroma");
+    const systemFallbackFace = html.match(
+      /font-family:Audiowide Fallback[^}]+/,
+    )?.[0];
+    expect(systemFallbackFace).toContain("src:local(");
+    expect(systemFallbackFace).not.toContain("url(");
     expect(readFileSync(join(process.cwd(), "dist", href!.slice(1)))).toEqual(
       readFileSync(
         join(
@@ -183,9 +252,19 @@ test.describe("Nuxt best practices", () => {
       ),
     );
     const heading = page.locator("h1").first();
-    expect(
-      await heading.evaluate((element) => getComputedStyle(element).fontFamily),
-    ).toContain("Audiowide Fallback");
+    const headingFamily = await heading.evaluate(
+      (element) => getComputedStyle(element).fontFamily,
+    );
+    const headingFamilies = headingFamily
+      .split(",")
+      .map((family) => family.trim().replace(/^["']|["']$/g, ""));
+    expect(headingFamilies[0]).toBe("Audiowide");
+    expect(headingFamilies[1]).toBe("Audiowide Fallback: Segoe UI");
+    expect(headingFamilies.at(-1)).toBe("system-ui");
+    expect(headingFamilies).not.toContain("Audiowide Fallback: Verdana");
+    expect(html).toContain("local(Segoe UI)");
+    expect(html).toContain("local(Helvetica Neue)");
+    expect(html).toContain("local(Noto Sans)");
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     expect(
       await page.evaluate(() =>

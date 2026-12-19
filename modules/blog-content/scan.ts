@@ -33,7 +33,7 @@ const frontMatterSchema = z.looseObject({
 
 export type FrontMatter = z.infer<typeof frontMatterSchema>;
 
-export interface ContentEntry {
+export interface IContentEntry {
   /** Path relative to the content directory, using forward slashes. */
   path: string;
   /** Content collection containing this entry. */ collection:
@@ -84,7 +84,9 @@ export async function listFiles(contentDir: string): Promise<string[]> {
   );
 }
 
-export async function scanContent(contentDir: string): Promise<ContentEntry[]> {
+export async function scanContent(
+  contentDir: string,
+): Promise<IContentEntry[]> {
   const files = (await listFiles(contentDir)).filter((file) =>
     /^(posts|portfolio)\/.+\/index\.md$/.test(file),
   );

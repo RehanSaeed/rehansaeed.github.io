@@ -403,6 +403,7 @@ export default defineNuxtConfig({
         },
         // Progressive Web App
         { name: "application-name", content: site.name },
+        { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-status-bar-style", content: "default" },
         { name: "apple-mobile-web-app-title", content: site.name },
@@ -410,7 +411,7 @@ export default defineNuxtConfig({
         { name: "msapplication-TileColor", content: "#6b17e8" },
         { name: "msapplication-TileImage", content: `${site.url}/favicon.png` },
         // Referrer
-        { name: "referrer", content: "no-referrer-when-downgrade" },
+        { name: "referrer", content: "strict-origin-when-cross-origin" },
       ],
       link: [
         {
@@ -613,12 +614,30 @@ export default defineNuxtConfig({
   },
 
   experimental: {
+    // Inline the full payload on the first render instead of preloading _payload.json, which
+    // Firefox reports as unused. Payloads are still extracted for client-side navigation.
+    payloadExtraction: "client",
     viewTransition: true,
     defaults: {
       nuxtLink: {
         trailingSlash: "append",
       },
     },
+  },
+
+  prerender: {
+    crawlLinks: true,
+    ignore: ["/404-not-found.md", "/404.md", "/200.md"],
+    routes: [
+      "/",
+      "/flexsearch.json",
+      "/rss.xml",
+      "/feed/index.xml",
+      "/atom.xml",
+      "/atom.xml.atom",
+      "/feed.json",
+      notFoundRoute,
+    ],
   },
 
   nitro: {
@@ -640,19 +659,7 @@ export default defineNuxtConfig({
     prerender: {
       concurrency: 4,
       autoSubfolderIndex: true,
-      crawlLinks: true,
       failOnError: true,
-      ignore: ["/404-not-found.md", "/404.md", "/200.md"],
-      routes: [
-        "/",
-        "/flexsearch.json",
-        "/rss.xml",
-        "/feed/index.xml",
-        "/atom.xml",
-        "/atom.xml.atom",
-        "/feed.json",
-        notFoundRoute,
-      ],
     },
   },
 

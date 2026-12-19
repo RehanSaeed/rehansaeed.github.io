@@ -1,4 +1,4 @@
-export interface PageInfo {
+export interface IPageInfo {
   /** Current one-based page number. */
   currentPage: number;
   /** Total number of available pages. */
@@ -9,7 +9,7 @@ export interface PageInfo {
   hasNextPage: boolean;
 }
 
-export function previousUrl(pageInfo: PageInfo, host = "") {
+export function previousUrl(pageInfo: IPageInfo, host = "") {
   if (!pageInfo.hasPreviousPage) {
     return undefined;
   }
@@ -21,7 +21,7 @@ export function previousUrl(pageInfo: PageInfo, host = "") {
   return `${host}/${pageInfo.currentPage - 1}/`;
 }
 
-export function nextUrl(pageInfo: PageInfo, host = "") {
+export function nextUrl(pageInfo: IPageInfo, host = "") {
   if (!pageInfo.hasNextPage) {
     return undefined;
   }
