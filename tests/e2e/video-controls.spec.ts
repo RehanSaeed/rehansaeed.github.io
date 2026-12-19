@@ -185,19 +185,35 @@ test("Reduced transparency makes video panels opaque without affecting forced co
     await expect(surface).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
   }
   await setMedia("reduce");
+  const themeColors = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = "var(--global-background-color)";
+    probe.style.color = "var(--global-title-color)";
+    document.body.append(probe);
+    const style = getComputedStyle(probe);
+    const colors = {
+      background: style.backgroundColor,
+      foreground: style.color,
+    };
+    probe.remove();
+    return colors;
+  });
   expect(
     await page.evaluate(
       () => matchMedia("(prefers-reduced-transparency: reduce)").matches,
     ),
   ).toBe(true);
   for (const surface of [playback, utilities, speedMenu]) {
-    await expect(surface).toHaveCSS("background-color", "rgb(0, 0, 0)");
-    await expect(surface).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(surface).toHaveCSS("background-color", themeColors.background);
+    await expect(surface).toHaveCSS("color", themeColors.foreground);
   }
   await captions.focus();
   await page.keyboard.press("Enter");
   await expect(captionMenu).toBeVisible();
-  await expect(captionMenu).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(captionMenu).toHaveCSS(
+    "background-color",
+    themeColors.background,
+  );
   await page.keyboard.press("Escape");
   await expect(captions).toBeFocused();
   await expect(captions).toHaveCSS("outline-style", "solid");
@@ -214,8 +230,8 @@ test("Reduced transparency makes video panels opaque without affecting forced co
     .getByRole("status")
     .filter({ hasText: "Playback could not start" });
   await expect(status).toBeVisible();
-  await expect(status).toHaveCSS("background-color", "rgb(0, 0, 0)");
-  await expect(status).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(status).toHaveCSS("background-color", themeColors.background);
+  await expect(status).toHaveCSS("color", themeColors.foreground);
 
   await setMedia("no-preference");
   await expect(playback).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");

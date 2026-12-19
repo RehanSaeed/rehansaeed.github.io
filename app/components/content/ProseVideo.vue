@@ -553,7 +553,8 @@ watch(controlsHidden, positionCaptions);
 
 @media (prefers-reduced-transparency: reduce) {
   .prose-video {
-    --video-panel: #000;
+    --video-panel: var(--global-background-color);
+    --video-foreground: var(--global-title-color);
   }
 }
 
