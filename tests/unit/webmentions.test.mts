@@ -124,6 +124,10 @@ void test("non-empty invalid timestamps are rejected for every activity", () => 
                     false,
                     `${type}: ${field}=${JSON.stringify(value)}`,
                 );
+                assert.equal(
+                    result.error.issues[0]?.message,
+                    "Web Mention has an invalid timestamp",
+                );
             }
         }
     }

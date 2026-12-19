@@ -1,13 +1,13 @@
 <template>
   <Transition
     name="dialog"
-    :css="!supportsNativeTransitions && (isOpen || animateClose)"
+    :css="useCssTransitions()"
     @enter="open"
     @before-leave="prepareLeave"
     @after-leave="hide">
     <dialog
       ref="dialogElement"
-      v-show="supportsNativeTransitions || isOpen"
+      v-show="isDialogVisible()"
       class="dialog"
       :class="{
         'dialog--fullscreen': fullscreen,
@@ -85,6 +85,17 @@ const props = defineProps({
   },
 });
 
+const useCssTransitions = () =>
+  !supportsNativeTransitions.value && (props.isOpen || props.animateClose);
+
+const isDialogVisible = () => supportsNativeTransitions.value || props.isOpen;
+
+const isTransformTransition = (
+  animation: Animation,
+): animation is CSSTransition =>
+  animation instanceof CSSTransition &&
+  animation.transitionProperty === "transform";
+
 const setOrigin = (dialog: HTMLDialogElement) => {
   const button = props.opener?.isConnected
     ? props.opener.getBoundingClientRect()
@@ -156,13 +167,10 @@ const prepareOriginForExit = (dialog: HTMLDialogElement) => {
     return false;
   }
 
-  for (const animation of dialog.getAnimations()) {
-    if (
-      animation instanceof CSSTransition &&
-      animation.transitionProperty === "transform"
-    ) {
-      animation.finish();
-    }
+  for (const animation of dialog
+    .getAnimations()
+    .filter(isTransformTransition)) {
+    animation.finish();
   }
   return setOrigin(dialog);
 };
@@ -172,27 +180,22 @@ const hideToOpener = (dialog: HTMLDialogElement) => {
     return;
   }
   dialog.classList.add("dialog--exiting");
-  closing = dialog
-    .getAnimations()
-    .find(
-      (animation): animation is CSSTransition =>
-        animation instanceof CSSTransition &&
-        animation.transitionProperty === "transform",
-    );
+  closing = dialog.getAnimations().find(isTransformTransition);
   if (!closing) {
     dialog.close();
     return;
   }
 
   const transition = closing;
-  void Promise.allSettled([transition.finished]).then(() => {
+  const finishClose = () => {
     if (closing === transition) {
       closing = undefined;
       if (!props.isOpen && dialog.open) {
         dialog.close();
       }
     }
-  });
+  };
+  void transition.finished.then(finishClose, finishClose);
 };
 const prepareLeave = (dialog: Element) => {
   if (
