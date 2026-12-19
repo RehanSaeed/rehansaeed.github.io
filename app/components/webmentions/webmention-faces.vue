@@ -45,24 +45,26 @@ const mentionsDisplay = computed(() =>
 </script>
 
 <style lang="scss">
-.webmention-faces {
-  --overlap: 0.6rem;
+@scope (.webmention-faces) to (:scope .webmention-faces) {
+  :scope {
+    --overlap: 0.6rem;
 
-  display: flex;
-  align-content: flex-start;
-  align-items: center;
-  flex-wrap: wrap;
-  row-gap: var(--global-space-fixed-2);
+    display: flex;
+    align-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: var(--global-space-fixed-2);
 
-  padding-inline-start: var(--overlap);
-}
+    padding-inline-start: var(--overlap);
+  }
 
-.webmention-faces__content {
-  margin-inline-start: calc(var(--overlap) * -1);
-  margin-inline-end: var(--global-space-fluid-3);
-}
+  .webmention-faces__content {
+    margin-inline-start: calc(var(--overlap) * -1);
+    margin-inline-end: var(--global-space-fluid-3);
+  }
 
-.webmention-faces__face:not(:first-of-type) {
-  margin-inline-start: calc(var(--overlap) * -1);
+  .webmention-faces__face:not(:first-of-type) {
+    margin-inline-start: calc(var(--overlap) * -1);
+  }
 }
 </style>

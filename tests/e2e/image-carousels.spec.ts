@@ -195,6 +195,46 @@ test("Carousel image sizing does not depend on the post component's content clas
   expect(after!.height).toBeCloseTo(before!.height, 0);
 });
 
+test("Dragging a gallery does not change the cursor inside a nested gallery", async ({
+  page,
+}) => {
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
+  const gallery = page
+    .getByRole("region", { name: "Image gallery" })
+    .filter({ has: page.locator("figure") });
+  const track = gallery.getByRole("list", { name: "Gallery images" });
+  const slide = track.locator(":scope > li").first();
+  await slide.evaluate((element) => {
+    const nestedGallery = document.createElement("div");
+    nestedGallery.className = "carousel";
+    const nestedTrack = document.createElement("ol");
+    nestedTrack.className = "carousel__track";
+    const nestedSlide = document.createElement("li");
+    nestedSlide.className = "carousel__slide";
+    const imageWrapper = document.createElement("span");
+    imageWrapper.className = "prose-image";
+    const image = document.createElement("img");
+    image.className = "prose-image__image";
+    image.alt = "Nested gallery test image";
+    imageWrapper.append(image);
+    nestedSlide.append(imageWrapper);
+    nestedTrack.append(nestedSlide);
+    nestedGallery.append(nestedTrack);
+    element.append(nestedGallery);
+    element
+      .closest(".carousel__track")!
+      .classList.add("carousel__track--dragging");
+  });
+
+  await expect(slide.locator(".prose-image__image").first()).toHaveCSS(
+    "cursor",
+    "grabbing",
+  );
+  const nestedImage = slide.locator(".carousel__track img");
+  await expect(nestedImage).toHaveCSS("cursor", "grab");
+});
+
 test("Carousel arrows lift together on hover and keyboard focus and settle when pressed", async ({
   page,
 }) => {

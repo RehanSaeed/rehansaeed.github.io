@@ -27,59 +27,61 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.border {
-  color: hsl(0 0% 96%);
-  --gradient: radial-gradient(
-    circle,
-    hsl(var(--hue1) var(--saturation1) var(--lightness1)) 0%,
-    hsl(var(--hue2) var(--saturation2) var(--lightness2)) 100%
-  );
+@scope (.border) to (:scope .border) {
+  :scope {
+    color: hsl(0 0% 96%);
+    --gradient: radial-gradient(
+      circle,
+      hsl(var(--hue1) var(--saturation1) var(--lightness1)) 0%,
+      hsl(var(--hue2) var(--saturation2) var(--lightness2)) 100%
+    );
 
-  mask:
-    linear-gradient(#fff, #fff) top,
-    linear-gradient(#fff, #fff) bottom,
-    linear-gradient(#fff, #fff) left,
-    linear-gradient(#fff, #fff) right;
-  mask-size:
-    100% var(--border-width),
-    100% var(--border-width),
-    var(--border-width) 100%,
-    var(--border-width) 100%;
-  mask-repeat: no-repeat;
-  inline-size: var(--width);
-  block-size: var(--height);
-}
-
-.border::after {
-  content: "";
-
-  position: absolute;
-  inset-inline-start: calc(-1 * var(--border-width));
-  inset-block-start: calc(-1 * var(--border-width));
-
-  inline-size: calc(100% + var(--border-width) * 2);
-  block-size: calc(100% + var(--border-width) * 2);
-
-  animation: animated-gradient var(--duration) ease-in-out infinite;
-  background: var(--gradient);
-  background-size: 200% 200%;
-}
-
-@keyframes animated-gradient {
-  0% {
-    background-position: 0% 0%;
+    mask:
+      linear-gradient(#fff, #fff) top,
+      linear-gradient(#fff, #fff) bottom,
+      linear-gradient(#fff, #fff) left,
+      linear-gradient(#fff, #fff) right;
+    mask-size:
+      100% var(--border-width),
+      100% var(--border-width),
+      var(--border-width) 100%,
+      var(--border-width) 100%;
+    mask-repeat: no-repeat;
+    inline-size: var(--width);
+    block-size: var(--height);
   }
-  25% {
-    background-position: 100% 0%;
+
+  :scope::after {
+    content: "";
+
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--border-width));
+    inset-block-start: calc(-1 * var(--border-width));
+
+    inline-size: calc(100% + var(--border-width) * 2);
+    block-size: calc(100% + var(--border-width) * 2);
+
+    animation: animated-gradient var(--duration) ease-in-out infinite;
+    background: var(--gradient);
+    background-size: 200% 200%;
   }
-  50% {
-    background-position: 100% 100%;
-  }
-  75% {
-    background-position: 0% 100%;
-  }
-  100% {
-    background-position: 0% 0%;
+
+  @keyframes animated-gradient {
+    0% {
+      background-position: 0% 0%;
+    }
+    25% {
+      background-position: 100% 0%;
+    }
+    50% {
+      background-position: 100% 100%;
+    }
+    75% {
+      background-position: 0% 100%;
+    }
+    100% {
+      background-position: 0% 0%;
+    }
   }
 }
 </style>

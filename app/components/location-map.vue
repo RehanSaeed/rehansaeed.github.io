@@ -587,266 +587,272 @@ onBeforeUnmount(() => {
 <style lang="scss">
 @use "~/assets/style/abstracts/visually-hidden";
 
-.location-map {
-  --location-map-aspect-ratio: 8 / 5;
-  --location-map-min-block-size: 20rem;
-  --location-map-marker-inline-size: 72px;
-  --location-map-marker-block-size: 98px;
-  --location-map-avatar-size: 62px;
-  --location-map-avatar-inset: calc(
-    (var(--location-map-marker-inline-size) - var(--location-map-avatar-size)) /
-      2
-  );
-  --location-map-visitor-inline-size: 48px;
-  --location-map-visitor-block-size: 66px;
-  --location-map-visitor-text-size: 20px;
-  --location-map-small-font-size: 12px;
-  --location-map-label-font-size: 17px;
-  --location-map-city-font-size: 24px;
-  --location-map-avatar-border-radius: 50%;
-  --location-map-connection-width: 8px;
-  --location-map-connection-outline-width: 11px;
-  --location-map-connection-dot-length: 0.3px;
-  --location-map-connection-gap: 16px;
-  --location-map-grid-opacity: 0.1;
-  --location-map-grid-dasharray: 3 8;
-  --location-map-land-border-opacity: 0.3;
-  --location-map-halo-opacity: 0.2;
-  --location-map-land-color: hsl(40 23% 97%);
-  --location-map-park-color: hsl(99 25% 87%);
-  --location-map-wood-color: hsl(96 24% 84%);
-  --location-map-building-color: hsl(280 9% 86%);
-  --location-map-water-color: hsl(268 40% 85%);
-  --location-map-waterway-color: hsl(267 36% 74%);
-  --location-map-boundary-color: hsl(268 27% 67%);
-  --location-map-land-label-color: var(--global-body-color);
-  --location-map-connection-outline-color: var(--location-map-land-color);
+@scope (.location-map) to (:scope .location-map) {
+  :scope {
+    --location-map-aspect-ratio: 8 / 5;
+    --location-map-min-block-size: 20rem;
+    --location-map-marker-inline-size: 72px;
+    --location-map-marker-block-size: 98px;
+    --location-map-avatar-size: 62px;
+    --location-map-avatar-inset: calc(
+      (
+          var(--location-map-marker-inline-size) - var(
+              --location-map-avatar-size
+            )
+        ) /
+        2
+    );
+    --location-map-visitor-inline-size: 48px;
+    --location-map-visitor-block-size: 66px;
+    --location-map-visitor-text-size: 20px;
+    --location-map-small-font-size: 12px;
+    --location-map-label-font-size: 17px;
+    --location-map-city-font-size: 24px;
+    --location-map-avatar-border-radius: 50%;
+    --location-map-connection-width: 8px;
+    --location-map-connection-outline-width: 11px;
+    --location-map-connection-dot-length: 0.3px;
+    --location-map-connection-gap: 16px;
+    --location-map-grid-opacity: 0.1;
+    --location-map-grid-dasharray: 3 8;
+    --location-map-land-border-opacity: 0.3;
+    --location-map-halo-opacity: 0.2;
+    --location-map-land-color: hsl(40 23% 97%);
+    --location-map-park-color: hsl(99 25% 87%);
+    --location-map-wood-color: hsl(96 24% 84%);
+    --location-map-building-color: hsl(280 9% 86%);
+    --location-map-water-color: hsl(268 40% 85%);
+    --location-map-waterway-color: hsl(267 36% 74%);
+    --location-map-boundary-color: hsl(268 27% 67%);
+    --location-map-land-label-color: var(--global-body-color);
+    --location-map-connection-outline-color: var(--location-map-land-color);
 
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  inline-size: calc(100% + (2 * var(--card-space, 0px)));
-  min-inline-size: 0;
-  margin: 0 0 var(--global-space-fixed-5);
-  margin-inline: calc(var(--card-space, 0px) * -1);
-  overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: calc(100% + (2 * var(--card-space, 0px)));
+    min-inline-size: 0;
+    margin: 0 0 var(--global-space-fixed-5);
+    margin-inline: calc(var(--card-space, 0px) * -1);
+    overflow: hidden;
 
-  &:focus-visible {
-    outline: var(--global-border-width-2) solid var(--global-accent-color);
-    outline-offset: var(--global-focus-outline-offset);
-  }
-}
-
-[data-theme="dark"] .location-map {
-  --location-map-land-color: hsl(240 7% 14%);
-  --location-map-park-color: hsl(153 20% 19%);
-  --location-map-wood-color: hsl(153 23% 16%);
-  --location-map-building-color: hsl(251 10% 23%);
-  --location-map-water-color: hsl(260 26% 23%);
-  --location-map-waterway-color: hsl(267 24% 43%);
-  --location-map-boundary-color: hsl(268 25% 55%);
-  --location-map-connection-outline-color: var(--global-background-color);
-}
-
-.location-map__viewport {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  position: relative;
-  inline-size: 100%;
-  aspect-ratio: var(--location-map-aspect-ratio);
-  min-inline-size: 0;
-  min-block-size: var(--location-map-min-block-size);
-}
-
-.location-map .location-map__canvas {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.location-map--interactive {
-  .location-map__canvas {
-    opacity: 1;
-    pointer-events: auto;
+    &:focus-visible {
+      outline: var(--global-border-width-2) solid var(--global-accent-color);
+      outline-offset: var(--global-focus-outline-offset);
+    }
   }
 
-  .location-map__illustration {
-    visibility: hidden;
-  }
-}
-
-.location-map__marker-template {
-  display: none;
-}
-
-.location-map__marker {
-  display: grid;
-  place-items: start center;
-  inline-size: var(--location-map-marker-inline-size);
-  block-size: var(--location-map-marker-block-size);
-  pointer-events: none;
-}
-
-.location-map__marker-shape {
-  display: block;
-  grid-area: 1 / 1;
-  inline-size: 100%;
-  block-size: 100%;
-  fill: var(--global-accent-color);
-}
-
-.location-map__portrait {
-  grid-area: 1 / 1;
-  margin-block-start: var(--location-map-avatar-inset);
-}
-
-.location-map__avatar {
-  display: block;
-  inline-size: var(--location-map-avatar-size);
-  block-size: var(--location-map-avatar-size);
-  border-radius: var(--location-map-avatar-border-radius);
-  object-fit: cover;
-}
-
-.location-map__notice {
-  @include visually-hidden.visually-hidden();
-}
-
-.location-map__visitor {
-  display: grid;
-  inline-size: var(--location-map-visitor-inline-size);
-  block-size: var(--location-map-visitor-block-size);
-  pointer-events: none;
-}
-
-.location-map__visitor-face {
-  fill: var(--global-content-background-color);
-}
-
-.location-map__visitor-text {
-  fill: var(--global-accent-color);
-  font-size: var(--location-map-visitor-text-size);
-  font-weight: var(--global-font-weight-bold);
-}
-
-.location-map__visitor-label {
-  position: absolute;
-  inset-block-end: calc(100% + var(--global-space-fixed-2));
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  padding: var(--global-space-fixed-1) var(--global-space-fixed-2);
-  border: var(--global-border-width-1) solid var(--global-accent-color);
-  border-radius: var(--global-border-radius-1);
-  corner-shape: squircle;
-  background: var(--global-content-background-color);
-  color: var(--global-body-color);
-  font-size: var(--location-map-small-font-size);
-  white-space: nowrap;
-}
-
-.location-map__illustration {
-  display: block;
-  grid-area: 1 / 1;
-  inline-size: 100%;
-  block-size: 100%;
-  min-inline-size: 0;
-  background: var(--location-map-water-color);
-}
-
-.location-map__grid {
-  fill: none;
-  stroke: var(--global-accent-color);
-  stroke-opacity: var(--location-map-grid-opacity);
-  stroke-dasharray: var(--location-map-grid-dasharray);
-}
-
-.location-map__land {
-  fill: var(--location-map-land-color);
-  stroke: var(--global-accent-color);
-  stroke-opacity: var(--location-map-land-border-opacity);
-  stroke-linejoin: round;
-}
-
-.location-map__labels {
-  fill: var(--location-map-land-label-color);
-  font-size: var(--location-map-label-font-size);
-}
-
-.location-map__sea-label {
-  fill: var(--global-body-color);
-  font-style: italic;
-}
-
-.location-map__pin {
-  fill: var(--global-accent-color);
-}
-
-.location-map__halo {
-  fill-opacity: var(--location-map-halo-opacity);
-}
-
-.location-map__city {
-  fill: var(--location-map-land-label-color);
-  font-size: var(--location-map-city-font-size);
-  font-weight: var(--global-font-weight-bold);
-}
-
-.location-map__caption {
-  margin-inline: var(--card-space, var(--global-space-fixed-4));
-}
-
-@media (forced-colors: active) {
-  .location-map__illustration,
-  .location-map__land {
-    fill: Canvas;
-    background: Canvas;
+  [data-theme="dark"] :scope {
+    --location-map-land-color: hsl(240 7% 14%);
+    --location-map-park-color: hsl(153 20% 19%);
+    --location-map-wood-color: hsl(153 23% 16%);
+    --location-map-building-color: hsl(251 10% 23%);
+    --location-map-water-color: hsl(260 26% 23%);
+    --location-map-waterway-color: hsl(267 24% 43%);
+    --location-map-boundary-color: hsl(268 25% 55%);
+    --location-map-connection-outline-color: var(--global-background-color);
   }
 
-  .location-map__labels,
-  .location-map__city,
-  .location-map__sea-label {
-    fill: CanvasText;
+  .location-map__viewport {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: var(--location-map-aspect-ratio);
+    min-inline-size: 0;
+    min-block-size: var(--location-map-min-block-size);
   }
 
-  .location-map__grid {
-    stroke: none;
+  :scope .location-map__canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .location-map__marker-shape,
-  .location-map__pin {
-    fill: CanvasText;
+  :where(:scope).location-map--interactive {
+    .location-map__canvas {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .location-map__illustration {
+      visibility: hidden;
+    }
+  }
+
+  .location-map__marker-template {
+    display: none;
+  }
+
+  .location-map__marker {
+    display: grid;
+    place-items: start center;
+    inline-size: var(--location-map-marker-inline-size);
+    block-size: var(--location-map-marker-block-size);
+    pointer-events: none;
+  }
+
+  .location-map__marker-shape {
+    display: block;
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--global-accent-color);
+  }
+
+  .location-map__portrait {
+    grid-area: 1 / 1;
+    margin-block-start: var(--location-map-avatar-inset);
+  }
+
+  .location-map__avatar {
+    display: block;
+    inline-size: var(--location-map-avatar-size);
+    block-size: var(--location-map-avatar-size);
+    border-radius: var(--location-map-avatar-border-radius);
+    object-fit: cover;
+  }
+
+  .location-map__notice {
+    @include visually-hidden.visually-hidden();
+  }
+
+  .location-map__visitor {
+    display: grid;
+    inline-size: var(--location-map-visitor-inline-size);
+    block-size: var(--location-map-visitor-block-size);
+    pointer-events: none;
   }
 
   .location-map__visitor-face {
-    fill: Canvas;
+    fill: var(--global-content-background-color);
   }
 
   .location-map__visitor-text {
-    fill: CanvasText;
-  }
-
-  .location-map__land {
-    stroke: CanvasText;
-    stroke-opacity: 1;
+    fill: var(--global-accent-color);
+    font-size: var(--location-map-visitor-text-size);
+    font-weight: var(--global-font-weight-bold);
   }
 
   .location-map__visitor-label {
-    border-color: CanvasText;
-    background: Canvas;
-    color: CanvasText;
+    position: absolute;
+    inset-block-end: calc(100% + var(--global-space-fixed-2));
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    padding: var(--global-space-fixed-1) var(--global-space-fixed-2);
+    border: var(--global-border-width-1) solid var(--global-accent-color);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    background: var(--global-content-background-color);
+    color: var(--global-body-color);
+    font-size: var(--location-map-small-font-size);
+    white-space: nowrap;
   }
 
-  .location-map .maplibregl-ctrl-group,
-  .location-map .maplibregl-ctrl-attrib {
-    border: var(--global-border-width-1) solid ButtonText;
-    background: ButtonFace;
-    color: ButtonText;
+  .location-map__illustration {
+    display: block;
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    background: var(--location-map-water-color);
   }
 
-  .location-map:focus-visible,
-  .location-map :focus-visible {
-    outline: var(--global-border-width-2) solid Highlight;
-    outline-offset: var(--global-border-width-2);
+  .location-map__grid {
+    fill: none;
+    stroke: var(--global-accent-color);
+    stroke-opacity: var(--location-map-grid-opacity);
+    stroke-dasharray: var(--location-map-grid-dasharray);
+  }
+
+  .location-map__land {
+    fill: var(--location-map-land-color);
+    stroke: var(--global-accent-color);
+    stroke-opacity: var(--location-map-land-border-opacity);
+    stroke-linejoin: round;
+  }
+
+  .location-map__labels {
+    fill: var(--location-map-land-label-color);
+    font-size: var(--location-map-label-font-size);
+  }
+
+  .location-map__sea-label {
+    fill: var(--global-body-color);
+    font-style: italic;
+  }
+
+  .location-map__pin {
+    fill: var(--global-accent-color);
+  }
+
+  .location-map__halo {
+    fill-opacity: var(--location-map-halo-opacity);
+  }
+
+  .location-map__city {
+    fill: var(--location-map-land-label-color);
+    font-size: var(--location-map-city-font-size);
+    font-weight: var(--global-font-weight-bold);
+  }
+
+  .location-map__caption {
+    margin-inline: var(--card-space, var(--global-space-fixed-4));
+  }
+
+  @media (forced-colors: active) {
+    .location-map__illustration,
+    .location-map__land {
+      fill: Canvas;
+      background: Canvas;
+    }
+
+    .location-map__labels,
+    .location-map__city,
+    .location-map__sea-label {
+      fill: CanvasText;
+    }
+
+    .location-map__grid {
+      stroke: none;
+    }
+
+    .location-map__marker-shape,
+    .location-map__pin {
+      fill: CanvasText;
+    }
+
+    .location-map__visitor-face {
+      fill: Canvas;
+    }
+
+    .location-map__visitor-text {
+      fill: CanvasText;
+    }
+
+    .location-map__land {
+      stroke: CanvasText;
+      stroke-opacity: 1;
+    }
+
+    .location-map__visitor-label {
+      border-color: CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    :scope .maplibregl-ctrl-group,
+    :scope .maplibregl-ctrl-attrib {
+      border: var(--global-border-width-1) solid ButtonText;
+      background: ButtonFace;
+      color: ButtonText;
+    }
+
+    :scope:focus-visible,
+    :scope :focus-visible {
+      outline: var(--global-border-width-2) solid Highlight;
+      outline-offset: var(--global-border-width-2);
+    }
   }
 }
 </style>

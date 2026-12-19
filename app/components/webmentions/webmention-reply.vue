@@ -65,44 +65,46 @@ const timestamp = computed(() => webMentionTimestamp(props.reply));
 <style lang="scss">
 @use "~/assets/style/abstracts/breakpoints";
 
-.webmention-reply {
-  display: grid;
-  column-gap: var(--global-space-fixed-3);
-  grid-template-areas:
-    "avatar author"
-    "avatar timestamp"
-    "avatar content";
-  grid-template-columns: auto 1fr;
-
-  @include breakpoints.respond-above(md) {
+@scope (.webmention-reply) to (:scope .webmention-reply) {
+  :scope {
+    display: grid;
+    column-gap: var(--global-space-fixed-3);
     grid-template-areas:
-      "avatar author timestamp"
-      "avatar content content";
-    grid-template-columns: auto auto 1fr;
+      "avatar author"
+      "avatar timestamp"
+      "avatar content";
+    grid-template-columns: auto 1fr;
+
+    @include breakpoints.respond-above(md) {
+      grid-template-areas:
+        "avatar author timestamp"
+        "avatar content content";
+      grid-template-columns: auto auto 1fr;
+    }
   }
-}
 
-.webmention-reply__avatar {
-  grid-area: avatar;
-}
+  .webmention-reply__avatar {
+    grid-area: avatar;
+  }
 
-.webmention-reply__author {
-  grid-area: author;
-  margin: 0;
-}
+  .webmention-reply__author {
+    grid-area: author;
+    margin: 0;
+  }
 
-.webmention-reply__timestamp {
-  grid-area: timestamp;
-  align-self: center;
-  font-size: var(--global-font-size-1);
-}
+  .webmention-reply__timestamp {
+    grid-area: timestamp;
+    align-self: center;
+    font-size: var(--global-font-size-1);
+  }
 
-.webmention-reply__content {
-  grid-area: content;
-  margin-trim: block-end;
+  .webmention-reply__content {
+    grid-area: content;
+    margin-trim: block-end;
 
-  > p:last-of-type {
-    margin-block-end: 0;
+    > p:last-of-type {
+      margin-block-end: 0;
+    }
   }
 }
 </style>

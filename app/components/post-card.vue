@@ -83,41 +83,44 @@ const imageMeta = computed(() =>
 </script>
 
 <style lang="scss">
-.post-card {
-  position: relative;
-}
-
-.post-card__header {
-  border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0 0;
-  corner-shape: squircle;
-  margin-inline: calc(var(--card-space) * -1);
-  margin-block-start: calc(var(--card-space) * -1);
-  margin-block-end: var(--post-card-image-gap, var(--global-space-fluid-5));
-  overflow: hidden;
-
-  &:empty {
-    display: none;
+@scope (.post-card) to (:scope .post-card) {
+  :scope {
+    position: relative;
   }
-}
 
-.post-card__image {
-  min-inline-size: 100%;
-}
+  .post-card__header {
+    border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0
+      0;
+    corner-shape: squircle;
+    margin-inline: calc(var(--card-space) * -1);
+    margin-block-start: calc(var(--card-space) * -1);
+    margin-block-end: var(--post-card-image-gap, var(--global-space-fluid-5));
+    overflow: hidden;
 
-.post-card__title {
-  margin-block-start: 0;
-}
+    &:empty {
+      display: none;
+    }
+  }
 
-.post-card__title a::after {
-  content: "";
+  .post-card__image {
+    min-inline-size: 100%;
+  }
 
-  position: absolute;
-  inset: 0;
-}
+  .post-card__title {
+    margin-block-start: 0;
+  }
 
-.post-card__tags {
-  margin-block-start: var(--global-space-fixed-4);
-  position: relative;
-  z-index: 1;
+  .post-card__title a::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+  }
+
+  .post-card__tags {
+    margin-block-start: var(--global-space-fixed-4);
+    position: relative;
+    z-index: 1;
+  }
 }
 </style>

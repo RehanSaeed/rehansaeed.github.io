@@ -106,7 +106,9 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.search-dialogue .dialog__content {
-  display: grid;
+@scope (.search-dialogue) to (:scope .search-dialogue) {
+  :scope .dialog__content {
+    display: grid;
+  }
 }
 </style>

@@ -127,105 +127,107 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss">
-.prose-video__menu.prose-video__menu--speed {
-  gap: 4px;
-  padding: 10px;
-  inline-size: 314px;
-  max-block-size: min(280px, 70cqw, 60vh);
-}
-
-.prose-video__menu-title {
-  color: var(--video-foreground);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-.prose-video__speed-value {
-  color: var(--video-foreground);
-  font-family: var(--global-font-family-monospace);
-  font-size: 0.875rem;
-  font-weight: normal;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.prose-video__speed-adjust,
-.prose-video__speed-presets {
-  display: grid;
-  grid-template-columns: repeat(6, 44px);
-  justify-content: center;
-  gap: min(6px, var(--video-control-gap));
-}
-
-.prose-video__speed-adjust {
-  align-items: center;
-}
-
-.prose-video__speed-label {
-  display: grid;
-  grid-column: 2 / -2;
-  margin: 0;
-  min-inline-size: 0;
-}
-
-.prose-video__speed-input {
-  appearance: auto;
-  accent-color: var(--video-accent);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  margin: 0;
-  inline-size: 100%;
-  min-inline-size: 0;
-  block-size: 44px;
-}
-
-.prose-video__speed-step.button {
-  background: rgb(255 255 255 / 15%);
-  border-radius: 50%;
-  text-align: center;
-  min-inline-size: 44px;
-
-  &:disabled {
-    cursor: default;
+@scope (.prose-video) to (:scope .prose-video) {
+  .prose-video__menu.prose-video__menu--speed {
+    gap: 4px;
+    padding: 10px;
+    inline-size: 314px;
+    max-block-size: min(280px, 70cqw, 60vh);
   }
-}
 
-.prose-video__speed-step.button.button--icon {
-  background-clip: content-box;
-  font-size: 20px;
-  padding: 4px;
-  inline-size: 44px;
-  block-size: 44px;
-}
+  .prose-video__menu-title {
+    color: var(--video-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
 
-.prose-video__menu-button.prose-video__speed-preset {
-  background: rgb(255 255 255 / 15%);
-  background-clip: content-box;
-  border-radius: 50%;
-  font-family: var(--global-font-family-monospace);
-  font-size: 0.75rem;
-  text-align: center;
-  padding: 4px;
-  inline-size: 44px;
-  min-inline-size: 44px;
-  block-size: 44px;
-}
+  .prose-video__speed-value {
+    color: var(--video-foreground);
+    font-family: var(--global-font-family-monospace);
+    font-size: 0.875rem;
+    font-weight: normal;
+    line-height: 1.2;
+    text-align: center;
+  }
 
-@container (max-width: 340px) {
   .prose-video__speed-adjust,
   .prose-video__speed-presets {
-    grid-template-columns: repeat(3, 44px);
+    display: grid;
+    grid-template-columns: repeat(6, 44px);
+    justify-content: center;
+    gap: min(6px, var(--video-control-gap));
   }
 
-  @media (forced-colors: active) {
-    .prose-video__speed-step.button,
-    .prose-video__menu-button.prose-video__speed-preset {
-      color: ButtonText;
-      background: ButtonFace;
-      border: 1px solid ButtonText;
+  .prose-video__speed-adjust {
+    align-items: center;
+  }
+
+  .prose-video__speed-label {
+    display: grid;
+    grid-column: 2 / -2;
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .prose-video__speed-input {
+    appearance: auto;
+    accent-color: var(--video-accent);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 44px;
+  }
+
+  .prose-video__speed-step.button {
+    background: rgb(255 255 255 / 15%);
+    border-radius: 50%;
+    text-align: center;
+    min-inline-size: 44px;
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  .prose-video__speed-step.button.button--icon {
+    background-clip: content-box;
+    font-size: 20px;
+    padding: 4px;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .prose-video__menu-button.prose-video__speed-preset {
+    background: rgb(255 255 255 / 15%);
+    background-clip: content-box;
+    border-radius: 50%;
+    font-family: var(--global-font-family-monospace);
+    font-size: 0.75rem;
+    text-align: center;
+    padding: 4px;
+    inline-size: 44px;
+    min-inline-size: 44px;
+    block-size: 44px;
+  }
+
+  @container (max-width: 340px) {
+    .prose-video__speed-adjust,
+    .prose-video__speed-presets {
+      grid-template-columns: repeat(3, 44px);
+    }
+
+    @media (forced-colors: active) {
+      .prose-video__speed-step.button,
+      .prose-video__menu-button.prose-video__speed-preset {
+        color: ButtonText;
+        background: ButtonFace;
+        border: 1px solid ButtonText;
+      }
     }
   }
 }

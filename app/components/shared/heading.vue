@@ -70,55 +70,57 @@ const linkTag = computed(() =>
 </script>
 
 <style lang="scss">
-.heading__link {
-  animation: none;
-  color: var(--global-title-color);
-  opacity: 1;
-  text-decoration: none;
-
-  &:hover,
-  &:focus,
-  &:active {
+@scope (.heading) to (:scope .heading) {
+  .heading__link {
+    animation: none;
     color: var(--global-title-color);
-    opacity: 0.7;
+    opacity: 1;
+    text-decoration: none;
+
+    &:hover,
+    &:focus,
+    &:active {
+      color: var(--global-title-color);
+      opacity: 0.7;
+    }
+
+    &:visited {
+      color: var(--global-title-color);
+    }
   }
 
-  &:visited {
-    color: var(--global-title-color);
+  :where(:scope).heading--1 {
+    font-size: var(--global-font-size-7);
+    margin-block-start: 0;
   }
-}
 
-.heading--1 {
-  font-size: var(--global-font-size-7);
-  margin-block-start: 0;
-}
+  :where(:scope).heading--2 {
+    font-size: var(--global-font-size-6);
+  }
 
-.heading--2 {
-  font-size: var(--global-font-size-6);
-}
+  :where(:scope).heading--3 {
+    font-size: var(--global-font-size-5);
+  }
 
-.heading--3 {
-  font-size: var(--global-font-size-5);
-}
+  :where(:scope).heading--4 {
+    font-size: var(--global-font-size-4);
+  }
 
-.heading--4 {
-  font-size: var(--global-font-size-4);
-}
+  :where(:scope).heading--5 {
+    font-size: var(--global-font-size-3);
+  }
 
-.heading--5 {
-  font-size: var(--global-font-size-3);
-}
+  :where(:scope).heading--6 {
+    font-size: var(--global-font-size-2);
+  }
 
-.heading--6 {
-  font-size: var(--global-font-size-2);
-}
+  :where(:scope).heading--7 {
+    font-size: var(--global-font-size-1);
+  }
 
-.heading--7 {
-  font-size: var(--global-font-size-1);
-}
-
-.heading--center {
-  margin-inline: auto;
-  text-align: center;
+  :where(:scope).heading--center {
+    margin-inline: auto;
+    text-align: center;
+  }
 }
 </style>

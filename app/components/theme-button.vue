@@ -45,61 +45,63 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.theme-button {
-  display: grid;
-  font-size: var(--global-font-size-4);
+@scope (.theme-button) to (:scope .theme-button) {
+  :scope {
+    display: grid;
+    font-size: var(--global-font-size-4);
 
-  &.button,
-  &.button.button--hydrating:disabled {
-    color: var(--global-accent-color);
-  }
+    &.button,
+    &.button.button--hydrating:disabled {
+      color: var(--global-accent-color);
+    }
 
-  &.button.button--hydrating:disabled {
-    transform: none;
-  }
-
-  .theme-button__icon {
-    grid-area: 1 / 1;
-  }
-
-  .theme-button__sun {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.4);
-    visibility: hidden;
-  }
-}
-
-// Read the pre-paint theme so a saved dark preference never flashes the moon.
-[data-theme="dark"] .theme-button {
-  .theme-button__moon {
-    opacity: 0;
-    transform: rotate(90deg) scale(0.4);
-    visibility: hidden;
-  }
-
-  .theme-button__sun {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-    visibility: visible;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .theme-button .theme-button__icon {
-    transition:
-      opacity var(--global-duration-3) var(--ease-in-out-cubic),
-      transform var(--global-duration-3) var(--ease-in-out-cubic),
-      visibility var(--global-duration-3);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-button.button {
-    transition: none;
-
-    &:hover,
-    &:focus {
+    &.button.button--hydrating:disabled {
       transform: none;
+    }
+
+    .theme-button__icon {
+      grid-area: 1 / 1;
+    }
+
+    .theme-button__sun {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.4);
+      visibility: hidden;
+    }
+  }
+
+  // Read the pre-paint theme so a saved dark preference never flashes the moon.
+  [data-theme="dark"] :scope {
+    .theme-button__moon {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.4);
+      visibility: hidden;
+    }
+
+    .theme-button__sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+      visibility: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :scope .theme-button__icon {
+      transition:
+        opacity var(--global-duration-3) var(--ease-in-out-cubic),
+        transform var(--global-duration-3) var(--ease-in-out-cubic),
+        visibility var(--global-duration-3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :scope.button {
+      transition: none;
+
+      &:hover,
+      &:focus {
+        transform: none;
+      }
     }
   }
 }

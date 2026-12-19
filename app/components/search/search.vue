@@ -173,41 +173,43 @@ onMounted(() => {
 <style lang="scss">
 @use "~/assets/style/abstracts/visually-hidden";
 
-.search {
-  display: grid;
-  align-content: start;
-  gap: var(--global-space-fixed-5);
-}
+@scope (.search) to (:scope .search) {
+  :scope {
+    display: grid;
+    align-content: start;
+    gap: var(--global-space-fixed-5);
+  }
 
-.search--feedback {
-  align-content: stretch;
-  grid-template-rows: auto 1fr;
+  :where(:scope).search--feedback {
+    align-content: stretch;
+    grid-template-rows: auto 1fr;
 
-  .search__feedback {
-    align-self: center;
+    .search__feedback {
+      align-self: center;
+    }
+
+    .search__results {
+      display: none;
+    }
+  }
+
+  .search__form {
+    display: grid;
+  }
+  .search__label {
+    @include visually-hidden.visually-hidden();
+  }
+  .search__input {
+    font-size: var(--global-font-size-5);
   }
 
   .search__results {
-    display: none;
+    display: grid;
+    gap: var(--global-space-fixed-5);
+    grid-template-columns: 1fr;
+
+    overflow-y: auto; // Remove when browser support is good enough.
+    overflow-block: auto;
   }
-}
-
-.search__form {
-  display: grid;
-}
-.search__label {
-  @include visually-hidden.visually-hidden();
-}
-.search__input {
-  font-size: var(--global-font-size-5);
-}
-
-.search__results {
-  display: grid;
-  gap: var(--global-space-fixed-5);
-  grid-template-columns: 1fr;
-
-  overflow-y: auto; // Remove when browser support is good enough.
-  overflow-block: auto;
 }
 </style>

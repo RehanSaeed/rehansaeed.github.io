@@ -53,7 +53,9 @@ onMounted(() => {
 </script>
 
 <style>
-.mermaid svg {
-  margin-inline: auto;
+@scope (.mermaid) to (:scope .mermaid) {
+  :scope svg {
+    margin-inline: auto;
+  }
 }
 </style>
