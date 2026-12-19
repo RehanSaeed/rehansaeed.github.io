@@ -29,7 +29,7 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
   await expect(email).toHaveAccessibleDescription(
     "Enter an email address in the format you@example.com.",
   );
-  await expect(email).toHaveCSS("border-top-style", "dashed");
+  await expect(email).toHaveCSS("border-top-style", "solid");
 
   await subscribe.click();
   await expect(email).toBeFocused();
@@ -70,7 +70,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await newsletter.getByRole("button", { name: "Subscribe" }).click();
     const error = newsletter.locator(".newsletter__error");
     await expect(error).toBeVisible();
-    await expect(email).toHaveCSS("border-top-style", "dashed");
+    await expect(email).toHaveAccessibleDescription(
+      "Enter an email address in the format you@example.com.",
+    );
     const bounds = await error.boundingBox();
     expect(bounds).not.toBeNull();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);

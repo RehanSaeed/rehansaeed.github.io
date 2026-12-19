@@ -95,7 +95,6 @@ const metadata = useAppConfig().site;
   &:user-invalid {
     background-color: var(--global-danger-background-color);
     border-color: var(--global-danger-border-color);
-    border-style: dashed;
     color: var(--global-danger-body-color);
   }
 }
