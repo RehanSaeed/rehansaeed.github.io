@@ -555,6 +555,15 @@ watch(controlsHidden, positionCaptions);
   .prose-video {
     --video-panel: var(--global-background-color);
     --video-foreground: var(--global-title-color);
+    --button-icon-hover-background: var(--global-content-background-color);
+    --button-icon-active-color: var(--video-panel);
+    --button-icon-disabled-color: var(--global-body-color);
+    --button-icon-disabled-background: var(--global-disabled-color);
+  }
+
+  .prose-video,
+  [data-theme="dark"] .prose-video {
+    --video-hover-foreground: var(--video-accent);
   }
 }
 
