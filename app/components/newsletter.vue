@@ -23,10 +23,10 @@
         placeholder="you@example.com"
         required
         type="email"
-        aria-describedby="newsletter-email-error"
+        aria-describedby="newsletter__error"
         autocapitalize="off"
         autocorrect="off" />
-      <p id="newsletter-email-error" class="newsletter__error">
+      <p id="newsletter__error" class="newsletter__error">
         Enter an email address in the format you@example.com.
       </p>
       <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
