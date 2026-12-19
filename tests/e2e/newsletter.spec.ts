@@ -30,6 +30,13 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
     "Enter an email address in the format you@example.com.",
   );
   await expect(email).toHaveCSS("border-top-style", "solid");
+  const errorBounds = await error.boundingBox();
+  const buttonBounds = await subscribe.boundingBox();
+  expect(errorBounds).not.toBeNull();
+  expect(buttonBounds).not.toBeNull();
+  expect(errorBounds!.y).toBeGreaterThanOrEqual(
+    buttonBounds!.y + buttonBounds!.height,
+  );
 
   await subscribe.click();
   await expect(email).toBeFocused();
@@ -74,7 +81,14 @@ for (const colorScheme of ["light", "dark"] as const) {
       "Enter an email address in the format you@example.com.",
     );
     const bounds = await error.boundingBox();
+    const buttonBounds = await newsletter
+      .getByRole("button", { name: "Subscribe" })
+      .boundingBox();
     expect(bounds).not.toBeNull();
+    expect(buttonBounds).not.toBeNull();
+    expect(bounds!.y).toBeGreaterThanOrEqual(
+      buttonBounds!.y + buttonBounds!.height,
+    );
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
     expect(

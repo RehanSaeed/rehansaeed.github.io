@@ -63,7 +63,8 @@ const metadata = useAppConfig().site;
   grid-template-areas:
     "title title title title"
     "label label label label"
-    ". input button .";
+    ". input button ."
+    "error error error error";
   grid-template-columns: 1fr auto auto 1fr;
 
   @include breakpoints.respond-below(md) {
@@ -71,7 +72,8 @@ const metadata = useAppConfig().site;
       "title title title"
       "label label label"
       ". input ."
-      ". button .";
+      ". button ."
+      "error error error";
     grid-template-columns: 1fr auto 1fr;
   }
 }
@@ -101,7 +103,7 @@ const metadata = useAppConfig().site;
 
 .newsletter__error {
   display: none;
-  grid-column: 1 / -1;
+  grid-area: error;
   margin: 0;
   text-align: center;
 }
