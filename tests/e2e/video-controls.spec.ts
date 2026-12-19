@@ -84,6 +84,10 @@ test("Video disclosure animates its content when motion is enabled and supported
     )
     .toBe(true);
 
+  // The fieldset may become hidden before the details-content exit transition ends.
+  const contentHeight = await options.evaluate(
+    (element) => element.getBoundingClientRect().height,
+  );
   await page.keyboard.press("Escape");
   await expect(disclosure).not.toHaveAttribute("open");
   await expect(speed).toBeFocused();
@@ -91,15 +95,12 @@ test("Video disclosure animates its content when motion is enabled and supported
     .poll(
       () =>
         !supported ||
-        disclosure.evaluate((element) => {
+        disclosure.evaluate((element, expectedContentHeight) => {
           const height = Number.parseFloat(
             getComputedStyle(element, "::details-content").blockSize,
           );
-          const contentHeight =
-            element.querySelector("fieldset")?.getBoundingClientRect().height ??
-            0;
-          return height > 0 && height < contentHeight;
-        }),
+          return height > 0 && height < expectedContentHeight;
+        }, contentHeight),
     )
     .toBe(true);
   await expect(options).toBeHidden();
