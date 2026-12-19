@@ -50,7 +50,7 @@ const metadata = useAppConfig().site;
 
 .newsletter {
   content-visibility: auto;
-  contain-intrinsic-size: auto 354px;
+  contain-intrinsic-size: auto 354px auto 303px;
 }
 
 .newsletter__form {
