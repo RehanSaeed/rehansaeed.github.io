@@ -7,7 +7,7 @@
       ><slot name="label"
     /></u-field-label>
     <u-textbox
-      v-bind="inputAttrs"
+      v-bind="inputAttrs()"
       :id="inputId"
       :aria-describedby="describedBy(errorId)"
       class="text-field__control" />
@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useAttrs } from "vue";
+import { useAttrs } from "vue";
 
 defineOptions({ name: "u-input-field", inheritAttrs: false });
 
@@ -31,11 +31,10 @@ defineProps<{
 }>();
 
 const attrs = useAttrs();
-const inputAttrs = computed(() =>
+const inputAttrs = () =>
   Object.fromEntries(
     Object.entries(attrs).filter(([name]) => name !== "class"),
-  ),
-);
+  );
 const describedBy = (errorId: string) =>
   [attrs["aria-describedby"], errorId]
     .filter((value) => typeof value === "string" && value.trim())

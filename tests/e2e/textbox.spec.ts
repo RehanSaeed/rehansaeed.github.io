@@ -166,7 +166,7 @@ test("composed fields isolate errors and expose native validation results", asyn
                 class="text-field__control" name="SECOND" type="email" required />
               <u-field-error :id="errorId">Second error</u-field-error>
             </u-text-field>
-            <u-input-field id="third" type="email" required aria-describedby="first-hint">
+            <u-input-field id="third" type="email" required :name="description" :aria-describedby="description">
               <template #label>Third email</template>
               <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Third format error' : 'Third required' }}</template>
             </u-input-field>
@@ -200,6 +200,7 @@ test("composed fields isolate errors and expose native validation results", asyn
   await expect(first).toHaveAccessibleDescription("First hint Invalid format");
   await page.getByRole("button", { name: "Change hint" }).click();
   await expect(first).toHaveAccessibleDescription("Second hint Invalid format");
+  await expect(third).toHaveAttribute("name", "second-hint");
 
   await first.fill("reader@example.com");
   await second.focus();
@@ -215,6 +216,6 @@ test("composed fields isolate errors and expose native validation results", asyn
   await third.pressSequentially("invalid");
   await first.focus();
   await expect(third).toHaveAccessibleDescription(
-    "First hint Third format error",
+    "Second hint Third format error",
   );
 });
