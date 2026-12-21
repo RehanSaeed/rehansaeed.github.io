@@ -40,6 +40,13 @@ test.describe("Nuxt best practices", () => {
     expect(html).toMatch(/<script[^>]*id="__NUXT_DATA__"/);
     expect(html).not.toMatch(/<script[^>]*id="__NUXT_DATA__"[^>]*data-src=/);
 
+    // Nuxt skips speculative link prefetch in save-data mode, but still fetches on navigation.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "connection", {
+        value: { saveData: true },
+      });
+    });
+
     const payloadRequests: string[] = [];
     page.on("request", (pageRequest) => {
       const { pathname } = new URL(pageRequest.url());
@@ -54,9 +61,12 @@ test.describe("Nuxt best practices", () => {
     expect(payloadRequests).not.toContain("/_payload.json");
     const link = page.locator(".post-card__title").first().getByRole("link");
     const destination = await link.getAttribute("href");
+    const destinationPayload = `${destination}_payload.json`;
+    expect(payloadRequests).not.toContain(destinationPayload);
     const payload = page.waitForResponse(
       (response) =>
-        new URL(response.url()).pathname === `${destination}_payload.json`,
+        response.request().resourceType() === "fetch" &&
+        new URL(response.url()).pathname === destinationPayload,
     );
     await link.click();
     expect((await payload).ok()).toBe(true);
