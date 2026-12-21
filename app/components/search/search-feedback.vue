@@ -4,7 +4,10 @@
     :class="{ 'search__feedback--hidden': status === 'results' }">
     <div role="status">
       <template v-if="status !== 'results'">
-        <u-icon class="search__feedback-icon" :name="feedbackIcon" />
+        <u-icon
+          v-if="searchTerm"
+          class="search__feedback-icon"
+          :name="feedbackIcon" />
         <template v-if="status === 'idle'">
           <h3 class="search__feedback-heading">{{ idleHeading }}</h3>
           <p>
