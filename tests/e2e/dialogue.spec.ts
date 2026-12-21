@@ -491,13 +491,19 @@ test.describe("Dialog transitions", () => {
       dialog.evaluate(async (element: HTMLDialogElement, phase) => {
         // Capture transitions when their target class changes, before another paint.
         await new Promise<void>((resolve) => {
+          const native =
+            CSS.supports("transition-behavior", "allow-discrete") &&
+            CSS.supports("overlay", "auto");
           const observer = new MutationObserver(() => {
             const ready =
-              phase === "enter"
+              native && phase === "enter"
                 ? element.open &&
                   element.classList.contains("dialog--from-opener") &&
                   !element.classList.contains("dialog--preparing")
-                : element.classList.contains("dialog--exiting");
+                : native
+                  ? element.classList.contains("dialog--exiting")
+                  : element.classList.contains(`dialog-${phase}-active`) &&
+                    element.classList.contains(`dialog-${phase}-to`);
             if (!ready) {
               return;
             }
@@ -525,9 +531,10 @@ test.describe("Dialog transitions", () => {
               animation.effect.target === element,
           );
         for (const animation of animations) {
-          const { activeDuration } = animation.effect!.getComputedTiming();
+          const { activeDuration, delay } =
+            animation.effect!.getComputedTiming();
           animation.pause();
-          animation.currentTime = activeDuration / 2;
+          animation.currentTime = (delay ?? 0) + activeDuration / 2;
         }
         const frame = {
           opacity: Number(getComputedStyle(element).opacity),
@@ -722,13 +729,20 @@ test.describe("Dialog transitions", () => {
 
     test.describe("interrupted exit", () => {
       test.beforeEach(async ({ page }) => {
+        await page.clock.install();
         await page.addInitScript(pauseDialogExit);
         await page.goto("/");
         await page.getByRole("button", { name: "Open search" }).click();
         const dialog = page.getByRole("dialog", { name: "Search" });
         await expect(dialog).toBeVisible();
-        await dialog.getByRole("button", { name: "Close Search" }).click();
-        await expect(dialog).toHaveClass(/dialog--exiting/);
+        await page.clock.pauseAt(Date.now() + 1000);
+        await dialog
+          .getByRole("button", { name: "Close Search" })
+          .evaluate((button: HTMLElement) => {
+            button.click();
+          });
+        await page.clock.runFor(64);
+        await expect(dialog).toHaveClass(/dialog--exiting|dialog-leave-active/);
         await expect(dialog).toHaveJSProperty("open", true);
       });
 
@@ -746,6 +760,7 @@ test.describe("Dialog transitions", () => {
         await page.locator(".search-button").evaluate((button: HTMLElement) => {
           button.click();
         });
+        await page.clock.runFor(64);
         const dialog = page.getByRole("dialog", { name: "Search" });
         await expect(dialog).toBeVisible();
         await expect(dialog).not.toHaveClass(/dialog--exiting/);
