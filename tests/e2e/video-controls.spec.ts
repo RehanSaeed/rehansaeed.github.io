@@ -1074,19 +1074,20 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
   baseURL,
 }) => {
   const { player } = await openVideo(page, baseURL);
-  await player.getByRole("button", { name: /^Playback speed:/ }).click();
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
   const stepButtons = player.locator(".prose-video__speed-adjust button");
   await page.addStyleTag({
     content: ".button { background-color: transparent; }",
   });
-  for (const stepButton of await stepButtons.all()) {
-    await expect(stepButton).toHaveCSS(
-      "background-color",
-      "rgba(255, 255, 255, 0.15)",
-    );
-  }
   for (const theme of ["light", "dark"]) {
     const colors = await setVideoTheme(page, theme);
+    await speed.click();
+    for (const stepButton of await stepButtons.all()) {
+      await expect(stepButton).toHaveCSS(
+        "background-color",
+        "rgba(255, 255, 255, 0.15)",
+      );
+    }
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const typography = await player.evaluate((element) => {
@@ -1143,8 +1144,10 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
         await expect(stepButton).toHaveCSS("outline-offset", "3px");
       }
     }
+    await page.keyboard.press("Escape");
   }
   await page.emulateMedia({ forcedColors: "active" });
+  await speed.click();
   const increase = player.getByRole("button", {
     name: "Increase playback speed",
     exact: true,
