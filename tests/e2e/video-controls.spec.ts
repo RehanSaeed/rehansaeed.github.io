@@ -3,30 +3,6 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const videoLabel =
   "ThreeUI demonstration of interactive Three.js components and landing pages";
 
-const openVideo = async (page: Page, baseURL: string | undefined) => {
-  await page.route(
-    (url) => url.origin !== new URL(baseURL!).origin,
-    (route) => route.fulfill({ status: 204 }),
-  );
-  await page.goto("/ai-learnings-from-upgrading-my-blog/");
-  const video = page.getByLabel(videoLabel, { exact: true });
-  await video.scrollIntoViewIfNeeded();
-  const player = page.getByRole("group", { name: `${videoLabel} controls` });
-  await expect(player).toBeVisible();
-  await expect
-    .poll(() =>
-      video.evaluate((element) =>
-        element instanceof HTMLVideoElement ? element.readyState : 0,
-      ),
-    )
-    .toBeGreaterThanOrEqual(1);
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-  });
-  await player.scrollIntoViewIfNeeded();
-  return { video, player };
-};
-
 const setVideoTheme = (page: Page, theme: string) =>
   page.evaluate((theme) => {
     document.documentElement.dataset.theme = theme;
@@ -56,6 +32,30 @@ const setVideoTheme = (page: Page, theme: string) =>
     probe.remove();
     return colors;
   }, theme);
+
+const openVideo = async (page: Page, baseURL: string | undefined) => {
+  await page.route(
+    (url) => url.origin !== new URL(baseURL!).origin,
+    (route) => route.fulfill({ status: 204 }),
+  );
+  await page.goto("/ai-learnings-from-upgrading-my-blog/");
+  const video = page.getByLabel(videoLabel, { exact: true });
+  await video.scrollIntoViewIfNeeded();
+  const player = page.getByRole("group", { name: `${videoLabel} controls` });
+  await expect(player).toBeVisible();
+  await expect
+    .poll(() =>
+      video.evaluate((element) =>
+        element instanceof HTMLVideoElement ? element.readyState : 0,
+      ),
+    )
+    .toBeGreaterThanOrEqual(1);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  await player.scrollIntoViewIfNeeded();
+  return { video, player };
+};
 
 test("Custom controls play, pause, seek, mute and change speed through a compact icon menu", async ({
   page,
