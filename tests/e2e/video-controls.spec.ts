@@ -36,18 +36,22 @@ const setVideoTheme = (page: Page, theme: string) =>
       probe.style.color = color;
       return getComputedStyle(probe).color;
     };
+    const opaquePanel = resolveColor("var(--global-background-color)");
+    const translucentPanel = resolveColor(
+      "color-mix(in srgb, var(--global-background-color) 90%, transparent)",
+    );
     const colors = {
       accent: resolveColor("var(--global-accent-color)"),
       disabledBackground: resolveColor("var(--global-disabled-color)"),
       disabledForeground: resolveColor("var(--global-body-color)"),
       foreground: resolveColor("var(--global-title-color)"),
       hoverBackground: resolveColor("var(--global-content-background-color)"),
-      opaquePanel: resolveColor("var(--global-background-color)"),
-      translucentPanel: resolveColor(
-        "color-mix(in srgb, var(--global-background-color) 90%, transparent)",
-      ),
-      reducedTransparency: matchMedia("(prefers-reduced-transparency: reduce)")
-        .matches,
+      opaquePanel,
+      translucentPanel,
+      panelBackground: matchMedia("(prefers-reduced-transparency: reduce)")
+        .matches
+        ? opaquePanel
+        : translucentPanel,
     };
     probe.remove();
     return colors;
@@ -759,9 +763,6 @@ test("Full-width controls remain contained with large touch targets in both them
   };
   for (const theme of ["light", "dark"]) {
     const colors = await setVideoTheme(page, theme);
-    const panelBackground = colors.reducedTransparency
-      ? colors.opaquePanel
-      : colors.translucentPanel;
     for (const width of [1280, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await video.scrollIntoViewIfNeeded();
@@ -931,8 +932,8 @@ test("Full-width controls remain contained with large touch targets in both them
       expect(layout.overlayBackground).toBe("rgba(0, 0, 0, 0)");
       expect(layout.overlayImage).toBe("none");
       expect(layout.groupBackgrounds).toEqual([
-        panelBackground,
-        panelBackground,
+        colors.panelBackground,
+        colors.panelBackground,
       ]);
       const captions = player.getByRole("button", { name: /^Captions:/ });
       await captions.click();
