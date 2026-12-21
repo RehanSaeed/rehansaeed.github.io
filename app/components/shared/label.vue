@@ -1,9 +1,9 @@
 <template>
-  <label :for="props.for" class="field-label"><slot /></label>
+  <label :for="props.for" class="label"><slot /></label>
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: "u-field-label" });
+defineOptions({ name: "u-label" });
 
 const props = defineProps<{
   /** ID of the input labelled by this text. */

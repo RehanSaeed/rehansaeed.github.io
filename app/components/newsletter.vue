@@ -12,7 +12,7 @@
         href="#newsletter"
         >Newsletter</u-heading
       >
-      <u-input-field
+      <u-textbox
         id="email"
         class="newsletter__field"
         label-class="newsletter__label"
@@ -34,7 +34,7 @@
         <template #error>
           Enter an email address in the format you@example.com.
         </template>
-      </u-input-field>
+      </u-textbox>
       <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
       <input
         aria-hidden="true"
@@ -66,7 +66,7 @@ const metadata = useAppConfig().site;
 }
 
 .newsletter__field {
-  --textbox-grid-area: input;
+  --textbox-control-grid-area: input;
   --field-error-grid-area: error;
 
   display: grid;

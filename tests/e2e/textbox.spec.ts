@@ -12,11 +12,9 @@ import { expect, test } from "./fixtures";
 
 const loadDependency = createRequire(join(process.cwd(), "package.json"));
 const components = [
-  ["UTextField", "text-field"],
-  ["UFieldLabel", "field-label"],
+  ["ULabel", "label"],
   ["UTextbox", "textbox"],
   ["UFieldError", "field-error"],
-  ["UInputField", "input-field"],
 ] as const;
 const compiled = components.map(([name, file]) => {
   const { descriptor } = parse(
@@ -49,80 +47,44 @@ const compiled = components.map(([name, file]) => {
 });
 
 unitTest(
-  "composed fields render associated labels and distinct errors on the server",
+  "textboxes render associated labels and distinct errors on the server",
   async () => {
-    const [field, label, input, error] = compiled.map((item) => item.component);
-    const renderField = (id: string) =>
+    const renderTextbox = (id: string) =>
       h(
-        field!,
-        { id },
+        compiled[1]!.component,
         {
-          default: ({
-            inputId,
-            errorId,
-          }: {
-            inputId: string;
-            errorId: string;
-          }) => [
-            h(label!, { for: inputId }, () => `${id} label`),
-            h(input!, {
-              id: inputId,
-              name: id,
-              type: "email",
-              required: true,
-              "aria-describedby": `hint ${errorId}`,
-            }),
-            h(error!, { id: errorId }, () => `${id} error`),
-          ],
+          id,
+          name: id,
+          type: "email",
+          required: true,
+          class: "layout",
+          labelClass: "label-layout",
+          "aria-describedby": "hint",
         },
+        { label: () => `${id} label`, error: () => `${id} error` },
       );
-    const html = await renderToString(
-      h("form", [renderField("first"), renderField("second")]),
-    );
-
-    expect(html).toContain('for="first"');
-    expect(html).toContain('name="first"');
-    expect(html).toContain('type="email"');
-    expect(html).toContain(" required");
-    expect(html).toContain('aria-describedby="hint text-field__first-error"');
-    expect(html).toContain('id="text-field__first-error"');
-    expect(html).toContain('aria-describedby="hint text-field__second-error"');
-    expect(html).toContain('id="text-field__second-error"');
-  },
-);
-
-unitTest(
-  "convenience field forwards input attributes and preserves descriptions",
-  async () => {
     const app = createSSRApp({
       render: () =>
-        h(
-          compiled[4]!.component,
-          {
-            id: "email",
-            name: "EMAIL",
-            type: "email",
-            required: true,
-            class: "layout",
-            labelClass: "label-layout",
-            "aria-describedby": "hint",
-          },
-          { label: () => "Email", error: () => "Enter an email" },
-        ),
+        h("form", [renderTextbox("first"), renderTextbox("second")]),
     });
     for (const item of compiled) {
       app.component(item.name, item.component);
     }
     const html = await renderToString(app);
-    expect(html).toContain('class="text-field layout"');
-    expect(html).toContain('class="field-label label-layout"');
-    expect(html).toContain('id="email"');
-    expect(html).toContain('name="EMAIL"');
-    expect(html).toContain('aria-describedby="hint text-field__email-error"');
+    expect(html).toContain('class="textbox layout"');
+    expect(html).toContain('class="label label-layout"');
+    expect(html).toContain('for="first"');
+    expect(html).toContain('name="first"');
+    expect(html).toContain('type="email"');
+    expect(html).toContain(" required");
+    expect(html).toContain('aria-describedby="hint textbox__first-error"');
+    expect(html).toContain('id="textbox__first-error"');
+    expect(html).toContain('aria-describedby="hint textbox__second-error"');
+    expect(html).toContain('id="textbox__second-error"');
   },
 );
 
-test("composed fields isolate errors and expose native validation results", async ({
+test("textboxes isolate errors and expose native validation results", async ({
   page,
 }) => {
   await page.setContent('<div id="app"></div>');
@@ -154,22 +116,18 @@ test("composed fields isolate errors and expose native validation results", asyn
           <form>
             <span id="first-hint">First hint</span>
             <span id="second-hint">Second hint</span>
-            <u-text-field id="first" v-slot="{ inputId, errorId, validity }">
-              <u-field-label :for="inputId">First email</u-field-label>
-              <u-textbox :id="inputId" :aria-describedby="description + ' ' + errorId"
-                class="text-field__control" name="FIRST" type="email" required />
-              <u-field-error :id="errorId">{{ validity && validity.typeMismatch ? 'Invalid format' : 'Enter an email' }}</u-field-error>
-            </u-text-field>
-            <u-text-field id="second" v-slot="{ inputId, errorId }">
-              <u-field-label :for="inputId">Second email</u-field-label>
-              <u-textbox :id="inputId" :aria-describedby="errorId"
-                class="text-field__control" name="SECOND" type="email" required />
-              <u-field-error :id="errorId">Second error</u-field-error>
-            </u-text-field>
-            <u-input-field id="third" type="email" required :name="description" :aria-describedby="description">
+            <u-textbox id="first" name="FIRST" type="email" required :aria-describedby="description">
+              <template #label>First email</template>
+              <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Invalid format' : 'Enter an email' }}</template>
+            </u-textbox>
+            <u-textbox id="second" name="SECOND" type="email" required>
+              <template #label>Second email</template>
+              <template #error>Second error</template>
+            </u-textbox>
+            <u-textbox id="third" type="email" required :name="description" :aria-describedby="description">
               <template #label>Third email</template>
               <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Third format error' : 'Third required' }}</template>
-            </u-input-field>
+            </u-textbox>
             <button type="button" @click="description = 'second-hint'">Change hint</button>
             <button type="submit">Submit</button>
           </form>\`
@@ -184,8 +142,8 @@ test("composed fields isolate errors and expose native validation results", asyn
   const first = page.getByRole("textbox", { name: "First email" });
   const second = page.getByRole("textbox", { name: "Second email" });
   const third = page.getByRole("textbox", { name: "Third email" });
-  const firstError = page.locator("#text-field__first-error");
-  const secondError = page.locator("#text-field__second-error");
+  const firstError = page.locator("#textbox__first-error");
+  const secondError = page.locator("#textbox__second-error");
   await expect(first).toHaveAttribute("name", "FIRST");
   await expect(first).toHaveAttribute("type", "email");
   await expect(first).toHaveAttribute("required", "");
