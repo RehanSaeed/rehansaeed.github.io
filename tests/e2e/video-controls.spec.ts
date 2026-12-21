@@ -23,6 +23,7 @@ const setVideoTheme = async (page: Page, theme: string) => {
     );
     const colors = {
       accent: resolveColor("var(--global-accent-color)"),
+      border: resolveColor("var(--global-border-color)"),
       disabledBackground: resolveColor("var(--global-disabled-color)"),
       disabledForeground: resolveColor("var(--global-body-color)"),
       foreground: resolveColor("var(--global-title-color)"),
@@ -210,6 +211,7 @@ test("Themed video panels become opaque with reduced transparency and respect fo
   await addCaptionTrack(video);
   const playback = player.locator(".prose-video__playback");
   const utilities = player.locator(".prose-video__utilities");
+  const seekTrack = player.locator(".prose-video__progress");
   const speed = player.getByRole("button", { name: /^Playback speed:/ });
   const captions = player.getByRole("button", { name: /^Captions:/ });
   const speedMenu = player.getByRole("group", {
@@ -222,6 +224,7 @@ test("Themed video panels become opaque with reduced transparency and respect fo
     await expect(surface).toHaveCSS("background-color", light.translucentPanel);
     await expect(surface).toHaveCSS("color", light.foreground);
   }
+  await expect(seekTrack).toHaveCSS("background-color", light.translucentPanel);
   await setMedia("reduce");
   expect(
     await page.evaluate(
@@ -257,6 +260,7 @@ test("Themed video panels become opaque with reduced transparency and respect fo
 
   const dark = await setVideoTheme(page, "dark");
   await expect(playback).toHaveCSS("background-color", dark.opaquePanel);
+  await expect(seekTrack).toHaveCSS("background-color", dark.opaquePanel);
   await expect(status).toHaveCSS("background-color", dark.opaquePanel);
   await expect(status).toHaveCSS("color", dark.foreground);
   await setMedia("no-preference");
@@ -283,6 +287,10 @@ test("Themed video panels become opaque with reduced transparency and respect fo
     );
     await expect(surface).toHaveCSS("color", systemColors.color);
   }
+  await expect(seekTrack).toHaveCSS(
+    "background-color",
+    systemColors.background,
+  );
   await expect(speedMenu).toBeVisible();
   await expect(speed).toHaveCSS("outline-style", "solid");
   await cdp.detach();
@@ -1076,17 +1084,18 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
   const { player } = await openVideo(page, baseURL);
   const speed = player.getByRole("button", { name: /^Playback speed:/ });
   const stepButtons = player.locator(".prose-video__speed-adjust button");
+  const presetButtons = player.locator(".prose-video__speed-presets button");
   await page.addStyleTag({
     content: ".button { background-color: transparent; }",
   });
   for (const theme of ["light", "dark"]) {
     const colors = await setVideoTheme(page, theme);
     await speed.click();
-    for (const stepButton of await stepButtons.all()) {
-      await expect(stepButton).toHaveCSS(
-        "background-color",
-        "rgba(255, 255, 255, 0.15)",
-      );
+    for (const button of [
+      ...(await stepButtons.all()),
+      ...(await presetButtons.all()),
+    ]) {
+      await expect(button).toHaveCSS("background-color", colors.border);
     }
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 900 });
@@ -1112,9 +1121,7 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
       expect(typography.rateFont).toBe(typography.timeFont);
       expect(typography.titleSize / typography.rootSize).toBeCloseTo(0.75, 2);
       expect(typography.rateSize / typography.rootSize).toBeCloseTo(0.875, 2);
-      for (const button of await player
-        .locator(".prose-video__speed-presets button")
-        .all()) {
+      for (const button of await presetButtons.all()) {
         const bounds = await button.boundingBox();
         expect(bounds!.width).toBeCloseTo(44, 3);
         expect(bounds!.height).toBeCloseTo(44, 3);

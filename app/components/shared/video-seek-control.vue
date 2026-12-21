@@ -147,7 +147,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
 .prose-video__progress {
   appearance: none;
-  background: rgb(255 255 255 / 40%);
+  background: var(--video-panel);
   border: 0;
   inline-size: 100%;
   block-size: 4px;
@@ -156,7 +156,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   pointer-events: none;
 
   &::-webkit-progress-bar {
-    background: rgb(255 255 255 / 40%);
+    background: transparent;
   }
 
   &::-webkit-progress-value {
@@ -174,8 +174,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 }
 
 @media (forced-colors: active) {
-  .prose-video__progress,
-  .prose-video__progress::-webkit-progress-bar {
+  .prose-video__progress {
     background: Canvas;
     border: 1px solid CanvasText;
   }

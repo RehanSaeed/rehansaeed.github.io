@@ -182,15 +182,16 @@ onUnmounted(() => {
   block-size: 44px;
 }
 
-.prose-video__speed-step.button {
-  background: rgb(255 255 255 / 15%);
+.prose-video__speed-step.button,
+.prose-video__menu-button.prose-video__speed-preset {
+  background: var(--global-border-color);
   border-radius: 50%;
   text-align: center;
   min-inline-size: 44px;
+}
 
-  &:disabled {
-    cursor: default;
-  }
+.prose-video__speed-step.button:disabled {
+  cursor: default;
 }
 
 .prose-video__speed-step.button.button--icon {
@@ -202,15 +203,11 @@ onUnmounted(() => {
 }
 
 .prose-video__menu-button.prose-video__speed-preset {
-  background: rgb(255 255 255 / 15%);
   background-clip: content-box;
-  border-radius: 50%;
   font-family: var(--global-font-family-monospace);
   font-size: 0.75rem;
-  text-align: center;
   padding: 4px;
   inline-size: 44px;
-  min-inline-size: 44px;
   block-size: 44px;
 }
 
