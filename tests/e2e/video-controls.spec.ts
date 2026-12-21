@@ -3,9 +3,14 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const videoLabel =
   "ThreeUI demonstration of interactive Three.js components and landing pages";
 
-const setVideoTheme = (page: Page, theme: string) =>
-  page.evaluate((theme) => {
-    document.documentElement.dataset.theme = theme;
+const setVideoTheme = async (page: Page, theme: string) => {
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", /^(light|dark)$/);
+  if ((await html.getAttribute("data-theme")) !== theme) {
+    await page.getByRole("button", { name: "Toggle dark/light" }).click();
+  }
+  await expect(html).toHaveAttribute("data-theme", theme);
+  return page.evaluate(() => {
     const probe = document.createElement("span");
     document.body.append(probe);
     const resolveColor = (color: string) => {
@@ -31,7 +36,8 @@ const setVideoTheme = (page: Page, theme: string) =>
     };
     probe.remove();
     return colors;
-  }, theme);
+  });
+};
 
 const openVideo = async (page: Page, baseURL: string | undefined) => {
   await page.route(
