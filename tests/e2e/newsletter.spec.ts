@@ -16,7 +16,9 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
 }) => {
   const newsletter = page.locator(".newsletter");
   const email = newsletter.getByRole("textbox");
-  const error = newsletter.locator(".newsletter__error");
+  const error = newsletter.getByText(
+    "Enter an email address in the format you@example.com.",
+  );
   const subscribe = newsletter.getByRole("button", { name: "Subscribe" });
 
   await email.scrollIntoViewIfNeeded();
@@ -57,7 +59,11 @@ test("empty newsletter submission exposes feedback and native required validatio
   const newsletter = page.locator(".newsletter");
   const email = newsletter.getByRole("textbox");
   await newsletter.getByRole("button", { name: "Subscribe" }).click();
-  await expect(newsletter.locator(".newsletter__error")).toBeVisible();
+  await expect(
+    newsletter.getByText(
+      "Enter an email address in the format you@example.com.",
+    ),
+  ).toBeVisible();
   await expect(email).toBeFocused();
   expect(
     await email.evaluate(
@@ -75,7 +81,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     const newsletter = page.locator(".newsletter");
     const email = newsletter.getByRole("textbox");
     await newsletter.getByRole("button", { name: "Subscribe" }).click();
-    const error = newsletter.locator(".newsletter__error");
+    const error = newsletter.getByText(
+      "Enter an email address in the format you@example.com.",
+    );
     await expect(error).toBeVisible();
     await expect(email).toHaveAccessibleDescription(
       "Enter an email address in the format you@example.com.",
@@ -107,7 +115,9 @@ test.describe("without JavaScript", () => {
   }) => {
     const newsletter = page.locator(".newsletter");
     const email = newsletter.getByRole("textbox");
-    const error = newsletter.locator(".newsletter__error");
+    const error = newsletter.getByText(
+      "Enter an email address in the format you@example.com.",
+    );
     await email.scrollIntoViewIfNeeded();
     await expect(error).toBeHidden();
     await newsletter.getByRole("button", { name: "Subscribe" }).click();

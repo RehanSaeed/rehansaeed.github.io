@@ -16,19 +16,15 @@
         >Stay up to date! Get all the latest &amp; greatest posts delivered
         straight to your inbox!</label
       >
-      <input
+      <u-textbox
         id="email"
-        class="newsletter__input"
         name="EMAIL"
         placeholder="you@example.com"
         required
         type="email"
-        aria-describedby="newsletter__error"
+        error="Enter an email address in the format you@example.com."
         autocapitalize="off"
         autocorrect="off" />
-      <p id="newsletter__error" class="newsletter__error">
-        Enter an email address in the format you@example.com.
-      </p>
       <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
       <input
         aria-hidden="true"
@@ -58,6 +54,9 @@ const metadata = useAppConfig().site;
 }
 
 .newsletter__form {
+  --textbox-input-grid-area: input;
+  --textbox-error-grid-area: error;
+
   display: grid;
   gap: var(--global-space-fluid-3);
   grid-template-areas:
@@ -89,27 +88,6 @@ const metadata = useAppConfig().site;
   justify-self: center;
   margin-block-end: var(--global-space-fixed-4);
   text-align: center;
-}
-
-.newsletter__input {
-  grid-area: input;
-
-  &:user-invalid {
-    background-color: var(--global-danger-background-color);
-    border-color: var(--global-danger-border-color);
-    color: var(--global-danger-body-color);
-  }
-}
-
-.newsletter__error {
-  display: none;
-  grid-area: error;
-  margin: 0;
-  text-align: center;
-}
-
-.newsletter__input:user-invalid ~ .newsletter__error {
-  display: block;
 }
 
 .newsletter__button {
