@@ -498,18 +498,18 @@ watch(controlsHidden, positionCaptions);
 
 <style lang="scss">
 .prose-video {
-  --video-foreground: #fff;
-  --video-panel: rgb(0 0 0 / 65%);
+  --video-foreground: var(--global-title-color);
+  --video-panel: var(--global-background-color);
   --video-accent: var(--global-accent-color);
-  --video-hover-foreground: var(--global-accent-color);
+  --video-hover-foreground: var(--video-accent);
   --video-control-gap: 8px;
   --button-icon-color: var(--video-foreground);
   --button-icon-hover-color: var(--video-hover-foreground);
-  --button-icon-hover-background: var(--video-foreground);
-  --button-icon-active-color: var(--video-foreground);
+  --button-icon-hover-background: var(--global-content-background-color);
+  --button-icon-active-color: var(--global-background-color);
   --button-icon-active-background: var(--video-hover-foreground);
-  --button-icon-disabled-color: rgb(255 255 255 / 65%);
-  --button-icon-disabled-background: rgb(255 255 255 / 15%);
+  --button-icon-disabled-color: var(--global-body-color);
+  --button-icon-disabled-background: var(--global-disabled-color);
 
   display: block;
   inline-size: var(--content-video-inline-size, 100%);
@@ -518,6 +518,18 @@ watch(controlsHidden, positionCaptions);
 
   position: relative;
   container-type: inline-size;
+
+  @supports (color: color-mix(in srgb, currentColor, transparent)) {
+    --video-panel: color-mix(
+      in srgb,
+      var(--global-background-color) 90%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    --video-panel: var(--global-background-color);
+  }
 
   .prose-video__media {
     display: block;
@@ -544,26 +556,6 @@ watch(controlsHidden, positionCaptions);
       object-fit: contain;
       max-block-size: 100%;
     }
-  }
-}
-
-[data-theme="dark"] .prose-video {
-  --video-hover-foreground: var(--global-alternate-accent-color);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .prose-video {
-    --video-panel: var(--global-background-color);
-    --video-foreground: var(--global-title-color);
-    --button-icon-hover-background: var(--global-content-background-color);
-    --button-icon-active-color: var(--video-panel);
-    --button-icon-disabled-color: var(--global-body-color);
-    --button-icon-disabled-background: var(--global-disabled-color);
-  }
-
-  .prose-video,
-  [data-theme="dark"] .prose-video {
-    --video-hover-foreground: var(--video-accent);
   }
 }
 
