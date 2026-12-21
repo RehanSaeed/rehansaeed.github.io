@@ -77,17 +77,14 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await opener.press("Enter");
       await expect(input).toBeFocused();
       await expect(input).toHaveValue("Schema.NET");
-      // A populated native search input consumes Escape to clear the query first.
-      await page.keyboard.press("Escape");
-      await expect(input).toHaveValue("");
-      await expect(input).toBeFocused();
-      await expect(dialog).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(opener).toBeFocused();
 
       await opener.press("Enter");
       await expect(input).toBeFocused();
+      await expect(input).toHaveValue("Schema.NET");
+      await input.clear();
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(opener).toBeFocused();
@@ -118,7 +115,13 @@ test.describe("Search", () => {
     const input = page.getByRole("searchbox", { name: "Search", exact: true });
     const status = page.locator(".search__feedback [role='status']");
 
-    await expect(status).toHaveText("");
+    const idlePrompt = status.getByRole("heading", {
+      name: "Search the site",
+    });
+    await expect(idlePrompt).toBeVisible();
+    await expect(
+      status.getByText("Enter at least 2 characters to search."),
+    ).toBeVisible();
     await input.fill("a");
     await expect(
       status.getByRole("heading", { name: "Keep typing" }),
@@ -130,7 +133,7 @@ test.describe("Search", () => {
     await expectFeedbackVerticallyCentered(page);
     await expect(page.locator(".search-result")).toHaveCount(0);
     await input.clear();
-    await expect(status).toHaveText("");
+    await expect(idlePrompt).toBeVisible();
     await input.fill("AI");
     await expect(
       page.getByRole("dialog", { name: "Search" }).getByRole("link", {
@@ -256,6 +259,34 @@ test.describe("Search", () => {
       }),
     ).toBeHidden();
   });
+
+  for (const width of [320, 390]) {
+    test(`Search results fit the dialog at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      await openSearch(page);
+      await page.getByRole("searchbox", { name: "Search" }).fill("Schema.NET");
+      const results = page.locator(".search__results");
+      await expect(
+        results.getByRole("link", { name: /Structured Data using Schema.NET/ }),
+      ).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+
+      const overflow = await results.evaluate((list) => {
+        const left = list.getBoundingClientRect().left + list.clientLeft;
+        const right = left + list.clientWidth;
+        const cards = list.querySelectorAll(".search-result__link");
+        return Math.max(
+          list.scrollWidth - list.clientWidth,
+          ...Array.from(cards, (card) => {
+            const bounds = card.getBoundingClientRect();
+            return Math.max(left - bounds.left, bounds.right - right);
+          }),
+        );
+      });
+      expect(overflow).toBeLessThanOrEqual(1);
+    });
+  }
 
   for (const width of [390, 1280]) {
     test(`Search preserves the navigation and background layout at ${width}px`, async ({

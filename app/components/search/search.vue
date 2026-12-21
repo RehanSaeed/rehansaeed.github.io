@@ -1,7 +1,7 @@
 <template>
   <section
     class="search"
-    :class="{ 'search--feedback': searchTerm && searchStatus !== 'results' }"
+    :class="{ 'search--feedback': searchStatus !== 'results' }"
     aria-label="site">
     <form class="search__form" role="search" @submit.prevent>
       <label class="search__label" :for="inputId">Search</label>
@@ -14,7 +14,8 @@
         v-model="searchTerm"
         placeholder="Search"
         inputmode="search"
-        type="search" />
+        type="search"
+        @keydown.esc="onEscape" />
       <!-- eslint-enable vuejs-accessibility/no-autofocus -->
     </form>
     <u-search-feedback
@@ -180,6 +181,7 @@ const loadIndex = () => {
 <script setup lang="ts">
 defineOptions({ name: "u-search" });
 const emit = defineEmits<{
+  dismiss: [];
   selected: [searchTerm: string, permalink: string];
 }>();
 const props = defineProps({
@@ -200,6 +202,14 @@ const searchStatus = ref<"idle" | "loading" | "results" | "empty" | "error">(
 );
 let searchRequest = 0;
 
+const onEscape = (event: KeyboardEvent) => {
+  if (event.isComposing) {
+    return;
+  }
+  // Prevent the native search input from clearing its value instead of closing.
+  event.preventDefault();
+  emit("dismiss");
+};
 const onSelected = (permalink: string) => {
   emit("selected", searchTerm.value, permalink);
 };
@@ -308,7 +318,7 @@ onMounted(() => {
 .search__results {
   display: grid;
   gap: var(--global-space-fixed-5);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   overflow-y: auto; // Remove when browser support is good enough.
   overflow-block: auto;
