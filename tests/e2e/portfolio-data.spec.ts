@@ -1,10 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { portfolioSnapshots } from "../../modules/blog-content/portfolio";
-import type { ContentEntry } from "../../modules/blog-content/scan";
+import type { IContentEntry } from "../../modules/blog-content/scan";
 import { cacheSchema } from "./data";
 
-const project = (repository: string): ContentEntry => ({
+const project = (repository: string): IContentEntry => ({
   path: `portfolio/${repository}/index.md`,
   collection: "portfolio",
   data: {

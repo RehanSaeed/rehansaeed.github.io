@@ -1,6 +1,6 @@
 <template>
   <u-tooltip
-    v-if="hydrated && $pwa?.showInstallPrompt && !$pwa.isPWAInstalled"
+    v-if="installable"
     v-slot="{ trigger }"
     text="Install the app"
     placement="left">
@@ -21,11 +21,19 @@ import {
 } from "~/framework/analytics";
 defineOptions({ inheritAttrs: false });
 const { $pwa } = useNuxtApp();
+const pwa = typeof window === "undefined" ? undefined : $pwa;
 const hydrated = useMounted();
+const isNotInstalled = (installed: boolean | undefined) => installed === false;
+const installable = computed(
+  () =>
+    hydrated.value &&
+    pwa?.showInstallPrompt === true &&
+    isNotInstalled(pwa.isPWAInstalled),
+);
 watch(
-  () => $pwa?.showInstallPrompt,
+  installable,
   (visible) => {
-    if (visible && !$pwa?.isPWAInstalled) {
+    if (visible) {
       pwaInstallPromoShown();
     }
   },
@@ -33,7 +41,7 @@ watch(
 );
 const install = async () => {
   try {
-    const choice: unknown = await $pwa?.install();
+    const choice: unknown = await pwa?.install();
     if (choice && typeof choice === "object" && "outcome" in choice) {
       pwaInstallPromoClicked("install-button", choice.outcome === "accepted");
     }

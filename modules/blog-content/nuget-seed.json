@@ -1,0 +1,90 @@
+{
+  "updated": 1796136433930,
+  "snapshots": {
+    "boilerplate.templates": {
+      "id": "Boilerplate.Templates",
+      "downloads": 42081,
+      "createdAt": "2017-02-16T17:21:14.043+00:00"
+    },
+    "boxed.aspnetcore": {
+      "id": "Boxed.AspNetCore",
+      "downloads": 1683047,
+      "createdAt": "2018-05-06T06:16:50.597+00:00"
+    },
+    "boxed.aspnetcore.swagger": {
+      "id": "Boxed.AspNetCore.Swagger",
+      "downloads": 748424,
+      "createdAt": "2018-05-06T06:16:52.847+00:00"
+    },
+    "boxed.aspnetcore.taghelpers": {
+      "id": "Boxed.AspNetCore.TagHelpers",
+      "downloads": 372065,
+      "createdAt": "2018-05-06T06:16:55.157+00:00"
+    },
+    "boxed.dotnetnewtest": {
+      "id": "Boxed.DotnetNewTest",
+      "downloads": 126696,
+      "createdAt": "2019-08-09T09:05:53.343+00:00"
+    },
+    "boxed.mapping": {
+      "id": "Boxed.Mapping",
+      "downloads": 916808,
+      "createdAt": "2018-05-06T06:16:56.377+00:00"
+    },
+    "boxed.templates": {
+      "id": "Boxed.Templates",
+      "downloads": 109010,
+      "createdAt": "2018-05-06T10:55:36.837+00:00"
+    },
+    "elysium.extra": {
+      "id": "Elysium.Extra",
+      "downloads": 33362,
+      "createdAt": "2014-04-22T15:04:55.427+00:00"
+    },
+    "schema.net": {
+      "id": "Schema.NET",
+      "downloads": 3947072,
+      "createdAt": "2017-06-08T19:25:25.393+00:00"
+    },
+    "schema.net.pending": {
+      "id": "Schema.NET.Pending",
+      "downloads": 736562,
+      "createdAt": "2021-06-25T09:12:04.31+00:00"
+    },
+    "serilog.enrichers.span": {
+      "id": "Serilog.Enrichers.Span",
+      "downloads": 56280603,
+      "createdAt": "2020-11-20T10:30:33.587+00:00"
+    },
+    "serilog.exceptions": {
+      "id": "Serilog.Exceptions",
+      "downloads": 205153056,
+      "createdAt": "2015-12-07T12:12:36.873+00:00"
+    },
+    "serilog.exceptions.entityframeworkcore": {
+      "id": "Serilog.Exceptions.EntityFrameworkCore",
+      "downloads": 30732341,
+      "createdAt": "2019-07-11T12:35:11.87+00:00"
+    },
+    "serilog.exceptions.grpc": {
+      "id": "Serilog.Exceptions.Grpc",
+      "downloads": 829725,
+      "createdAt": "2022-08-15T13:23:28.233+00:00"
+    },
+    "serilog.exceptions.mssqlserver": {
+      "id": "Serilog.Exceptions.MsSqlServer",
+      "downloads": 4303660,
+      "createdAt": "2020-07-09T08:12:55.453+00:00"
+    },
+    "serilog.exceptions.refit": {
+      "id": "Serilog.Exceptions.Refit",
+      "downloads": 3485770,
+      "createdAt": "2021-09-28T13:00:13.463+00:00"
+    },
+    "serilog.exceptions.sqlserver": {
+      "id": "Serilog.Exceptions.SqlServer",
+      "downloads": 6126268,
+      "createdAt": "2019-06-26T15:22:56.13+00:00"
+    }
+  }
+}

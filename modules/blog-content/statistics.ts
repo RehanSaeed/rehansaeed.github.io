@@ -1,7 +1,7 @@
-import type { ContentEntry } from "./scan";
+import type { IContentEntry } from "./scan";
 
 export const portfolioStatistics = (
-  entries: ContentEntry[],
+  entries: IContentEntry[],
   popularity: Record<string, { repository: string; stars: number }>,
   downloads: Record<
     string,
