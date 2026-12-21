@@ -74,11 +74,12 @@ const onSelected = (event: MouseEvent) => {
 
 .search-result__link {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
     "image title"
     "image description";
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 .search-result__picture {
   grid-area: image;
@@ -102,5 +103,6 @@ const onSelected = (event: MouseEvent) => {
   color: var(--global-body-color);
   font-size: var(--global-font-size-1);
   margin: 0;
+  min-inline-size: 0;
 }
 </style>
