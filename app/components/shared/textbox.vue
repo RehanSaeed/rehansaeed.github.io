@@ -6,74 +6,45 @@
     @change="updateValidity"
     @focusout="updateValidity"
     @invalid.capture="updateValidity">
-    <u-label v-if="$slots.label" :for="id" :class="labelClass">
-      <slot name="label" />
-    </u-label>
     <input
       ref="inputElement"
       v-bind="inputAttrs()"
       :id="id"
-      :aria-describedby="describedBy()"
       class="textbox__control"
       :class="controlClass" />
-    <u-field-error
-      v-if="$slots.error"
-      :id="errorId"
-      class="textbox__error"
-      :class="errorClass">
-      <slot name="error" :validity="validity" />
-    </u-field-error>
   </div>
 </template>
 
 <script setup lang="ts">
 import {
-  computed,
   onBeforeUnmount,
   onMounted,
   onUpdated,
   ref,
   shallowRef,
   useAttrs,
-  useSlots,
-  type VNode,
 } from "vue";
 
 defineOptions({ name: "u-textbox", inheritAttrs: false });
 
-const props = defineProps<{
-  /** Unique ID for the input and its associated error message. */
+defineProps<{
+  /** Unique ID for the input. */
   id: string;
-  /** Class applied to the field's label for layout. */
-  labelClass?: string;
   /** Class applied to the input control for layout. */
   controlClass?: string;
-  /** Class applied to the error message for layout. */
-  errorClass?: string;
 }>();
-defineSlots<{
-  /** Accessible label for the input; use `aria-label` when no visible label is appropriate. */
-  label?: () => VNode[];
-  /** Optional error content, which can vary with the input's native validity. */
-  error?: (props: { validity: ValidityState | null }) => VNode[];
+const emit = defineEmits<{
+  /** Native validation state after input interaction or a programmatic change. */
+  "validity-change": [validity: ValidityState];
 }>();
 
 const attrs = useAttrs();
-const slots = useSlots();
-const errorId = computed(() => `textbox__${props.id}-error`);
 const inputElement = ref<HTMLInputElement | null>(null);
 const validity = shallowRef<ValidityState | null>(null);
 const inputAttrs = () =>
   Object.fromEntries(
     Object.entries(attrs).filter(([name]) => name !== "class"),
   );
-const describedBy = () => {
-  const ids = [
-    attrs["aria-describedby"],
-    slots.error ? errorId.value : undefined,
-  ].filter((value) => typeof value === "string" && value.trim());
-  return ids.length > 0 ? ids.join(" ") : undefined;
-};
 
 const isSameValidity = (left: ValidityState, right: ValidityState) =>
   left.badInput === right.badInput &&
@@ -109,6 +80,7 @@ const syncValidity = () => {
   };
   if (!validity.value || !isSameValidity(validity.value, nextValidity)) {
     validity.value = nextValidity;
+    emit("validity-change", nextValidity);
   }
 };
 
@@ -152,14 +124,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-.textbox__error {
-  display: none;
-}
-
-.textbox:has(.textbox__control:user-invalid) .textbox__error {
-  display: block;
-}
-
 .textbox__control {
   &:user-invalid {
     background-color: var(--global-danger-background-color);

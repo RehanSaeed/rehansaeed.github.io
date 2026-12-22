@@ -45,26 +45,39 @@ const compiled = components.map(([name, file]) => {
     styles: descriptor.styles.map((style) => compileString(style.content).css),
   };
 });
+const errorVisibilityStyles = `
+.test-field__error {
+  display: none;
+}
+.test-field:has(.textbox__control:user-invalid) .test-field__error {
+  display: block;
+}`;
 
 unitTest(
   "textboxes render associated labels and distinct errors on the server",
   async () => {
     const renderTextbox = (id: string) =>
-      h(
-        compiled[1]!.component,
-        {
+      h("div", { class: "field" }, [
+        h(
+          compiled[0]!.component,
+          { for: id, class: "label-layout" },
+          () => `${id} label`,
+        ),
+        h(compiled[1]!.component, {
           id,
           name: id,
           type: "email",
           required: true,
           class: "layout",
-          labelClass: "label-layout",
           controlClass: "control-layout",
-          errorClass: "error-layout",
-          "aria-describedby": "hint",
-        },
-        { label: () => `${id} label`, error: () => `${id} error` },
-      );
+          "aria-describedby": `hint ${id}-error`,
+        }),
+        h(
+          compiled[2]!.component,
+          { id: `${id}-error`, class: "error-layout" },
+          () => `${id} error`,
+        ),
+      ]);
     const app = createSSRApp({
       render: () =>
         h("form", [renderTextbox("first"), renderTextbox("second")]),
@@ -81,10 +94,10 @@ unitTest(
     expect(html).toContain('name="first"');
     expect(html).toContain('type="email"');
     expect(html).toContain(" required");
-    expect(html).toContain('aria-describedby="hint textbox__first-error"');
-    expect(html).toContain('id="textbox__first-error"');
-    expect(html).toContain('aria-describedby="hint textbox__second-error"');
-    expect(html).toContain('id="textbox__second-error"');
+    expect(html).toContain('aria-describedby="hint first-error"');
+    expect(html).toContain('id="first-error"');
+    expect(html).toContain('aria-describedby="hint second-error"');
+    expect(html).toContain('id="second-error"');
   },
 );
 
@@ -93,7 +106,9 @@ test("textboxes isolate errors and expose native validation results", async ({
 }) => {
   await page.setContent('<div id="app"></div>');
   await page.addStyleTag({
-    content: compiled.flatMap((item) => item.styles).join("\n"),
+    content:
+      compiled.flatMap((item) => item.styles).join("\n") +
+      errorVisibilityStyles,
   });
   await page.addScriptTag({
     path: loadDependency.resolve("vue/dist/vue.global.js"),
@@ -115,23 +130,31 @@ test("textboxes isolate errors and expose native validation results", async ({
         )
         .join("\n")}
       const app = Vue.createApp({
-        data: () => ({ description: "first-hint" }),
+        data: () => ({
+          description: "first-hint",
+          firstValidity: null,
+          secondValidity: null,
+          thirdValidity: null,
+        }),
         template: \`
           <form>
             <span id="first-hint">First hint</span>
             <span id="second-hint">Second hint</span>
-            <u-textbox id="first" name="FIRST" type="email" required :aria-describedby="description">
-              <template #label>First email</template>
-              <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Invalid format' : 'Enter an email' }}</template>
-            </u-textbox>
-            <u-textbox id="second" name="SECOND" type="email" required>
-              <template #label>Second email</template>
-              <template #error>Second error</template>
-            </u-textbox>
-            <u-textbox id="third" type="email" required :name="description" :aria-describedby="description">
-              <template #label>Third email</template>
-              <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Third format error' : 'Third required' }}</template>
-            </u-textbox>
+            <div class="test-field">
+              <u-label for="first">First email</u-label>
+              <u-textbox id="first" name="FIRST" type="email" required :aria-describedby="description + ' textbox__first-error'" @validity-change="firstValidity = $event" />
+              <u-field-error id="textbox__first-error" class="test-field__error">{{ firstValidity && firstValidity.typeMismatch ? 'Invalid format' : 'Enter an email' }}</u-field-error>
+            </div>
+            <div class="test-field">
+              <u-label for="second">Second email</u-label>
+              <u-textbox id="second" name="SECOND" type="email" required aria-describedby="second-hint textbox__second-error" @validity-change="secondValidity = $event" />
+              <u-field-error id="textbox__second-error" class="test-field__error">{{ secondValidity && !secondValidity.valid ? 'Second error' : 'No error' }}</u-field-error>
+            </div>
+            <div class="test-field">
+              <u-label for="third">Third email</u-label>
+              <u-textbox id="third" type="email" required :name="description" :aria-describedby="description + ' textbox__third-error'" @validity-change="thirdValidity = $event" />
+              <u-field-error id="textbox__third-error" class="test-field__error">{{ thirdValidity && thirdValidity.typeMismatch ? 'Third format error' : 'Third required' }}</u-field-error>
+            </div>
             <button type="button" @click="description = 'second-hint'">Change hint</button>
             <button type="submit">Submit</button>
           </form>\`
@@ -187,7 +210,9 @@ test("textboxes refresh validity after reactive changes and form reset", async (
 }) => {
   await page.setContent('<div id="app"></div>');
   await page.addStyleTag({
-    content: compiled.flatMap((item) => item.styles).join("\n"),
+    content:
+      compiled.flatMap((item) => item.styles).join("\n") +
+      errorVisibilityStyles,
   });
   await page.addScriptTag({
     path: loadDependency.resolve("vue/dist/vue.global.js"),
@@ -213,13 +238,18 @@ test("textboxes refresh validity after reactive changes and form reset", async (
           inputType: "email",
           inputPattern: null,
           controlledValue: "not-an-email",
+          dynamicValidity: null,
+          controlledValidity: null,
+          resetValidity: null,
+          customValidity: null,
         }),
         template: \`
           <form>
-            <u-textbox id="dynamic" :type="inputType" :pattern="inputPattern">
-              <template #label>Dynamic email</template>
-              <template #error="{ validity }">{{ validity && validity.patternMismatch ? 'Pattern mismatch' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
-            </u-textbox>
+            <div class="test-field">
+              <u-label for="dynamic">Dynamic email</u-label>
+              <u-textbox id="dynamic" :type="inputType" :pattern="inputPattern" aria-describedby="textbox__dynamic-error" @validity-change="dynamicValidity = $event" />
+              <u-field-error id="textbox__dynamic-error" class="test-field__error">{{ dynamicValidity && dynamicValidity.patternMismatch ? 'Pattern mismatch' : dynamicValidity && dynamicValidity.typeMismatch ? 'Email mismatch' : 'Valid' }}</u-field-error>
+            </div>
             <label for="input-type">Input type</label>
             <select id="input-type" v-model="inputType">
               <option value="email">Email</option>
@@ -230,24 +260,27 @@ test("textboxes refresh validity after reactive changes and form reset", async (
               <option :value="null">No pattern</option>
               <option value="[0-9]+">Digits only</option>
             </select>
-            <u-textbox id="controlled" type="email" :value="controlledValue">
-              <template #label>Controlled email</template>
-              <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
-            </u-textbox>
+            <div class="test-field">
+              <u-label for="controlled">Controlled email</u-label>
+              <u-textbox id="controlled" type="email" :value="controlledValue" aria-describedby="textbox__controlled-error" @validity-change="controlledValidity = $event" />
+              <u-field-error id="textbox__controlled-error" class="test-field__error">{{ controlledValidity && controlledValidity.typeMismatch ? 'Email mismatch' : 'Valid' }}</u-field-error>
+            </div>
             <label for="controlled-value">Controlled email value</label>
             <select id="controlled-value" v-model="controlledValue">
               <option value="not-an-email">Invalid</option>
               <option value="reader@example.com">Valid</option>
             </select>
-            <u-textbox id="reset" type="email" required>
-              <template #label>Reset email</template>
-              <template #error="{ validity }">{{ validity && validity.valueMissing ? 'Required' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
-            </u-textbox>
+            <div class="test-field">
+              <u-label for="reset">Reset email</u-label>
+              <u-textbox id="reset" type="email" required aria-describedby="textbox__reset-error" @validity-change="resetValidity = $event" />
+              <u-field-error id="textbox__reset-error" class="test-field__error">{{ resetValidity && resetValidity.valueMissing ? 'Required' : resetValidity && resetValidity.typeMismatch ? 'Email mismatch' : 'Valid' }}</u-field-error>
+            </div>
             <button type="reset">Reset form</button>
-            <u-textbox id="custom" ref="custom">
-              <template #label>Custom validation</template>
-              <template #error="{ validity }">{{ validity && validity.customError ? 'Custom validation error' : 'No custom validation error' }}</template>
-            </u-textbox>
+            <div class="test-field">
+              <u-label for="custom">Custom validation</u-label>
+              <u-textbox id="custom" ref="custom" aria-describedby="textbox__custom-error" @validity-change="customValidity = $event" />
+              <u-field-error id="textbox__custom-error" class="test-field__error">{{ customValidity && customValidity.customError ? 'Custom validation error' : 'No custom validation error' }}</u-field-error>
+            </div>
             <button type="button" @click="$refs.custom.setCustomValidity('Custom validation failed')">Set custom validity</button>
             <button type="button" @click="$refs.custom.setCustomValidity('')">Clear custom validity</button>
             <u-textbox id="search" aria-label="Search" />

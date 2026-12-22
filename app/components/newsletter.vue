@@ -16,23 +16,21 @@
         Stay up to date! Get all the latest &amp; greatest posts delivered
         straight to your inbox!
       </p>
+      <u-label for="email" class="newsletter__label"> Email address </u-label>
       <u-textbox
         id="email"
         class="newsletter__field"
-        label-class="newsletter__label"
         control-class="newsletter__control"
-        error-class="newsletter__error"
+        aria-describedby="newsletter-error"
         name="EMAIL"
         placeholder="you@example.com"
         required
         type="email"
         autocapitalize="off"
-        autocorrect="off">
-        <template #label>Email address</template>
-        <template #error>
-          Enter an email address in the format you@example.com.
-        </template>
-      </u-textbox>
+        autocorrect="off" />
+      <u-field-error id="newsletter-error" class="newsletter__error">
+        Enter an email address in the format you@example.com.
+      </u-field-error>
       <u-button variant="secondary" submit class="newsletter__button"
         >Subscribe</u-button
       >
@@ -83,6 +81,10 @@ const metadata = useAppConfig().site;
   }
 }
 
+.newsletter__form:has(.newsletter__control:user-invalid) .newsletter__error {
+  display: block;
+}
+
 .newsletter__description {
   grid-area: description;
   justify-self: center;
@@ -105,6 +107,7 @@ const metadata = useAppConfig().site;
 }
 
 .newsletter__error {
+  display: none;
   grid-area: error;
 }
 
