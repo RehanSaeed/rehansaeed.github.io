@@ -36,7 +36,7 @@ const pauseDialogExit = () => {
       for (const animation of animations) {
         if (
           animation instanceof CSSTransition &&
-          animation.transitionProperty === "transform"
+          ["transform", "clip-path"].includes(animation.transitionProperty)
         ) {
           animation.pause();
         }
@@ -44,6 +44,52 @@ const pauseDialogExit = () => {
     }
     return animations;
   };
+};
+
+// Pauses the opener morph at its start or end, then measures the dialog's
+// on-screen box: its transformed bounds less any clip-path inset.
+const sampleOpenerMorph = (element: Element, progress: "start" | "end") => {
+  const transitions = element
+    .getAnimations()
+    .filter(
+      (animation): animation is CSSTransition =>
+        animation instanceof CSSTransition &&
+        ["transform", "clip-path"].includes(animation.transitionProperty),
+    );
+  for (const transition of transitions) {
+    const end = Number(transition.effect?.getComputedTiming().duration) - 0.01;
+    transition.pause();
+    transition.currentTime = progress === "start" ? 0 : end;
+  }
+  const rect = element.getBoundingClientRect();
+  const insets =
+    /^inset\(([^)]*?)(?: round .*)?\)$/.exec(
+      getComputedStyle(element).clipPath,
+    )?.[1] ?? "0";
+  const [top = 0, right = top, bottom = top, left = right] = insets
+    .split(" ")
+    .map((value) => Number.parseFloat(value));
+  return {
+    properties: transitions.map((transition) => transition.transitionProperty),
+    x: rect.left + left + (rect.width - left - right) / 2,
+    y: rect.top + top + (rect.height - top - bottom) / 2,
+    width: rect.width - left - right,
+    height: rect.height - top - bottom,
+  };
+};
+
+const expectButtonBox = (
+  box: ReturnType<typeof sampleOpenerMorph>,
+  button: { x: number; y: number; width: number; height: number } | null,
+) => {
+  expect(box.properties).toEqual(
+    expect.arrayContaining(["transform", "clip-path"]),
+  );
+  expect(button).not.toBeNull();
+  expect(Math.abs(box.x - button!.x - button!.width / 2)).toBeLessThan(2);
+  expect(Math.abs(box.y - button!.y - button!.height / 2)).toBeLessThan(2);
+  expect(Math.abs(box.width - button!.width)).toBeLessThan(2);
+  expect(Math.abs(box.height - button!.height)).toBeLessThan(2);
 };
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -613,40 +659,10 @@ test.describe("Dialog transitions", () => {
 
           const dialog = page.getByRole("dialog", { name: title, exact: true });
           await expect(dialog).toHaveJSProperty("open", true);
-          const bounds = await dialog.evaluate((element) => {
-            const animation = element
-              .getAnimations()
-              .find(
-                (item) =>
-                  item instanceof CSSTransition &&
-                  item.transitionProperty === "transform",
-              );
-            animation?.pause();
-            if (animation) {
-              animation.currentTime = 0;
-            }
-            const dialogBox = element.getBoundingClientRect();
-            return {
-              hasAnimation: !!animation,
-              x: dialogBox.left + dialogBox.width / 2,
-              y: dialogBox.top + dialogBox.height / 2,
-              width: dialogBox.width,
-              height: dialogBox.height,
-            };
-          });
-          expect(bounds.hasAnimation).toBe(true);
-          const distance = (x: number, y: number) =>
-            Math.hypot(
-              x - button!.x - button!.width / 2,
-              y - button!.y - button!.height / 2,
-            );
-          // Full-screen Search only drifts towards its button.
-          const remaining = { Search: 0.8 }[title] ?? 0;
-          expect(distance(bounds.x, bounds.y)).toBeLessThanOrEqual(
-            remaining * distance(viewport.width / 2, viewport.height / 2) + 2,
+          expectButtonBox(
+            await dialog.evaluate(sampleOpenerMorph, "start"),
+            button,
           );
-          expect(bounds.width).toBeGreaterThan(0);
-          expect(bounds.height).toBeGreaterThan(0);
 
           await dialog.evaluate((element) => {
             for (const animation of element.getAnimations()) {
@@ -698,31 +714,12 @@ test.describe("Dialog transitions", () => {
         )
         .toBe(true);
       await expect(dialog).toHaveJSProperty("open", true);
-      const end = await dialog.evaluate((element) => {
-        const transition = element
-          .getAnimations()
-          .find(
-            (animation) =>
-              animation instanceof CSSTransition &&
-              animation.transitionProperty === "transform",
-          );
-        const duration = transition?.effect?.getComputedTiming().duration;
-        if (!transition || typeof duration !== "number") {
-          return null;
+      expectButtonBox(await dialog.evaluate(sampleOpenerMorph, "end"), button);
+      await dialog.evaluate((element) => {
+        for (const animation of element.getAnimations()) {
+          animation.finish();
         }
-        transition.currentTime = duration - 0.01;
-        const rect = element.getBoundingClientRect();
-        const result = {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
-        };
-        transition.finish();
-        return result;
       });
-      expect(end).not.toBeNull();
-      expect(button).not.toBeNull();
-      expect(Math.abs(end!.x - button!.x - button!.width / 2)).toBeLessThan(2);
-      expect(Math.abs(end!.y - button!.y - button!.height / 2)).toBeLessThan(2);
       await expect(dialog).toBeHidden();
       await expect(opener).toBeFocused();
     });
