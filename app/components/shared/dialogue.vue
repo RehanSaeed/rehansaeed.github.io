@@ -5,6 +5,7 @@
     @enter="open"
     @after-leave="hide">
     <dialog
+      ref="dialog"
       v-show="isOpen"
       class="dialog"
       :class="{ 'dialog--fullscreen': fullscreen }"
@@ -38,7 +39,8 @@
 </template>
 
 <script setup lang="ts">
-import { useId } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { useId, useTemplateRef } from "vue";
 
 defineOptions({ name: "u-dialogue" });
 const emit = defineEmits<{ close: [] }>();
@@ -81,6 +83,21 @@ const onNativeClose = (event: Event) => {
     close();
   }
 };
+// The dialog owns Escape. Content signals that it handled Escape itself, such
+// as a focused tooltip trigger, by calling preventDefault(). Preventing the
+// default here also stops search inputs clearing instead of closing.
+const onEscape = (event: KeyboardEvent) => {
+  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) {
+    return;
+  }
+  event.preventDefault();
+  close();
+};
+useEventListener(
+  useTemplateRef<HTMLDialogElement>("dialog"),
+  "keydown",
+  onEscape,
+);
 const close = () => {
   if (props.isOpen) {
     emit("close");
