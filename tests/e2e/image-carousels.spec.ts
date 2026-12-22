@@ -757,6 +757,7 @@ test.describe("Continuous scroll-linked motion", () => {
     await expect(gallery.locator(".carousel-pagination__button")).toHaveCount(
       6,
     );
+    await gallery.scrollIntoViewIfNeeded();
     const activeDotSize = await page.evaluate(() =>
       Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
     );
