@@ -244,6 +244,7 @@ const dismissMenus = (event: PointerEvent): void => {
 const onMenuKeydown = (event: KeyboardEvent): void => {
   if (
     event.key === "Escape" &&
+    !event.defaultPrevented &&
     event.target instanceof HTMLElement &&
     controls.value?.contains(event.target) &&
     event.target.closest("details[open]")

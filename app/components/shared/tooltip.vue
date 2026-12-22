@@ -284,10 +284,11 @@ const onEscape = (event: KeyboardEvent) => {
   if (event.key !== "Escape") {
     return;
   }
-  // A hover tooltip must not consume Escape from another focused control.
+  // Escape on a focused trigger only dismisses its tooltip; the handled event
+  // tells containers such as dialogs not to close. Escape from any other
+  // control dismisses a hover tooltip without being consumed.
   if (event.target instanceof Node && anchor.value?.contains(event.target)) {
     event.preventDefault();
-    event.stopPropagation();
   }
   dismiss();
 };

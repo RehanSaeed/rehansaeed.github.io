@@ -11,7 +11,6 @@
       <u-search
         :is-open="isOpen"
         :search="initialSearch"
-        @dismiss="onClose"
         @selected="onSelected" />
     </u-dialogue>
   </div>
