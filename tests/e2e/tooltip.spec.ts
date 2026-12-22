@@ -35,6 +35,17 @@ test("CSS anchored tooltips align their arrows with their triggers", async ({
     ),
   ).toBeLessThan(4);
   await search.evaluate((element) => {
+    element.style.scale = "2";
+  });
+  await expect
+    .poll(async () => {
+      const target = await search.boundingBox();
+      const bounds = await tooltip.boundingBox();
+      return !!target && !!bounds && target.x - (bounds.x + bounds.width) >= 11;
+    })
+    .toBe(true);
+  await search.evaluate((element) => {
+    element.style.scale = "";
     element.style.top = "-8px";
   });
   await expect

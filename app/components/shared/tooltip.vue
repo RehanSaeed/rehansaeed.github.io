@@ -137,14 +137,38 @@ watch(
         side.value = above ? "top" : "bottom";
         bounds = element.getBoundingClientRect();
       } else {
-        const x = Math.max(
-          8 - (bounds.left - shiftX),
-          Math.min(0, innerWidth - 8 - (bounds.right - shiftX)),
+        const left = bounds.left - shiftX;
+        const right = bounds.right - shiftX;
+        const top = bounds.top - shiftY;
+        const bottom = bounds.bottom - shiftY;
+        let x = Math.max(8 - left, Math.min(0, innerWidth - 8 - right));
+        let y = Math.max(8 - top, Math.min(0, innerHeight - 8 - bottom));
+        const spaces = {
+          top: target.top - bottom,
+          bottom: top - target.bottom,
+          left: target.left - right,
+          right: left - target.right,
+        };
+        const closestSide = (
+          Object.keys(spaces) as (keyof typeof spaces)[]
+        ).reduce((best, candidate) =>
+          spaces[candidate] > spaces[best] ? candidate : best,
         );
-        const y = Math.max(
-          8 - (bounds.top - shiftY),
-          Math.min(0, innerHeight - 8 - (bounds.bottom - shiftY)),
-        );
+        if (closestSide === "top") {
+          y = Math.max(8 - top, Math.min(y, target.top - 12 - bottom));
+        } else if (closestSide === "bottom") {
+          y = Math.min(
+            innerHeight - 8 - bottom,
+            Math.max(y, target.bottom + 12 - top),
+          );
+        } else if (closestSide === "left") {
+          x = Math.max(8 - left, Math.min(x, target.left - 12 - right));
+        } else {
+          x = Math.min(
+            innerWidth - 8 - right,
+            Math.max(x, target.right + 12 - left),
+          );
+        }
         if (x !== shiftX || y !== shiftY) {
           shiftX = x;
           shiftY = y;
@@ -335,16 +359,59 @@ watch(open, (visible) => {
 </script>
 
 <style lang="scss">
+@position-try --tooltip-top-start {
+  position-area: top;
+  justify-self: start;
+}
+
+@position-try --tooltip-top-end {
+  position-area: top;
+  justify-self: end;
+}
+
+@position-try --tooltip-bottom-start {
+  position-area: bottom;
+  justify-self: start;
+}
+
+@position-try --tooltip-bottom-end {
+  position-area: bottom;
+  justify-self: end;
+}
+
+@position-try --tooltip-left-start {
+  position-area: left;
+  align-self: start;
+}
+
+@position-try --tooltip-left-end {
+  position-area: left;
+  align-self: end;
+}
+
+@position-try --tooltip-right-start {
+  position-area: right;
+  align-self: start;
+}
+
+@position-try --tooltip-right-end {
+  position-area: right;
+  align-self: end;
+}
+
 .tooltip {
   position: fixed;
   inset: auto;
   margin: var(--global-space-fixed-3);
   position-area: top;
-  position-try-fallbacks: bottom, left, right;
+  position-try-fallbacks:
+    bottom, --tooltip-bottom-start, --tooltip-bottom-end, left,
+    --tooltip-left-start, --tooltip-left-end, right, --tooltip-right-start,
+    --tooltip-right-end, --tooltip-top-start, --tooltip-top-end;
   padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
   box-sizing: border-box;
   inline-size: max-content;
-  max-inline-size: min(22rem, calc(100vw - 16px));
+  max-inline-size: min(22rem, calc(100vw - 2 * var(--global-space-fixed-3)));
   max-block-size: calc(100vh - 16px);
   overflow: visible;
   border: var(--global-border-width-2) solid
@@ -396,17 +463,26 @@ watch(open, (visible) => {
   }
   &[data-preferred-placement="bottom"] {
     position-area: bottom;
-    position-try-fallbacks: top, left, right;
+    position-try-fallbacks:
+      top, --tooltip-top-start, --tooltip-top-end, left, --tooltip-left-start,
+      --tooltip-left-end, right, --tooltip-right-start, --tooltip-right-end,
+      --tooltip-bottom-start, --tooltip-bottom-end;
   }
 
   &[data-preferred-placement="left"] {
     position-area: left;
-    position-try-fallbacks: right, top, bottom;
+    position-try-fallbacks:
+      right, --tooltip-right-start, --tooltip-right-end, top,
+      --tooltip-top-start, --tooltip-top-end, bottom, --tooltip-bottom-start,
+      --tooltip-bottom-end, --tooltip-left-start, --tooltip-left-end;
   }
 
   &[data-preferred-placement="right"] {
     position-area: right;
-    position-try-fallbacks: left, top, bottom;
+    position-try-fallbacks:
+      left, --tooltip-left-start, --tooltip-left-end, top, --tooltip-top-start,
+      --tooltip-top-end, bottom, --tooltip-bottom-start, --tooltip-bottom-end,
+      --tooltip-right-start, --tooltip-right-end;
   }
 
   &.tooltip--pointer {
