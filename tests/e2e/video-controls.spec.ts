@@ -1073,6 +1073,75 @@ test("Full-width controls remain contained with large touch targets in both them
   await expect(play).toHaveCSS("outline-style", "solid");
 });
 
+test("Video controls use squircle panels, buttons and sliders", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { player } = await openVideo(page, baseURL);
+  await player.getByRole("button", { name: /^Playback speed:/ }).click();
+  await expect(
+    player.getByRole("group", { name: "Playback speed options" }),
+  ).toBeVisible();
+  const shapes = await player.evaluate((element) => {
+    const probe = document.createElement("div");
+    probe.style.setProperty("corner-shape", "squircle");
+    probe.style.borderRadius = "var(--global-border-radius-2)";
+    element.append(probe);
+    const expected = {
+      shape: getComputedStyle(probe).getPropertyValue("corner-shape"),
+      radius: getComputedStyle(probe).borderTopLeftRadius,
+    };
+    probe.remove();
+    const read = (selector: string, pseudo?: string) => {
+      const style = getComputedStyle(
+        element.closest(".prose-video")!.querySelector(selector)!,
+        pseudo,
+      );
+      return {
+        shape: style.getPropertyValue("corner-shape"),
+        radius: style.borderTopLeftRadius,
+      };
+    };
+    const thumb = CSS.supports("selector(::-webkit-slider-thumb)")
+      ? "::-webkit-slider-thumb"
+      : "::-moz-range-thumb";
+    return {
+      expected,
+      panels: [
+        read(".prose-video__playback"),
+        read(".prose-video__utilities"),
+        read(".prose-video__menu--speed"),
+      ],
+      rounded: [
+        read(".prose-video__button.button--icon"),
+        read(".prose-video__speed-preset"),
+        read(".prose-video__speed-step"),
+        read(".prose-video__progress"),
+      ],
+      sliders: [
+        getComputedStyle(element.querySelector(".prose-video__volume input")!)
+          .appearance,
+        getComputedStyle(
+          element.querySelector(".prose-video__speed-label input")!,
+        ).appearance,
+      ],
+      thumbs: [
+        read(".prose-video__volume input", thumb),
+        read(".prose-video__speed-label input", thumb),
+        read(".prose-video__seek-input", thumb),
+      ],
+    };
+  });
+  for (const panel of shapes.panels) {
+    expect(panel).toEqual(shapes.expected);
+  }
+  for (const control of [...shapes.rounded, ...shapes.thumbs]) {
+    expect(control.shape).toBe(shapes.expected.shape);
+  }
+  expect(shapes.sliders).toEqual(["none", "none"]);
+});
+
 test("Playback speed flyout matches toolbar typography and control sizing", async ({
   page,
   baseURL,

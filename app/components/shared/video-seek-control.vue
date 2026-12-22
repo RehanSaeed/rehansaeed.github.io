@@ -125,6 +125,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
     background: var(--global-accent-color);
     border: 0;
     border-radius: 50%;
+    corner-shape: squircle;
     inline-size: 12px;
     block-size: 12px;
     margin-block-start: -4px;
@@ -140,6 +141,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
     background: var(--global-accent-color);
     border: 0;
     border-radius: 50%;
+    corner-shape: squircle;
     inline-size: 12px;
     block-size: 12px;
   }
@@ -149,10 +151,13 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   appearance: none;
   background: var(--video-panel);
   border: 0;
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   inline-size: 100%;
   block-size: 4px;
   position: absolute;
   inset-block-end: 8px;
+  overflow: clip;
   pointer-events: none;
 
   &::-webkit-progress-bar {

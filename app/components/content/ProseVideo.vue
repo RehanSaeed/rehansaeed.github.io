@@ -552,7 +552,7 @@ watch(controlsHidden, positionCaptions);
 .prose-video__status {
   color: var(--global-title-color);
   background: var(--video-panel);
-  border-radius: var(--global-border-radius-1);
+  border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
   padding: 12px;
   font-size: 0.875rem;

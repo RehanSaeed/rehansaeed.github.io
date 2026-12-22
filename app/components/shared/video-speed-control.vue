@@ -42,7 +42,7 @@
         <label class="prose-video__speed-label">
           <span class="prose-video__visually-hidden">Playback speed</span>
           <input
-            class="prose-video__speed-input"
+            class="prose-video__range"
             type="range"
             :min="minimumSpeed"
             :max="maximumSpeed"
@@ -169,23 +169,11 @@ onUnmounted(() => {
   min-inline-size: 0;
 }
 
-.prose-video__speed-input {
-  appearance: auto;
-  accent-color: var(--global-accent-color);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  margin: 0;
-  inline-size: 100%;
-  min-inline-size: 0;
-  block-size: 44px;
-}
-
 .prose-video__speed-step.button,
 .prose-video__menu-button.prose-video__speed-preset {
   background: var(--global-border-color);
   border-radius: 50%;
+  corner-shape: squircle;
   text-align: center;
   min-inline-size: 44px;
 }

@@ -58,7 +58,7 @@
             :disabled="controlsHidden || menuOpen">
             <input
               v-bind="trigger"
-              class="prose-video__volume-input"
+              class="prose-video__range"
               type="range"
               min="0"
               max="100"
@@ -288,17 +288,59 @@ onUnmounted(() => {
   z-index: 1;
 }
 
-.prose-video__volume-input {
-  appearance: auto;
+.prose-video__range {
+  appearance: none;
   accent-color: var(--global-accent-color);
   background: transparent;
   border: 0;
   border-radius: 0;
   box-shadow: none;
   padding: 0;
+  margin: 0;
   inline-size: 100%;
   min-inline-size: 0;
   block-size: 44px;
+
+  &::-webkit-slider-runnable-track {
+    background: var(--global-border-color);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    block-size: 4px;
+  }
+
+  &::-moz-range-track {
+    background: var(--global-border-color);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    block-size: 4px;
+  }
+
+  &::-moz-range-progress {
+    background: var(--global-accent-color);
+    border-radius: var(--global-border-radius-1);
+    corner-shape: squircle;
+    block-size: 4px;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--global-accent-color);
+    border: 0;
+    border-radius: 50%;
+    corner-shape: squircle;
+    inline-size: 14px;
+    block-size: 14px;
+    margin-block-start: -5px;
+  }
+
+  &::-moz-range-thumb {
+    background: var(--global-accent-color);
+    border: 0;
+    border-radius: 50%;
+    corner-shape: squircle;
+    inline-size: 14px;
+    block-size: 14px;
+  }
 }
 
 .prose-video__row {
@@ -315,7 +357,8 @@ onUnmounted(() => {
   align-items: center;
   gap: min(3px, var(--video-control-gap));
   background: var(--video-panel);
-  border-radius: 999px;
+  border-radius: var(--global-border-radius-2);
+  corner-shape: squircle;
 }
 
 .prose-video__button {
@@ -325,6 +368,7 @@ onUnmounted(() => {
 }
 
 .prose-video__button.button--icon {
+  corner-shape: squircle;
   background-clip: content-box;
   font-size: 20px;
   padding: 4px;
@@ -379,7 +423,7 @@ onUnmounted(() => {
   gap: 0;
   background: var(--video-panel);
   border: 0;
-  border-radius: var(--global-border-radius-1);
+  border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
   padding: 5px;
   margin: 0;
@@ -513,6 +557,30 @@ onUnmounted(() => {
 
   .prose-video__controls :focus-visible {
     outline-color: Highlight;
+  }
+
+  .prose-video__range {
+    &::-webkit-slider-runnable-track {
+      background: CanvasText;
+    }
+
+    &::-moz-range-track {
+      background: CanvasText;
+    }
+
+    &::-moz-range-progress {
+      background: Highlight;
+    }
+
+    &::-webkit-slider-thumb {
+      background: Highlight;
+      border: 1px solid CanvasText;
+    }
+
+    &::-moz-range-thumb {
+      background: Highlight;
+      border: 1px solid CanvasText;
+    }
   }
 }
 </style>
