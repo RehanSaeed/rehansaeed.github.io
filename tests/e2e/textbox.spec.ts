@@ -207,7 +207,7 @@ test("textboxes refresh validity after reactive changes and form reset", async (
       const app = Vue.createApp({
         data: () => ({
           inputType: "email",
-          inputPattern: "",
+          inputPattern: null,
           controlledValue: "not-an-email",
         }),
         template: \`
@@ -216,12 +216,25 @@ test("textboxes refresh validity after reactive changes and form reset", async (
               <template #label>Dynamic email</template>
               <template #error="{ validity }">{{ validity && validity.patternMismatch ? 'Pattern mismatch' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
             </u-textbox>
-            <button type="button" @click="inputType = 'text'; inputPattern = '[0-9]+'">Change constraints</button>
+            <label for="input-type">Input type</label>
+            <select id="input-type" v-model="inputType">
+              <option value="email">Email</option>
+              <option value="text">Text</option>
+            </select>
+            <label for="input-pattern">Input pattern</label>
+            <select id="input-pattern" v-model="inputPattern">
+              <option :value="null">No pattern</option>
+              <option value="[0-9]+">Digits only</option>
+            </select>
             <u-textbox id="controlled" type="email" :value="controlledValue">
               <template #label>Controlled email</template>
               <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
             </u-textbox>
-            <button type="button" @click="controlledValue = 'reader@example.com'">Set valid email</button>
+            <label for="controlled-value">Controlled email value</label>
+            <select id="controlled-value" v-model="controlledValue">
+              <option value="not-an-email">Invalid</option>
+              <option value="reader@example.com">Valid</option>
+            </select>
             <u-textbox id="reset" type="email" required>
               <template #label>Reset email</template>
               <template #error="{ validity }">{{ validity && validity.valueMissing ? 'Required' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
@@ -247,21 +260,30 @@ test("textboxes refresh validity after reactive changes and form reset", async (
   const dynamicError = page.locator("#textbox__dynamic-error");
   await dynamic.fill("not-an-email");
   await expect(dynamicError).toHaveText("Email mismatch");
-  await page.getByRole("button", { name: "Change constraints" }).click();
+  await page.getByLabel("Input type").selectOption("text");
+  await expect(dynamic).toHaveAttribute("type", "text");
+  await expect(dynamicError).toHaveText("Valid");
+  await page.getByLabel("Input pattern").selectOption("[0-9]+");
+  await expect(dynamic).toHaveAttribute("pattern", "[0-9]+");
   await expect(dynamicError).toHaveText("Pattern mismatch");
 
   const controlled = page.getByRole("textbox", { name: "Controlled email" });
   const controlledError = page.locator("#textbox__controlled-error");
   await controlled.fill("not-an-email");
   await expect(controlledError).toHaveText("Email mismatch");
-  await page.getByRole("button", { name: "Set valid email" }).click();
+  await page
+    .getByLabel("Controlled email value")
+    .selectOption("reader@example.com");
   await expect(controlledError).toHaveText("Valid");
+  await expect(controlled).toHaveValue("reader@example.com");
 
   const reset = page.getByRole("textbox", { name: "Reset email" });
   const resetError = page.locator("#textbox__reset-error");
   await reset.fill("not-an-email");
   await expect(resetError).toHaveText("Email mismatch");
-  await page.getByRole("button", { name: "Reset form" }).click();
+  const resetButton = page.getByRole("button", { name: "Reset form" });
+  await resetButton.press("Enter");
+  await expect(reset).toHaveValue("");
   await expect(resetError).toHaveText("Required");
 
   const customError = page.locator("#textbox__custom-error");

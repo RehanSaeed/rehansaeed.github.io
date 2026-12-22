@@ -58,10 +58,13 @@ const inputAttrs = () =>
   Object.fromEntries(
     Object.entries(attrs).filter(([name]) => name !== "class"),
   );
-const describedBy = () =>
-  [attrs["aria-describedby"], slots.error ? errorId.value : undefined]
-    .filter((value) => typeof value === "string" && value.trim())
-    .join(" ");
+const describedBy = () => {
+  const ids = [
+    attrs["aria-describedby"],
+    slots.error ? errorId.value : undefined,
+  ].filter((value) => typeof value === "string" && value.trim());
+  return ids.length > 0 ? ids.join(" ") : undefined;
+};
 
 const isSameValidity = (left: ValidityState, right: ValidityState) =>
   left.badInput === right.badInput &&
@@ -116,7 +119,7 @@ const updateValidity = (event: Event) => {
 
 let associatedForm: HTMLFormElement | null = null;
 const handleFormReset = () => {
-  queueMicrotask(syncValidity);
+  setTimeout(syncValidity, 0);
 };
 const syncAssociatedForm = () => {
   const nextForm = inputElement.value?.form ?? null;
