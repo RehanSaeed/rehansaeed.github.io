@@ -20,6 +20,8 @@
         id="email"
         class="newsletter__field"
         label-class="newsletter__label"
+        control-class="newsletter__control"
+        error-class="newsletter__error"
         name="EMAIL"
         placeholder="you@example.com"
         required
@@ -89,16 +91,21 @@ const metadata = useAppConfig().site;
 }
 
 .newsletter__field {
-  --textbox-control-grid-area: input;
-  --field-error-grid-area: error;
-
   display: contents;
+}
+
+.newsletter__control {
+  grid-area: input;
 }
 
 .newsletter__title {
   grid-area: title;
   margin-block-start: 0;
   text-align: center;
+}
+
+.newsletter__error {
+  grid-area: error;
 }
 
 .newsletter__label {

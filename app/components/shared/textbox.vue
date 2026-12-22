@@ -14,8 +14,13 @@
       v-bind="inputAttrs()"
       :id="id"
       :aria-describedby="describedBy()"
-      class="textbox__control" />
-    <u-field-error v-if="$slots.error" :id="errorId">
+      class="textbox__control"
+      :class="controlClass" />
+    <u-field-error
+      v-if="$slots.error"
+      :id="errorId"
+      class="textbox__error"
+      :class="errorClass">
       <slot name="error" :validity="validity" />
     </u-field-error>
   </div>
@@ -41,6 +46,10 @@ const props = defineProps<{
   id: string;
   /** Class applied to the field's label for layout. */
   labelClass?: string;
+  /** Class applied to the input control for layout. */
+  controlClass?: string;
+  /** Class applied to the error message for layout. */
+  errorClass?: string;
 }>();
 defineSlots<{
   /** Accessible label for the input; use `aria-label` when no visible label is appropriate. */
@@ -143,15 +152,15 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-.textbox {
-  &:has(.textbox__control:user-invalid) {
-    --field-error-display: block;
-  }
+.textbox__error {
+  display: none;
+}
+
+.textbox:has(.textbox__control:user-invalid) .textbox__error {
+  display: block;
 }
 
 .textbox__control {
-  grid-area: var(--textbox-control-grid-area, auto);
-
   &:user-invalid {
     background-color: var(--global-danger-background-color);
     border-color: var(--global-danger-border-color);

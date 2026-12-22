@@ -59,6 +59,8 @@ unitTest(
           required: true,
           class: "layout",
           labelClass: "label-layout",
+          controlClass: "control-layout",
+          errorClass: "error-layout",
           "aria-describedby": "hint",
         },
         { label: () => `${id} label`, error: () => `${id} error` },
@@ -73,6 +75,8 @@ unitTest(
     const html = await renderToString(app);
     expect(html).toContain('class="textbox layout"');
     expect(html).toContain('class="label label-layout"');
+    expect(html).toContain('class="textbox__control control-layout"');
+    expect(html).toContain("error-layout");
     expect(html).toContain('for="first"');
     expect(html).toContain('name="first"');
     expect(html).toContain('type="email"');

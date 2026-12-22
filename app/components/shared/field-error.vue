@@ -8,8 +8,6 @@ defineOptions({ name: "u-field-error" });
 
 <style lang="scss">
 .field-error {
-  display: var(--field-error-display, none);
-  grid-area: var(--field-error-grid-area, auto);
   margin: 0;
   text-align: center;
 }
