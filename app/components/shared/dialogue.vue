@@ -294,7 +294,7 @@ onBeforeUnmount(() => {
 .dialog {
   --dialog-enter-offset: clamp(
     var(--global-space-fixed-6),
-    8vh,
+    8dvb,
     var(--global-space-fixed-7)
   );
   --dialog-opener-enter-transition:
