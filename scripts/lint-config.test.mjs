@@ -51,6 +51,26 @@ test("JSDoc is required for public properties, not local or private properties",
   }
 });
 
+test("interfaces use I-prefixed PascalCase except ambient declaration names", async () => {
+  for (const [source, expected] of [
+    ["export interface IOptions {}", false],
+    ["export interface Options {}", true],
+    ["export interface Ioptions {}", true],
+    ["declare global { interface Window { value: string; } }", false],
+    [
+      'declare module "nitropack" { interface NitroRuntimeHooks { value: string; } }',
+      false,
+    ],
+  ]) {
+    const rules = await ruleIds(source, "shared/utils/images.ts");
+    assert.equal(
+      rules.includes("@typescript-eslint/naming-convention"),
+      expected,
+      source,
+    );
+  }
+});
+
 test("JSDoc covers Options API and script setup component props", async () => {
   for (const source of [
     '<script lang="ts">import { defineComponent } from "vue"; export default defineComponent({ props: { label: String } });</script>',

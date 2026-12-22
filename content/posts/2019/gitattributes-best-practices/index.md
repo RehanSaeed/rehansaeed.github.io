@@ -7,6 +7,7 @@ heroImage: "/images/hero/Git-1366x768.png"
 date: "2019-07-22"
 dateModified: "2020-08-04"
 published: true
+tableOfContents: true
 categories:
 tags:
   - "Git"

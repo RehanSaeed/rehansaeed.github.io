@@ -12,7 +12,7 @@
         ref="track"
         class="carousel__track"
         :class="{
-          'carousel__track--pointer-active': isPointerActive,
+          'carousel__track--pointer-scrolling': isPointerScrolling,
           'carousel__track--dragging': isDragging,
         }"
         aria-label="Gallery images"
@@ -50,7 +50,7 @@ const track = useTemplateRef<HTMLOListElement>("track");
 const preferredMotion = usePreferredReducedMotion();
 const currentIndex = ref(0);
 const isInteractive = ref(false);
-const isPointerActive = ref(false);
+const isPointerScrolling = ref(false);
 const isDragging = ref(false);
 const useViewTimeline = ref(false);
 let frame = 0;
@@ -120,6 +120,10 @@ const settlePosition = () => {
   if (!drag && !settleFrame) {
     updatePosition();
     navigateToImage(navigationTarget ?? currentIndex.value);
+    // Restoring native snapping earlier jumps to a slide during pointerup.
+    if (navigationTarget === undefined || preferredMotion.value === "reduce") {
+      isPointerScrolling.value = false;
+    }
   }
 };
 
@@ -185,7 +189,7 @@ const startDrag = (event: PointerEvent) => {
       y: event.clientY,
       left: track.value.scrollLeft,
     };
-    isPointerActive.value = true;
+    isPointerScrolling.value = true;
   }
 };
 
@@ -202,7 +206,6 @@ const finishDrag = (event: PointerEvent) => {
   }
   suppressClick = isDragging.value;
   drag = undefined;
-  isPointerActive.value = false;
   isDragging.value = false;
   if (track.value?.hasPointerCapture(event.pointerId)) {
     track.value.releasePointerCapture(event.pointerId);
@@ -459,9 +462,8 @@ onBeforeUnmount(() => {
 }
 
 @supports selector(::scroll-button(inline-end)) {
-  // Keep the native snap targets for the arrows, but don't snap scripted drag moves.
   .carousel--interactive
-    .carousel__track:not(.carousel__track--pointer-active) {
+    .carousel__track:not(.carousel__track--pointer-scrolling) {
     scroll-snap-type: x mandatory;
   }
 
@@ -500,7 +502,7 @@ onBeforeUnmount(() => {
   }
 
   .carousel--interactive .carousel__track::scroll-button(*):disabled,
-  .carousel--interactive .carousel__track--pointer-active::scroll-button(*) {
+  .carousel--interactive .carousel__track--pointer-scrolling::scroll-button(*) {
     visibility: hidden;
   }
 
