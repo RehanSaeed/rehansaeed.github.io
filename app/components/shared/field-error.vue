@@ -8,7 +8,7 @@ defineOptions({ name: "u-field-error" });
 
 <style lang="scss">
 .field-error {
+  color: var(--global-danger-text-color);
   margin: 0;
-  text-align: center;
 }
 </style>

@@ -12,15 +12,14 @@
         href="#newsletter"
         >Newsletter</u-heading
       >
-      <p id="newsletter-description" class="newsletter__description">
+      <p class="newsletter__description">
         Stay up to date! Get all the latest &amp; greatest posts delivered
         straight to your inbox!
       </p>
       <u-label for="email" class="newsletter__label"> Email address </u-label>
       <u-textbox
         id="email"
-        class="newsletter__field"
-        control-class="newsletter__control"
+        class="newsletter__control"
         aria-describedby="newsletter-error"
         name="EMAIL"
         placeholder="you@example.com"
@@ -31,9 +30,6 @@
       <u-field-error id="newsletter-error" class="newsletter__error">
         Enter an email address in the format you@example.com.
       </u-field-error>
-      <u-button variant="secondary" submit class="newsletter__button"
-        >Subscribe</u-button
-      >
       <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
       <input
         aria-hidden="true"
@@ -42,6 +38,9 @@
         style="position: absolute; inset-inline-start: -5000px"
         tabindex="-1"
         value />
+      <u-button variant="secondary" submit class="newsletter__button"
+        >Subscribe</u-button
+      >
     </form>
   </u-card>
 </template>
@@ -67,7 +66,7 @@ const metadata = useAppConfig().site;
     "title title title title"
     "description description description description"
     ". input button ."
-    "error error error error";
+    ". error error error";
   grid-template-columns: 1fr auto auto 1fr;
 
   @include breakpoints.respond-below(md) {
@@ -90,10 +89,6 @@ const metadata = useAppConfig().site;
   justify-self: center;
   margin: 0;
   text-align: center;
-}
-
-.newsletter__field {
-  display: contents;
 }
 
 .newsletter__control {

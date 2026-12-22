@@ -49,7 +49,7 @@ const errorVisibilityStyles = `
 .test-field__error {
   display: none;
 }
-.test-field:has(.textbox__control:user-invalid) .test-field__error {
+.test-field:has(:user-invalid) .test-field__error {
   display: block;
 }`;
 
@@ -69,7 +69,6 @@ unitTest(
           type: "email",
           required: true,
           class: "layout",
-          controlClass: "control-layout",
           "aria-describedby": `hint ${id}-error`,
         }),
         h(
@@ -86,9 +85,8 @@ unitTest(
       app.component(item.name, item.component);
     }
     const html = await renderToString(app);
-    expect(html).toContain('class="textbox layout"');
+    expect(html).toMatch(/<\/label><input [^>]*class="textbox layout"/);
     expect(html).toContain('class="label label-layout"');
-    expect(html).toContain('class="textbox__control control-layout"');
     expect(html).toContain("error-layout");
     expect(html).toContain('for="first"');
     expect(html).toContain('name="first"');

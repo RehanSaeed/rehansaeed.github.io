@@ -25,7 +25,7 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
   await expect(newsletter.locator('label[for="email"]')).toHaveText(
     "Email address",
   );
-  await expect(newsletter.locator("#newsletter-description")).toBeVisible();
+  await expect(newsletter.getByText("Stay up to date!")).toBeVisible();
   await expect(error).toBeHidden();
   await email.focus();
   await expect(error).toBeHidden();
@@ -37,9 +37,12 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
   );
   await expect(email).toHaveCSS("border-top-style", "solid");
   const errorBounds = await error.boundingBox();
+  const emailBounds = await email.boundingBox();
   const buttonBounds = await subscribe.boundingBox();
   expect(errorBounds).not.toBeNull();
+  expect(emailBounds).not.toBeNull();
   expect(buttonBounds).not.toBeNull();
+  expect(errorBounds!.x).toBeCloseTo(emailBounds!.x, 0);
   expect(errorBounds!.y).toBeGreaterThanOrEqual(
     buttonBounds!.y + buttonBounds!.height,
   );
