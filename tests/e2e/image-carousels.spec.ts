@@ -373,21 +373,21 @@ test("Ripple pagination animates a real selection and stops for reduced motion a
 test.describe("Continuous scroll-linked motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  for (const forceFallback of [false, true]) {
-    test(`View timeline experiment preserves motion geometry with fallback ${forceFallback}`, async ({
+  for (const forceUnsupported of [false, true]) {
+    test(`View timeline preserves geometry or leaves images unanimated with unsupported features ${forceUnsupported}`, async ({
       page,
     }) => {
-      await page.addInitScript((forceFallback) => {
+      await page.addInitScript((forceUnsupported) => {
         const supports = CSS.supports.bind(CSS);
         CSS.supports = (property: string, value?: string) =>
-          forceFallback &&
+          forceUnsupported &&
           property === "animation-timeline" &&
           value === "view(x)"
             ? false
             : value === undefined
               ? supports(property)
               : supports(property, value);
-      }, forceFallback);
+      }, forceUnsupported);
       await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
       const gallery = page
         .getByRole("region", { name: "Image gallery" })
@@ -416,7 +416,7 @@ test.describe("Continuous scroll-linked motion", () => {
         }, position);
         await expect
           .poll(() =>
-            track.evaluate((element) => {
+            track.evaluate((element, supportsTimeline) => {
               const slides = element.querySelectorAll(".carousel__slide");
               const step =
                 slides[1]!.getBoundingClientRect().left -
@@ -434,19 +434,29 @@ test.describe("Continuous scroll-linked motion", () => {
                         Math.sign(distance) *
                           Math.max(0, Math.abs(distance) - 1));
                     const style = getComputedStyle(image);
-                    const matrix = new DOMMatrixReadOnly(style.transform);
+                    const matrix = new DOMMatrixReadOnly(
+                      style.transform === "none" ? undefined : style.transform,
+                    );
                     return Math.max(
-                      Math.abs(Number(style.opacity) - (1 - amount * 0.55)),
-                      Math.abs(matrix.a - (1 - amount * 0.18)),
+                      Math.abs(
+                        Number(style.opacity) -
+                          (supportsTimeline ? 1 - amount * 0.55 : 1),
+                      ),
+                      Math.abs(
+                        matrix.a - (supportsTimeline ? 1 - amount * 0.18 : 1),
+                      ),
                       Math.abs(
                         matrix.e -
-                          (Number.parseFloat(style.width) * translation) / 100,
+                          (supportsTimeline
+                            ? (Number.parseFloat(style.width) * translation) /
+                              100
+                            : 0),
                       ),
                     );
                   },
                 ),
               );
-            }),
+            }, supportsTimeline),
           )
           .toBeLessThan(0.1);
       }
@@ -455,9 +465,7 @@ test.describe("Continuous scroll-linked motion", () => {
           image.getAnimations().map((animation) => animation.playState),
         ),
       );
-      expect(animations.flat()).toEqual(
-        supportsTimeline ? [] : Array.from({ length: 6 }, () => "paused"),
-      );
+      expect(animations.flat()).toEqual([]);
       for (const media of [
         { reducedMotion: "reduce" as const, forcedColors: "none" as const },
         {
@@ -477,6 +485,43 @@ test.describe("Continuous scroll-linked motion", () => {
       }
     });
   }
+
+  test("Gallery navigation works without view timeline support", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = (property: string, value?: string) =>
+        property === "animation-timeline" && value === "view(x)"
+          ? false
+          : value === undefined
+            ? supports(property)
+            : supports(property, value);
+    });
+    await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+    const gallery = page
+      .getByRole("region", { name: "Image gallery" })
+      .filter({ has: page.locator("figure") });
+    const track = gallery.getByRole("list", { name: "Gallery images" });
+    await expect(gallery).toHaveClass(/carousel--interactive/);
+    await gallery.getByRole("button", { name: "Go to image 2 of 6" }).click();
+    await expect(
+      gallery.getByRole("button", { name: "Go to image 2 of 6" }),
+    ).toHaveAttribute("aria-current", "true");
+    await track.focus();
+    await page.keyboard.press("Home");
+    await expect(
+      gallery.getByRole("button", { name: "Go to image 1 of 6" }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(track.locator(".prose-image").first()).toHaveCSS(
+      "transform",
+      "none",
+    );
+    await expect(track.locator(".prose-image").first()).toHaveCSS(
+      "opacity",
+      "1",
+    );
+  });
 
   for (const width of [3440, 5120]) {
     test(`Every image retains the existing gap at ${width}px`, async ({

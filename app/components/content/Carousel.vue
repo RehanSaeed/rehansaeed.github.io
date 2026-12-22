@@ -44,15 +44,8 @@
 </template>
 
 <script setup lang="ts">
-import { useMediaQuery, usePreferredReducedMotion } from "@vueuse/core";
-import {
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useId,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { usePreferredReducedMotion } from "@vueuse/core";
+import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from "vue";
 
 const props = defineProps<{
   /** Number of consecutive image slides in this article gallery. */
@@ -61,7 +54,6 @@ const props = defineProps<{
 const trackId = `image-gallery-${useId()}`;
 const track = useTemplateRef<HTMLOListElement>("track");
 const preferredMotion = usePreferredReducedMotion();
-const forcedColors = useMediaQuery("(forced-colors: active)");
 const currentIndex = ref(0);
 const isInteractive = ref(false);
 const isDragging = ref(false);
@@ -71,7 +63,6 @@ let settleFrame = 0;
 let previousStep = 0;
 let navigationTarget: number | undefined;
 let resizeObserver: ResizeObserver | undefined;
-let animations: Animation[] = [];
 let drag: { id: number; x: number; y: number; left: number } | undefined;
 let suppressClick = false;
 
@@ -98,10 +89,6 @@ const updatePosition = () => {
     0,
     Math.min(props.count - 1, Math.round(position)),
   );
-  // Scrub paused animations, not a transition triggered by the nearest slide.
-  for (const animation of animations) {
-    animation.currentTime = position * 1000;
-  }
 };
 
 const schedulePosition = () => {
@@ -111,49 +98,6 @@ const schedulePosition = () => {
       updatePosition();
     });
   }
-};
-
-const configureMotion = () => {
-  for (const animation of animations) {
-    animation.cancel();
-  }
-  animations = [];
-  if (
-    !useViewTimeline.value &&
-    preferredMotion.value !== "reduce" &&
-    !forcedColors.value
-  ) {
-    animations = Array.from(
-      track.value?.querySelectorAll<HTMLElement>(".prose-image") ?? [],
-      (image, index) => {
-        const positions = [0, index - 1, index, index + 1, props.count - 1];
-        const keyframes = [...new Set(positions)]
-          .filter((position) => position >= 0 && position < props.count)
-          .sort((left, right) => left - right)
-          .map((position) => {
-            const distance = position - index;
-            const amount = Math.min(1, Math.abs(distance));
-            // Account for every shrunken slide between this image and the centre.
-            const translation =
-              9 *
-              (distance +
-                Math.sign(distance) * Math.max(0, Math.abs(distance) - 1));
-            return {
-              offset: position / (props.count - 1),
-              opacity: 1 - amount * 0.55,
-              transform: `translateX(${translation}%) scale(${1 - amount * 0.18})`,
-            };
-          });
-        const animation = image.animate(keyframes, {
-          duration: (props.count - 1) * 1000,
-          fill: "both",
-        });
-        animation.pause();
-        return animation;
-      },
-    );
-  }
-  updatePosition();
 };
 
 const navigateToImage = (requestedIndex: number, instant = false) => {
@@ -328,12 +272,6 @@ const pointerHandlers = [
   ["lostpointercapture", finishDrag],
 ] as const;
 
-watch([preferredMotion, forcedColors], () => {
-  if (isInteractive.value) {
-    configureMotion();
-  }
-});
-
 onMounted(() => {
   useViewTimeline.value =
     CSS.supports("animation-timeline", "view(x)") &&
@@ -351,7 +289,7 @@ onMounted(() => {
   track.value?.addEventListener("wheel", interruptNavigation, {
     passive: true,
   });
-  configureMotion();
+  updatePosition();
   resizeObserver = new ResizeObserver(() => {
     if (!drag) {
       navigateToImage(navigationTarget ?? currentIndex.value, true);
@@ -368,9 +306,6 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(frame);
   cancelAnimationFrame(settleFrame);
   resizeObserver?.disconnect();
-  for (const animation of animations) {
-    animation.cancel();
-  }
   for (const [event, handler] of pointerHandlers) {
     track.value?.removeEventListener(event, handler);
   }
