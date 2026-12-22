@@ -284,8 +284,11 @@ const onEscape = (event: KeyboardEvent) => {
   if (event.key !== "Escape") {
     return;
   }
-  event.preventDefault();
-  event.stopPropagation();
+  // A hover tooltip must not consume Escape from another focused control.
+  if (event.target instanceof Node && anchor.value?.contains(event.target)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
   dismiss();
 };
 

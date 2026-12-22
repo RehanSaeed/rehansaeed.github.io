@@ -107,6 +107,37 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 }
 
 test.describe("Search", () => {
+  test("Escape closes search when the close tooltip is hovered but the input is focused", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const opener = page.getByRole("button", {
+      name: "Open search",
+      exact: true,
+    });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+    const input = dialog.getByRole("searchbox", {
+      name: "Search",
+      exact: true,
+    });
+    await input.fill("a");
+    const close = dialog.getByRole("button", { name: "Close Search" });
+    const tooltip = dialog.getByRole("tooltip", { name: "Close Search" });
+    await close.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(input).toBeFocused();
+
+    await page.keyboard.press("Escape");
+
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    await opener.press("Enter");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("a");
+  });
+
   test("Searches from two characters and explains short and unmatched queries", async ({
     page,
   }) => {
