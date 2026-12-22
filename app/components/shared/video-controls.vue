@@ -380,7 +380,7 @@ onUnmounted(() => {
   inline-size: max-content;
   min-inline-size: 0;
   max-inline-size: calc(100% - 16px);
-  max-block-size: min(280px, 40cqw, 60vh);
+  max-block-size: min(280px, 40cqw, 60dvb);
   overflow-y: auto;
   position: absolute;
   inset-inline-end: 8px;
