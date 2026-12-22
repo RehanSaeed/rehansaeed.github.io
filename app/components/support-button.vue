@@ -22,15 +22,12 @@ defineOptions({ name: "u-support-button" });
 const isDialogueOpen = ref(false);
 const opener = shallowRef<HTMLElement | null>(null);
 
-const open = () => {
-  isDialogueOpen.value = true;
-};
 const close = () => {
   isDialogueOpen.value = false;
 };
 const onClick = (event: MouseEvent) => {
   opener.value =
     event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-  open();
+  isDialogueOpen.value = true;
 };
 </script>

@@ -167,11 +167,7 @@ const prepareOriginForExit = (dialog: HTMLDialogElement) => {
     return false;
   }
 
-  for (const animation of dialog
-    .getAnimations()
-    .filter(isTransformTransition)) {
-    animation.finish();
-  }
+  dialog.getAnimations().find(isTransformTransition)?.finish();
   return setOrigin(dialog);
 };
 const hideToOpener = (dialog: HTMLDialogElement) => {
@@ -287,10 +283,21 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .dialog {
+  --dialog-enter-offset: clamp(
+    var(--global-space-fixed-6),
+    8vh,
+    var(--global-space-fixed-7)
+  );
+  --dialog-opener-enter-transition:
+    transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
+    opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
+  --dialog-opener-exit-transition:
+    transform var(--global-duration-2) var(--ease-in-quart),
+    opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
+      calc(var(--global-duration-2) * 0.7);
   --title-bar-height: 0.5rem;
 
   background: var(--global-content-background-color);
-  border: var(--global-border-width-2) solid var(--global-border-color);
   border: none;
   border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
@@ -317,16 +324,13 @@ onBeforeUnmount(() => {
 }
 
 .dialog--fullscreen {
-  border: none;
-  border-radius: var(--global-border-radius-2);
-  corner-shape: squircle;
   inline-size: 90vw;
   block-size: 90vh;
 }
 
 .dialog::backdrop {
   background: hsl(0 0% 0% / 0.2);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(var(--global-shadow-1-blur));
 }
 
 @media (forced-colors: active) {
@@ -342,7 +346,7 @@ onBeforeUnmount(() => {
       translate var(--global-duration-2) var(--ease-out-cubic);
 
     &::backdrop {
-      transition: opacity var(--global-duration-2) ease-out;
+      transition: opacity var(--global-duration-2) var(--ease-out-cubic);
     }
   }
 
@@ -352,14 +356,14 @@ onBeforeUnmount(() => {
       translate var(--global-duration-1) var(--ease-in-cubic);
 
     &::backdrop {
-      transition: opacity var(--global-duration-1) ease-out;
+      transition: opacity var(--global-duration-1) var(--ease-out-cubic);
     }
   }
 
   .dialog-enter-from,
   .dialog-leave-to {
     opacity: 0;
-    translate: 0 clamp(3rem, 8vh, 6rem);
+    translate: 0 var(--dialog-enter-offset);
 
     &::backdrop {
       opacity: 0;
@@ -371,16 +375,11 @@ onBeforeUnmount(() => {
   }
 
   .dialog--from-opener.dialog-enter-active {
-    transition:
-      transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
-      opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
+    transition: var(--dialog-opener-enter-transition);
   }
 
   .dialog--from-opener.dialog-leave-active {
-    transition:
-      transform var(--global-duration-2) var(--ease-in-quart),
-      opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
-        calc(var(--global-duration-2) * 0.7);
+    transition: var(--dialog-opener-exit-transition);
   }
 
   .dialog--preparing.dialog--from-opener,
@@ -400,7 +399,7 @@ onBeforeUnmount(() => {
   @media (prefers-reduced-motion: no-preference) {
     .dialog {
       opacity: 0;
-      translate: 0 clamp(3rem, 8vh, 6rem);
+      translate: 0 var(--dialog-enter-offset);
       transition:
         opacity var(--global-duration-1) var(--ease-in-cubic),
         translate var(--global-duration-1) var(--ease-in-cubic),
@@ -420,7 +419,7 @@ onBeforeUnmount(() => {
 
     .dialog::backdrop {
       opacity: 0;
-      transition: opacity var(--global-duration-1) ease-out;
+      transition: opacity var(--global-duration-1) var(--ease-out-cubic);
     }
 
     .dialog[open]::backdrop {
@@ -436,9 +435,7 @@ onBeforeUnmount(() => {
     .dialog--from-opener[open] {
       transform: none;
       translate: 0 0;
-      transition:
-        transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
-        opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
+      transition: var(--dialog-opener-enter-transition);
     }
 
     .dialog--preparing.dialog--from-opener[open],
@@ -452,10 +449,7 @@ onBeforeUnmount(() => {
     }
 
     .dialog--exiting.dialog--from-opener[open] {
-      transition:
-        transform var(--global-duration-2) var(--ease-in-quart),
-        opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
-          calc(var(--global-duration-2) * 0.7);
+      transition: var(--dialog-opener-exit-transition);
     }
 
     .dialog--exiting.dialog--from-opener[open]::backdrop {
@@ -471,7 +465,7 @@ onBeforeUnmount(() => {
     @starting-style {
       .dialog[open] {
         opacity: 0;
-        translate: 0 clamp(3rem, 8vh, 6rem);
+        translate: 0 var(--dialog-enter-offset);
       }
 
       .dialog[open]::backdrop {
