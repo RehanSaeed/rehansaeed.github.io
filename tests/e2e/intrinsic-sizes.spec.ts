@@ -68,9 +68,7 @@ for (const [index, [selector, readySelector]] of deferredSections.entries()) {
       precedingReadySelector,
     ] of deferredSections.slice(0, index)) {
       const precedingCard = page.locator(precedingSelector);
-      await observeSkipping(precedingCard);
       await precedingCard.scrollIntoViewIfNeeded();
-      await expect(precedingCard).toHaveAttribute("data-test-skipped", "false");
       await expect(page.locator(precedingReadySelector)).toBeVisible();
     }
     const card = page.locator(selector);
@@ -82,6 +80,12 @@ for (const [index, [selector, readySelector]] of deferredSections.entries()) {
       /^(?:auto )?none$/,
     );
 
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    await expect(card).toHaveAttribute("data-test-skipped", "true");
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveAttribute("data-test-skipped", "false");
     await expectRememberedHeight(page, card);
     await expectRememberedHeight(page, card);
     await page.evaluate(() => {
