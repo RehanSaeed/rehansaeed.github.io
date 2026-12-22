@@ -12,29 +12,29 @@
         href="#newsletter"
         >Newsletter</u-heading
       >
+      <p id="newsletter-description" class="newsletter__description">
+        Stay up to date! Get all the latest &amp; greatest posts delivered
+        straight to your inbox!
+      </p>
       <u-textbox
         id="email"
         class="newsletter__field"
         label-class="newsletter__label"
+        aria-describedby="newsletter-description"
         name="EMAIL"
         placeholder="you@example.com"
         required
         type="email"
         autocapitalize="off"
         autocorrect="off">
-        <template #label>
-          Stay up to date! Get all the latest &amp; greatest posts delivered
-          straight to your inbox!
-        </template>
-        <template #actions>
-          <u-button variant="secondary" submit class="newsletter__button"
-            >Subscribe</u-button
-          >
-        </template>
+        <template #label>Email address</template>
         <template #error>
           Enter an email address in the format you@example.com.
         </template>
       </u-textbox>
+      <u-button variant="secondary" submit class="newsletter__button"
+        >Subscribe</u-button
+      >
       <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
       <input
         aria-hidden="true"
@@ -54,6 +54,7 @@ const metadata = useAppConfig().site;
 
 <style lang="scss">
 @use "~/assets/style/abstracts/breakpoints";
+@use "~/assets/style/abstracts/visually-hidden";
 
 .newsletter {
   content-visibility: auto;
@@ -63,23 +64,17 @@ const metadata = useAppConfig().site;
 .newsletter__form {
   display: grid;
   gap: var(--global-space-fluid-3);
-}
-
-.newsletter__field {
-  --textbox-control-grid-area: input;
-  --field-error-grid-area: error;
-
-  display: grid;
-  gap: var(--global-space-fluid-3);
   grid-template-areas:
-    "label label label label"
+    "title title title title"
+    "description description description description"
     ". input button ."
     "error error error error";
   grid-template-columns: 1fr auto auto 1fr;
 
   @include breakpoints.respond-below(md) {
     grid-template-areas:
-      "label label label"
+      "title title title"
+      "description description description"
       ". input ."
       ". button ."
       "error error error";
@@ -87,16 +82,28 @@ const metadata = useAppConfig().site;
   }
 }
 
+.newsletter__description {
+  grid-area: description;
+  justify-self: center;
+  margin: 0;
+  text-align: center;
+}
+
+.newsletter__field {
+  --textbox-control-grid-area: input;
+  --field-error-grid-area: error;
+
+  display: contents;
+}
+
 .newsletter__title {
+  grid-area: title;
   margin-block-start: 0;
   text-align: center;
 }
 
 .newsletter__label {
-  grid-area: label;
-  justify-self: center;
-  margin-block-end: var(--global-space-fixed-4);
-  text-align: center;
+  @include visually-hidden.visually-hidden();
 }
 
 .newsletter__button {

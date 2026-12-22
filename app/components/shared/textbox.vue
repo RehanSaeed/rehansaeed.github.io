@@ -4,22 +4,35 @@
     :class="attrs.class"
     @input="updateValidity"
     @change="updateValidity"
+    @focusout="updateValidity"
     @invalid.capture="updateValidity">
-    <u-label :for="id" :class="labelClass"><slot name="label" /></u-label>
+    <u-label v-if="$slots.label" :for="id" :class="labelClass">
+      <slot name="label" />
+    </u-label>
     <input
+      ref="inputElement"
       v-bind="inputAttrs()"
       :id="id"
       :aria-describedby="describedBy()"
       class="textbox__control" />
-    <slot name="actions" />
-    <u-field-error :id="errorId">
+    <u-field-error v-if="$slots.error" :id="errorId">
       <slot name="error" :validity="validity" />
     </u-field-error>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, useAttrs } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  ref,
+  shallowRef,
+  useAttrs,
+  useSlots,
+  type VNode,
+} from "vue";
 
 defineOptions({ name: "u-textbox", inheritAttrs: false });
 
@@ -29,27 +42,47 @@ const props = defineProps<{
   /** Class applied to the field's label for layout. */
   labelClass?: string;
 }>();
+defineSlots<{
+  /** Accessible label for the input; use `aria-label` when no visible label is appropriate. */
+  label?: () => VNode[];
+  /** Optional error content, which can vary with the input's native validity. */
+  error?: (props: { validity: ValidityState | null }) => VNode[];
+}>();
 
 const attrs = useAttrs();
+const slots = useSlots();
 const errorId = computed(() => `textbox__${props.id}-error`);
+const inputElement = ref<HTMLInputElement | null>(null);
 const validity = shallowRef<ValidityState | null>(null);
 const inputAttrs = () =>
   Object.fromEntries(
     Object.entries(attrs).filter(([name]) => name !== "class"),
   );
 const describedBy = () =>
-  [attrs["aria-describedby"], errorId.value]
+  [attrs["aria-describedby"], slots.error ? errorId.value : undefined]
     .filter((value) => typeof value === "string" && value.trim())
     .join(" ");
 
-const updateValidity = (event: Event) => {
-  const input = event.target;
-  if (!(input instanceof HTMLInputElement) || input.id !== props.id) {
+const isSameValidity = (left: ValidityState, right: ValidityState) =>
+  left.badInput === right.badInput &&
+  left.customError === right.customError &&
+  left.patternMismatch === right.patternMismatch &&
+  left.rangeOverflow === right.rangeOverflow &&
+  left.rangeUnderflow === right.rangeUnderflow &&
+  left.stepMismatch === right.stepMismatch &&
+  left.tooLong === right.tooLong &&
+  left.tooShort === right.tooShort &&
+  left.typeMismatch === right.typeMismatch &&
+  left.valid === right.valid &&
+  left.valueMissing === right.valueMissing;
+
+const syncValidity = () => {
+  const state = inputElement.value?.validity;
+  if (!state) {
     return;
   }
 
-  const state = input.validity;
-  validity.value = {
+  const nextValidity: ValidityState = {
     badInput: state.badInput,
     customError: state.customError,
     patternMismatch: state.patternMismatch,
@@ -62,7 +95,40 @@ const updateValidity = (event: Event) => {
     valid: state.valid,
     valueMissing: state.valueMissing,
   };
+  if (!validity.value || !isSameValidity(validity.value, nextValidity)) {
+    validity.value = nextValidity;
+  }
 };
+
+const updateValidity = (event: Event) => {
+  if (event.target === inputElement.value) {
+    syncValidity();
+  }
+};
+
+let associatedForm: HTMLFormElement | null = null;
+const handleFormReset = () => {
+  queueMicrotask(syncValidity);
+};
+const syncAssociatedForm = () => {
+  const nextForm = inputElement.value?.form ?? null;
+  if (nextForm === associatedForm) {
+    return;
+  }
+
+  associatedForm?.removeEventListener("reset", handleFormReset);
+  associatedForm = nextForm;
+  associatedForm?.addEventListener("reset", handleFormReset);
+};
+
+onMounted(syncAssociatedForm);
+onUpdated(() => {
+  syncAssociatedForm();
+  syncValidity();
+});
+onBeforeUnmount(() => {
+  associatedForm?.removeEventListener("reset", handleFormReset);
+});
 </script>
 
 <style lang="scss">

@@ -177,3 +177,88 @@ test("textboxes isolate errors and expose native validation results", async ({
     "Second hint Third format error",
   );
 });
+
+test("textboxes refresh validity after reactive changes and form reset", async ({
+  page,
+}) => {
+  await page.setContent('<div id="app"></div>');
+  await page.addStyleTag({
+    content: compiled.flatMap((item) => item.styles).join("\n"),
+  });
+  await page.addScriptTag({
+    path: loadDependency.resolve("vue/dist/vue.global.js"),
+  });
+  await page.addScriptTag({
+    content: `{
+      const require = (name) => {
+        if (name === "vue") return Vue;
+        throw new Error("Unexpected field dependency: " + name);
+      };
+      const components = {};
+      ${compiled
+        .map(
+          (item) => `{
+            const exports = {};
+            ${item.source}
+            components.${item.name} = exports.default;
+          }`,
+        )
+        .join("\n")}
+      const app = Vue.createApp({
+        data: () => ({
+          inputType: "email",
+          inputPattern: "",
+          controlledValue: "not-an-email",
+        }),
+        template: \`
+          <form>
+            <u-textbox id="dynamic" :type="inputType" :pattern="inputPattern">
+              <template #label>Dynamic email</template>
+              <template #error="{ validity }">{{ validity && validity.patternMismatch ? 'Pattern mismatch' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
+            </u-textbox>
+            <button type="button" @click="inputType = 'text'; inputPattern = '[0-9]+'">Change constraints</button>
+            <u-textbox id="controlled" type="email" :value="controlledValue">
+              <template #label>Controlled email</template>
+              <template #error="{ validity }">{{ validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
+            </u-textbox>
+            <button type="button" @click="controlledValue = 'reader@example.com'">Set valid email</button>
+            <u-textbox id="reset" type="email" required>
+              <template #label>Reset email</template>
+              <template #error="{ validity }">{{ validity && validity.valueMissing ? 'Required' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
+            </u-textbox>
+            <button type="reset">Reset form</button>
+            <u-textbox id="search" aria-label="Search" />
+          </form>\`
+      });
+      for (const [name, component] of Object.entries(components)) {
+        app.component(name, component);
+      }
+      app.mount("#app");
+    }`,
+  });
+
+  const dynamic = page.getByRole("textbox", { name: "Dynamic email" });
+  const dynamicError = page.locator("#textbox__dynamic-error");
+  await dynamic.fill("not-an-email");
+  await expect(dynamicError).toHaveText("Email mismatch");
+  await page.getByRole("button", { name: "Change constraints" }).click();
+  await expect(dynamicError).toHaveText("Pattern mismatch");
+
+  const controlled = page.getByRole("textbox", { name: "Controlled email" });
+  const controlledError = page.locator("#textbox__controlled-error");
+  await controlled.fill("not-an-email");
+  await expect(controlledError).toHaveText("Email mismatch");
+  await page.getByRole("button", { name: "Set valid email" }).click();
+  await expect(controlledError).toHaveText("Valid");
+
+  const reset = page.getByRole("textbox", { name: "Reset email" });
+  const resetError = page.locator("#textbox__reset-error");
+  await reset.fill("not-an-email");
+  await expect(resetError).toHaveText("Email mismatch");
+  await page.getByRole("button", { name: "Reset form" }).click();
+  await expect(resetError).toHaveText("Required");
+
+  const search = page.getByRole("textbox", { name: "Search" });
+  await expect(search).not.toHaveAttribute("aria-describedby");
+  await expect(page.locator("#textbox__search-error")).toHaveCount(0);
+});

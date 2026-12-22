@@ -15,13 +15,20 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
   page,
 }) => {
   const newsletter = page.locator(".newsletter");
-  const email = newsletter.getByRole("textbox");
+  const email = newsletter.getByRole("textbox", { name: "Email address" });
   const error = newsletter.getByText(
     "Enter an email address in the format you@example.com.",
   );
   const subscribe = newsletter.getByRole("button", { name: "Subscribe" });
 
   await email.scrollIntoViewIfNeeded();
+  await expect(newsletter.locator('label[for="email"]')).toHaveText(
+    "Email address",
+  );
+  await expect(newsletter.locator("#newsletter-description")).toBeVisible();
+  await expect(email).toHaveAccessibleDescription(
+    "Stay up to date! Get all the latest & greatest posts delivered straight to your inbox!",
+  );
   await expect(error).toBeHidden();
   await email.focus();
   await expect(error).toBeHidden();
@@ -57,7 +64,7 @@ test("empty newsletter submission exposes feedback and native required validatio
   page,
 }) => {
   const newsletter = page.locator(".newsletter");
-  const email = newsletter.getByRole("textbox");
+  const email = newsletter.getByRole("textbox", { name: "Email address" });
   await newsletter.getByRole("button", { name: "Subscribe" }).click();
   await expect(
     newsletter.getByText(
@@ -79,7 +86,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, forcedColors: "active" });
     await page.setViewportSize({ width: 320, height: 900 });
     const newsletter = page.locator(".newsletter");
-    const email = newsletter.getByRole("textbox");
+    const email = newsletter.getByRole("textbox", { name: "Email address" });
     await newsletter.getByRole("button", { name: "Subscribe" }).click();
     const error = newsletter.getByText(
       "Enter an email address in the format you@example.com.",
@@ -114,7 +121,7 @@ test.describe("without JavaScript", () => {
     page,
   }) => {
     const newsletter = page.locator(".newsletter");
-    const email = newsletter.getByRole("textbox");
+    const email = newsletter.getByRole("textbox", { name: "Email address" });
     const error = newsletter.getByText(
       "Enter an email address in the format you@example.com.",
     );
