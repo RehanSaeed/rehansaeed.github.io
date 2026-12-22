@@ -25,18 +25,6 @@
   // Focus
   --global-focus-outline-offset: 3px;
 
-  // Translucent surfaces over media; opaque when reduced transparency is
-  // requested.
-  --global-translucent-background-color: color-mix(
-    in srgb,
-    var(--global-background-color) 90%,
-    transparent
-  );
-
-  @media (prefers-reduced-transparency: reduce) {
-    --global-translucent-background-color: var(--global-background-color);
-  }
-
   // Stacking Layers
   --global-z-index-navigation: 10;
   --global-z-index-skip-link: 20;
@@ -222,6 +210,11 @@
   --global-accent-color: hsl(264 82% 50%);
   --global-alternate-accent-color: hsl(254 100% 87%);
   --global-background-color: hsl(216 24% 98%);
+  --global-translucent-background-color: color-mix(
+    in srgb,
+    var(--global-background-color) 90%,
+    transparent
+  );
   --global-content-background-color: hsl(0 0% 100%);
   --global-border-color: hsl(0 0% 0% / 0.1);
   --global-body-color: hsl(0 0% 27%);
@@ -280,6 +273,10 @@
     --global-body-color: hsl(0 0% 0%);
     --global-title-color: hsl(0 0% 0%);
   }
+
+  @media (prefers-reduced-transparency: reduce) {
+    --global-translucent-background-color: var(--global-background-color);
+  }
 }
 
 // Dark theme
@@ -287,6 +284,11 @@
   --global-accent-color: hsl(254 100% 87%);
   --global-alternate-accent-color: hsl(264 82% 50%);
   --global-background-color: hsl(207 62% 14%);
+  --global-translucent-background-color: color-mix(
+    in srgb,
+    var(--global-background-color) 90%,
+    transparent
+  );
   --global-content-background-color: hsl(206 64% 16%);
   --global-border-color: hsl(0 0% 100% / 0.1);
   --global-body-color: hsl(203 20% 90%);
@@ -344,5 +346,9 @@
   @media (prefers-contrast: more) {
     --global-body-color: hsl(203 20% 100%);
     --global-title-color: hsl(0 0% 100%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    --global-translucent-background-color: var(--global-background-color);
   }
 }
