@@ -84,6 +84,17 @@
     "vue-tsc": "3.3.14",
     "yaml": "2.9.1"
   },
+  "overrides": {
+    "cheerio": {
+      "parse5": "8.1.1",
+      "parse5-htmlparser2-tree-adapter": {
+        "parse5": "8.1.1"
+      },
+      "parse5-parser-stream": {
+        "parse5": "8.1.1"
+      }
+    }
+  },
   "scripts": {
     "help": "node scripts/commands.mts",
     "images:avif": "node scripts/avif-images.mts",
