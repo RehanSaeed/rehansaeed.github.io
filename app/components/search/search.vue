@@ -1,7 +1,7 @@
 <template>
   <section
     class="search"
-    :class="{ 'search--feedback': searchTerm && searchStatus !== 'results' }"
+    :class="{ 'search--feedback': searchStatus !== 'results' }"
     aria-label="site">
     <form class="search__form" role="search" @submit.prevent>
       <label class="search__label" :for="inputId">Search</label>
@@ -308,7 +308,7 @@ onMounted(() => {
 .search__results {
   display: grid;
   gap: var(--global-space-fixed-5);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   overflow-y: auto; // Remove when browser support is good enough.
   overflow-block: auto;

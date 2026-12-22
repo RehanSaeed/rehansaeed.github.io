@@ -244,6 +244,7 @@ const dismissMenus = (event: PointerEvent): void => {
 const onMenuKeydown = (event: KeyboardEvent): void => {
   if (
     event.key === "Escape" &&
+    !event.defaultPrevented &&
     event.target instanceof HTMLElement &&
     controls.value?.contains(event.target) &&
     event.target.closest("details[open]")
@@ -380,7 +381,7 @@ onUnmounted(() => {
   inline-size: max-content;
   min-inline-size: 0;
   max-inline-size: calc(100% - 16px);
-  max-block-size: min(280px, 40cqw, 60vh);
+  max-block-size: min(280px, 40cqw, 60dvb);
   overflow-y: auto;
   position: absolute;
   inset-inline-end: 8px;
