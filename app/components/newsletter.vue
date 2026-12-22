@@ -20,7 +20,6 @@
         id="email"
         class="newsletter__field"
         label-class="newsletter__label"
-        aria-describedby="newsletter-description"
         name="EMAIL"
         placeholder="you@example.com"
         required

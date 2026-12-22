@@ -26,9 +26,6 @@ test("newsletter feedback waits for interaction and clears when corrected", asyn
     "Email address",
   );
   await expect(newsletter.locator("#newsletter-description")).toBeVisible();
-  await expect(email).toHaveAccessibleDescription(
-    "Stay up to date! Get all the latest & greatest posts delivered straight to your inbox!",
-  );
   await expect(error).toBeHidden();
   await email.focus();
   await expect(error).toBeHidden();
