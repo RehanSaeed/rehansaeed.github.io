@@ -929,12 +929,16 @@ test("Cover Flow arrows use theme colours and retain their inset circles and tar
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
   await expect(firstDot).not.toHaveAttribute("aria-current");
-  await expect(secondDot.locator("span")).toHaveCSS(
-    "width",
-    await page.evaluate(
-      () => getComputedStyle(document.documentElement).fontSize,
-    ),
+  const rootFontSize = await page.evaluate(() =>
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   );
+  await expect
+    .poll(() =>
+      secondDot
+        .locator("span")
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBeCloseTo(rootFontSize, 1);
   await expect(firstDot.locator("span")).toHaveCSS("width", "10px");
   await expect(firstDot).toHaveCSS("width", "44px");
   await expect(firstDot).toHaveCSS("height", "44px");
