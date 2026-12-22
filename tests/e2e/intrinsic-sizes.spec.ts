@@ -4,6 +4,11 @@ import { expect, test } from "./fixtures";
 const postPath =
   "/optimally-configuring-open-telemetry-tracing-for-asp-net-core/";
 const mentionsApi = /^https:\/\/webmention\.io\/api\/mentions\?/;
+const deferredSections = [
+  [".webmentions", '.webmentions[aria-busy="false"]'],
+  [".comments", ".comments__status"],
+  [".newsletter", ".newsletter__form"],
+] as const;
 
 const observeSkipping = async (card: Locator) => {
   await card.evaluate((element) => {
@@ -47,11 +52,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-for (const [selector, readySelector] of [
-  [".newsletter", ".newsletter__form"],
-  [".comments", ".comments__status"],
-  [".webmentions", '.webmentions[aria-busy="false"]'],
-] as const) {
+for (const [index, [selector, readySelector]] of deferredSections.entries()) {
   test(`${selector} remembers rendered height across scrolling and resizing`, async ({
     page,
   }) => {
@@ -61,6 +62,17 @@ for (const [selector, readySelector] of [
       page.getByRole("button", { name: "Open search", exact: true }),
     ).toBeEnabled();
     await page.evaluate(() => document.fonts.ready);
+    // Measure preceding sections before testing remembered sizes, not first-render shifts.
+    for (const [
+      precedingSelector,
+      precedingReadySelector,
+    ] of deferredSections.slice(0, index)) {
+      const precedingCard = page.locator(precedingSelector);
+      await observeSkipping(precedingCard);
+      await precedingCard.scrollIntoViewIfNeeded();
+      await expect(precedingCard).toHaveAttribute("data-test-skipped", "false");
+      await expect(page.locator(precedingReadySelector)).toBeVisible();
+    }
     const card = page.locator(selector);
     await observeSkipping(card);
     await card.scrollIntoViewIfNeeded();
