@@ -141,7 +141,7 @@ const close = () => {
   border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
   inline-size: 90vw;
-  block-size: 90vh;
+  block-size: 90dvb;
 }
 
 .dialog::backdrop {
