@@ -11,21 +11,15 @@
         :id="trackId"
         ref="track"
         class="carousel__track"
-        :class="{ 'carousel__track--dragging': isDragging }"
+        :class="{
+          'carousel__track--pointer-active': isPointerActive,
+          'carousel__track--dragging': isDragging,
+        }"
         aria-label="Gallery images"
         tabindex="0"
         @scroll.passive="schedulePosition">
         <slot />
       </ol>
-      <u-carousel-arrows
-        v-if="isInteractive"
-        class="carousel__arrows"
-        :count="count"
-        :current-index="currentIndex"
-        :controls="trackId"
-        :dragging="isDragging"
-        @select="navigateToImage"
-        @focus-track="focusTrack" />
     </div>
     <u-carousel-pagination
       v-if="isInteractive"
@@ -56,6 +50,7 @@ const track = useTemplateRef<HTMLOListElement>("track");
 const preferredMotion = usePreferredReducedMotion();
 const currentIndex = ref(0);
 const isInteractive = ref(false);
+const isPointerActive = ref(false);
 const isDragging = ref(false);
 const useViewTimeline = ref(false);
 let frame = 0;
@@ -132,10 +127,6 @@ const interruptNavigation = () => {
   navigationTarget = undefined;
 };
 
-const focusTrack = () => {
-  track.value?.focus({ preventScroll: true });
-};
-
 const onKeydown = (event: KeyboardEvent) => {
   if (
     event.target !== track.value ||
@@ -194,6 +185,7 @@ const startDrag = (event: PointerEvent) => {
       y: event.clientY,
       left: track.value.scrollLeft,
     };
+    isPointerActive.value = true;
   }
 };
 
@@ -210,6 +202,7 @@ const finishDrag = (event: PointerEvent) => {
   }
   suppressClick = isDragging.value;
   drag = undefined;
+  isPointerActive.value = false;
   isDragging.value = false;
   if (track.value?.hasPointerCapture(event.pointerId)) {
     track.value.releasePointerCapture(event.pointerId);
@@ -328,6 +321,10 @@ onBeforeUnmount(() => {
 
 .carousel__viewport {
   --carousel-slide-size: calc(100cqi + (2 * var(--global-space-fluid-6)));
+  --carousel-arrow-inset: max(
+    var(--global-space-fixed-3),
+    calc((100% - var(--carousel-slide-size)) / 2 + var(--global-space-fixed-3))
+  );
 
   position: relative;
   isolation: isolate;
@@ -365,14 +362,12 @@ onBeforeUnmount(() => {
   cursor: grab;
 }
 
-// Native snapping can settle a scripted pointer move before the gesture ends.
 .carousel--interactive .carousel__track {
   scroll-snap-type: none;
   touch-action: pan-y pinch-zoom;
 }
 
 .carousel__track--dragging {
-  scroll-snap-type: none;
   user-select: none;
 
   .prose-image__image {
@@ -409,16 +404,6 @@ onBeforeUnmount(() => {
 .carousel .carousel__slide .prose-image {
   inline-size: 100%;
   margin-inline: 0;
-}
-
-.carousel__arrows {
-  position: absolute;
-  inset-block: var(--global-space-fixed-2);
-  inset-inline: max(
-    var(--global-space-fixed-3),
-    calc((100% - var(--carousel-slide-size)) / 2 + var(--global-space-fixed-3))
-  );
-  z-index: 20;
 }
 
 .carousel .carousel__pagination {
@@ -473,15 +458,73 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .carousel:hover,
-  .carousel:focus-within {
-    --carousel-arrows-opacity: 1;
-    --carousel-arrows-pointer-events: auto;
+@supports selector(::scroll-button(inline-end)) {
+  // Keep the native snap targets for the arrows, but don't snap scripted drag moves.
+  .carousel--interactive
+    .carousel__track:not(.carousel__track--pointer-active) {
+    scroll-snap-type: x mandatory;
   }
 
-  .carousel:focus-within {
-    --carousel-arrows-transition: none;
+  .carousel--interactive .carousel__track::scroll-button(*) {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 1;
+    translate: 0 -50%;
+    inline-size: max(2.75rem, 44px);
+    block-size: max(2.75rem, 44px);
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 65%);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(inline-start) {
+    inset-inline-start: var(--carousel-arrow-inset);
+    content: "\2190" / "Previous image";
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(inline-end) {
+    inset-inline-end: var(--carousel-arrow-inset);
+    content: "\2192" / "Next image";
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(*):hover {
+    background: #fff;
+    color: #000;
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
+    outline: 2px solid var(--global-accent-color);
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(*):disabled,
+  .carousel--interactive .carousel__track--pointer-active::scroll-button(*) {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .carousel--interactive .carousel__track::scroll-button(*) {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .carousel:is(:hover, :focus-within) .carousel__track::scroll-button(*),
+    .carousel__track::scroll-button(*):focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .carousel--interactive .carousel__track::scroll-button(*) {
+      border: 1px solid ButtonText;
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
 

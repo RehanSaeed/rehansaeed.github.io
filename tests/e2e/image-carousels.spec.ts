@@ -80,46 +80,11 @@ for (const width of [3440, 1440, 640, 375, 320]) {
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(width);
     }
-    const next = gallery.getByRole("button", {
-      name: "Next image",
-      exact: true,
-    });
-    const previous = gallery.getByRole("button", {
-      name: "Previous image",
-      exact: true,
-    });
-    await expect(previous).toHaveCount(0);
-    await expect(
-      gallery.getByRole("button", {
-        name: "Previous image",
-        exact: true,
-        includeHidden: true,
-      }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await image.hover();
-    await expect(next).toHaveCSS(
-      "font-size",
-      await track.evaluate((element) => getComputedStyle(element).fontSize),
-    );
-    await next.click();
+    await track.focus();
+    await track.press("End");
     await expect(gallery.locator(".carousel__position")).toHaveText(
-      "Image 2 of 6",
+      "Image 6 of 6",
     );
-    for (const index of [3, 4, 5, 6]) {
-      await next.click();
-      await expect(gallery.locator(".carousel__position")).toHaveText(
-        `Image ${index} of 6`,
-      );
-    }
-    await expect(next).toHaveCount(0);
-    await expect(
-      gallery.getByRole("button", {
-        name: "Next image",
-        exact: true,
-        includeHidden: true,
-      }),
-    ).toHaveAttribute("aria-disabled", "true");
-    await expect(track).toBeFocused();
     await track.press("ArrowRight");
     await expect(gallery.locator(".carousel__position")).toHaveText(
       "Image 6 of 6",
@@ -406,6 +371,11 @@ test.describe("Continuous scroll-linked motion", () => {
           ? /carousel--view-timeline/
           : /^(?!.*carousel--view-timeline)/,
       );
+      // Exercise intermediate visual geometry without programmatic scrolling snapping first.
+      await page.addStyleTag({
+        content:
+          ".carousel .carousel__track { scroll-snap-type: none !important; }",
+      });
       for (const position of [0, 0.25, 0.75, 2.4, 5]) {
         await track.evaluate((element, position) => {
           const slides = element.querySelectorAll(".carousel__slide");
@@ -627,13 +597,6 @@ test.describe("Continuous scroll-linked motion", () => {
     const y = bounds!.y + bounds!.height * 0.3;
     expect(x - step).toBeGreaterThan(0);
     await page.mouse.move(x, y);
-    await expect(
-      gallery.getByRole("button", { name: "Next image", exact: true }),
-    ).toBeVisible();
-    await expect(gallery.locator(".carousel-arrows__shell").last()).toHaveCSS(
-      "opacity",
-      "1",
-    );
     await page.mouse.down();
     const samples = [];
     for (const fraction of [0, 0.02, 0.2, 0.4, 0.6, 0.8, 1]) {
@@ -643,9 +606,6 @@ test.describe("Continuous scroll-linked motion", () => {
       await expect
         .poll(() => track.evaluate((element) => element.scrollLeft))
         .toBeCloseTo(left, 0);
-      await expect(
-        gallery.locator(".carousel-arrows__button:visible"),
-      ).toHaveCount(fraction === 0 ? 1 : 0);
       await expect
         .poll(() =>
           track
@@ -741,16 +701,7 @@ test.describe("Continuous scroll-linked motion", () => {
     await expect
       .poll(() => track.evaluate((element) => element.scrollLeft))
       .toBeCloseTo(penultimate, 0);
-    await gallery.locator("img").nth(4).hover();
-    await expect(
-      gallery.getByRole("button", { name: "Previous image", exact: true }),
-    ).toBeVisible();
-    await expect(
-      gallery.getByRole("button", { name: "Next image", exact: true }),
-    ).toBeVisible();
-    await gallery
-      .getByRole("button", { name: "Next image", exact: true })
-      .click();
+    await gallery.getByRole("button", { name: "Go to image 6 of 6" }).click();
     // A prior focus/visibility scroll can finish after smooth navigation starts.
     await finishPreviousScroll();
     await expect
@@ -764,9 +715,7 @@ test.describe("Continuous scroll-linked motion", () => {
     await expect(
       gallery.getByRole("button", { name: "Go to image 6 of 6" }),
     ).toHaveAttribute("aria-current", "true");
-    await gallery
-      .getByRole("button", { name: "Previous image", exact: true })
-      .click();
+    await gallery.getByRole("button", { name: "Go to image 5 of 6" }).click();
     await finishPreviousScroll();
     await expect
       .poll(() => track.evaluate((element) => element.scrollLeft))
@@ -797,111 +746,17 @@ test.describe("Continuous scroll-linked motion", () => {
     );
   });
 
-  test("Carousel controls fade across the whole gallery, stay visible with focus and animate both paging states", async ({
-    page,
-  }) => {
+  test("Carousel pagination animates both paging states", async ({ page }) => {
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
     const gallery = page
       .getByRole("region", { name: "Image gallery" })
       .filter({ has: page.locator("figure") });
-    const shell = gallery.locator(".carousel-arrows__shell").last();
-    const image = gallery.locator("img").first();
-    const next = gallery.getByRole("button", {
-      name: "Next image",
-      exact: true,
-    });
     const firstDot = gallery.getByRole("button", {
       name: "Go to image 1 of 6",
     });
     await expect(gallery.locator(".carousel-pagination__button")).toHaveCount(
       6,
     );
-    await gallery.scrollIntoViewIfNeeded();
-    await page.mouse.move(0, 0);
-    await expect(shell).toHaveCSS("opacity", "0");
-    await image.evaluate((element) => {
-      element.addEventListener(
-        "pointerenter",
-        () => {
-          element
-            .closest(".carousel")!
-            .querySelector(".carousel-arrows__shell:last-child")!
-            .getAnimations()
-            .forEach((animation) => {
-              animation.pause();
-              animation.currentTime = 100;
-            });
-        },
-        { once: true },
-      );
-    });
-    await image.hover();
-    const midpoint = await shell.evaluate((element) =>
-      Number(getComputedStyle(element).opacity),
-    );
-    expect(midpoint).toBeGreaterThan(0);
-    expect(midpoint).toBeLessThan(1);
-    await shell.evaluate((element) => {
-      element.getAnimations().forEach((animation) => {
-        animation.finish();
-      });
-    });
-    await gallery.locator("figcaption").first().hover();
-    await expect(shell).toHaveCSS("opacity", "1");
-    await firstDot.hover();
-    await expect(shell).toHaveCSS("opacity", "1");
-    await gallery.evaluate((element) => {
-      element.addEventListener(
-        "pointerleave",
-        () => {
-          element
-            .querySelector(".carousel-arrows__shell:last-child")!
-            .getAnimations()
-            .forEach((animation) => {
-              animation.pause();
-              animation.currentTime = 100;
-            });
-        },
-        { once: true },
-      );
-    });
-    await page.mouse.move(0, 0);
-    const fadeOut = await shell.evaluate((element) =>
-      Number(getComputedStyle(element).opacity),
-    );
-    expect(fadeOut).toBeGreaterThan(0);
-    expect(fadeOut).toBeLessThan(1);
-    await shell.evaluate((element) => {
-      element.getAnimations().forEach((animation) => {
-        animation.finish();
-      });
-    });
-    await expect(shell).toHaveCSS("opacity", "0");
-    await firstDot.click();
-    await expect(firstDot).toBeFocused();
-    await page.mouse.move(0, 0);
-    await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
-    await page.keyboard.press("Shift+Tab");
-    await expect(next).toBeFocused();
-    await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
-    await next.press("Shift+Tab");
-    await expect(gallery.getByRole("link")).toBeFocused();
-    await expect(shell).toHaveCSS("opacity", "1");
-    await gallery.getByRole("link").press("Shift+Tab");
-    await expect(
-      gallery.getByRole("list", { name: "Gallery images" }),
-    ).toBeFocused();
-    await expect(shell).toHaveCSS("opacity", "1");
-    await page.keyboard.press("Shift+Tab");
-    await expect(shell).toHaveCSS("opacity", "0");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await image.hover();
-    await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.mouse.move(0, 0);
     const activeDotSize = await page.evaluate(() =>
       Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
     );
@@ -980,7 +835,7 @@ test.describe("Continuous scroll-linked motion", () => {
   });
 });
 
-test("Cover Flow arrow shells and shared paging retain their colours, inset circles and targets", async ({
+test("Cover Flow pagination retains visible keyboard focus and touch targets", async ({
   page,
 }) => {
   await page.goto("/ai-learnings-from-upgrading-my-blog/", {
@@ -989,73 +844,13 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
   const gallery = page
     .locator(".carousel")
     .filter({ has: page.locator('img[alt*="Currency Converter Pro"]') });
-  const image = gallery.locator("img").first();
-  const next = gallery.getByRole("button", { name: "Next image", exact: true });
-  const track = gallery.getByRole("list", { name: "Gallery images" });
   const firstDot = gallery.getByRole("button", { name: "Go to image 1 of 2" });
   const secondDot = gallery.getByRole("button", { name: "Go to image 2 of 2" });
-  const shell = gallery.locator(".carousel-arrows__shell").last();
-  const arrows = gallery.getByRole("group", {
-    name: "Gallery navigation",
-    exact: true,
-  });
   const paging = gallery.getByRole("group", {
     name: "Choose image",
     exact: true,
   });
-  await expect(
-    arrows.getByRole("button", { name: "Next image", exact: true }),
-  ).toBeVisible();
   await expect(paging.getByRole("button")).toHaveCount(2);
-  for (const name of ["Previous image", "Next image"]) {
-    const icon = arrows
-      .getByRole("button", { name, exact: true, includeHidden: true })
-      .locator("svg.icon");
-    await expect(icon).toHaveClass(/iconify--fa-solid/);
-    await expect(icon).toHaveAttribute("viewBox", "0 0 448 512");
-    await expect(icon).toHaveAttribute("aria-hidden", "true");
-    await expect(icon.locator("path")).toHaveCount(1);
-  }
-  await gallery.scrollIntoViewIfNeeded();
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate((value) => {
-      document.documentElement.dataset.theme = value;
-    }, theme);
-    await image.hover();
-    const [picture, button] = await Promise.all([
-      image.boundingBox(),
-      next.boundingBox(),
-    ]);
-    expect(picture).not.toBeNull();
-    expect(button).not.toBeNull();
-    expect(button!.x).toBeGreaterThanOrEqual(picture!.x);
-    expect(button!.x + button!.width).toBeLessThanOrEqual(
-      picture!.x + picture!.width,
-    );
-    expect(button!.y).toBeGreaterThanOrEqual(picture!.y);
-    expect(button!.y + button!.height).toBeLessThanOrEqual(
-      picture!.y + picture!.height,
-    );
-    await expect(shell).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
-    await expect(next).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect(next).toHaveCSS("inline-size", "44px");
-    await expect(next).toHaveCSS("block-size", "44px");
-    const rootFontSize = await page.evaluate(
-      () => getComputedStyle(document.documentElement).fontSize,
-    );
-    await expect(next).toHaveCSS("font-size", rootFontSize);
-    await expect
-      .poll(() =>
-        next.evaluate((element) =>
-          Number.parseFloat(getComputedStyle(element).paddingInlineStart),
-        ),
-      )
-      .toBeCloseTo((Number.parseFloat(rootFontSize) * 3) / 16, 2);
-    await expect(next).toHaveCSS("background-clip", "content-box");
-    await next.hover();
-    await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(next).not.toHaveCSS("color", "rgb(255, 255, 255)");
-  }
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
   await expect(firstDot).not.toHaveAttribute("aria-current");
@@ -1078,10 +873,66 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
     "forced-color-adjust",
     "none",
   );
-  await track.focus();
-  await track.press("Tab");
-  await expect(next).toBeFocused();
 });
+
+for (const width of [375, 1280, 3440]) {
+  test(`Native CSS carousel arrows move by one image at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/cheat-sheet/#carousel", {
+      waitUntil: "domcontentloaded",
+    });
+    const supported = await page.evaluate(() =>
+      CSS.supports("selector(::scroll-button(inline-end))"),
+    );
+    // eslint-disable-next-line playwright/no-skipped-test -- Unsupported browsers exercise the shared dot and keyboard navigation tests.
+    test.skip(!supported, "This browser does not generate CSS scroll buttons.");
+    const gallery = page
+      .getByRole("region", { name: "Image gallery" })
+      .filter({ has: page.locator("figure") });
+    const track = gallery.getByRole("list", { name: "Gallery images" });
+    await track.scrollIntoViewIfNeeded();
+    await track.hover();
+    const arrows = await track.evaluate((element) => {
+      const { left, right, top, height } = element.getBoundingClientRect();
+      const slide = element.firstElementChild!.getBoundingClientRect();
+      const gap = Number.parseFloat(getComputedStyle(element).columnGap);
+      const inset = Math.max(gap, slide.left - left + gap);
+      const radius =
+        Math.max(
+          44,
+          2.75 *
+            Number.parseFloat(
+              getComputedStyle(document.documentElement).fontSize,
+            ),
+        ) / 2;
+      return {
+        previous: left + inset + radius,
+        next: right - inset - radius,
+        y: top + height / 2,
+      };
+    });
+    const currentSlide = gallery.locator(".carousel__position");
+    await expect(currentSlide).toHaveText("Image 1 of 6");
+    await page.mouse.click(arrows.next, arrows.y);
+    await expect(currentSlide).toHaveText("Image 2 of 6");
+    await expect
+      .poll(() =>
+        track.evaluate((element) => {
+          const first = element.children[0]!.getBoundingClientRect().left;
+          const second = element.children[1]!.getBoundingClientRect().left;
+          return Math.abs(element.scrollLeft - (second - first));
+        }),
+      )
+      .toBeLessThan(1);
+    await page.mouse.click(arrows.previous, arrows.y);
+    await expect(currentSlide).toHaveText("Image 1 of 6");
+    await expect
+      .poll(() => track.evaluate((element) => element.scrollLeft))
+      .toBeLessThanOrEqual(1);
+  });
+}
 
 test.describe("Touch gesture tracking", () => {
   test.use({
@@ -1105,10 +956,6 @@ test.describe("Touch gesture tracking", () => {
       .filter({ has: page.locator("figure") });
     const track = gallery.getByRole("list", { name: "Gallery images" });
     await gallery.scrollIntoViewIfNeeded();
-    await expect(gallery.locator(".carousel-arrows__shell").last()).toHaveCSS(
-      "opacity",
-      "1",
-    );
     const image = gallery.locator("img").first();
     const bounds = await image.boundingBox();
     expect(bounds).not.toBeNull();
@@ -1116,9 +963,6 @@ test.describe("Touch gesture tracking", () => {
     const y = bounds!.y + bounds!.height * 0.3;
     const session = await context.newCDPSession(page);
     try {
-      await expect(
-        gallery.getByRole("button", { name: "Next image" }),
-      ).toBeVisible();
       await session.send("Input.dispatchTouchEvent", {
         type: "touchStart",
         touchPoints: [{ x, y }],
@@ -1131,9 +975,6 @@ test.describe("Touch gesture tracking", () => {
         await expect
           .poll(() => track.evaluate((element) => element.scrollLeft))
           .toBeCloseTo(distance, 0);
-        await expect(
-          gallery.locator(".carousel-arrows__button:visible"),
-        ).toHaveCount(0);
         const opacity = await track
           .locator(".prose-image")
           .first()
@@ -1148,13 +989,6 @@ test.describe("Touch gesture tracking", () => {
       await expect
         .poll(() => track.evaluate((element) => element.scrollLeft))
         .toBeLessThanOrEqual(1);
-      await expect(
-        gallery.getByRole("button", { name: "Next image" }),
-      ).toHaveCSS("opacity", "1");
-      await expect(gallery.locator(".carousel-arrows__shell").last()).toHaveCSS(
-        "opacity",
-        "1",
-      );
       const top = await page.evaluate(() => scrollY);
       await session.send("Input.dispatchTouchEvent", {
         type: "touchStart",
@@ -1301,17 +1135,11 @@ test("Consecutive plain images form a separate carousel without captions or link
   ).toHaveCount(5);
   await expect(gallery.locator("figure, figcaption, a")).toHaveCount(0);
   await gallery.scrollIntoViewIfNeeded();
-  await gallery.locator("img").first().hover();
-  await gallery
-    .getByRole("button", { name: "Next image", exact: true })
-    .click();
+  await gallery.getByRole("button", { name: "Go to image 2 of 5" }).click();
   await expect(
     gallery.getByRole("button", { name: "Go to image 2 of 5" }),
   ).toHaveAttribute("aria-current", "true");
   await gallery.getByRole("button", { name: "Go to image 5 of 5" }).click();
-  await expect(
-    gallery.getByRole("button", { name: "Next image", exact: true }),
-  ).toHaveCount(0);
   await gallery.getByRole("button", { name: "Go to image 1 of 5" }).click();
   await expect(
     gallery.getByRole("button", { name: "Go to image 1 of 5" }),
