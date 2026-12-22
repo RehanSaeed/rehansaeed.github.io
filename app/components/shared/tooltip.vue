@@ -103,12 +103,22 @@ watch(
     });
     observer.observe(reference);
     let frame = 0;
+    let shiftX = 0;
+    let shiftY = 0;
     const update = () => {
       const arrow = arrowElement.value;
       if (!arrow) {
         return;
       }
       const target = reference.getBoundingClientRect();
+      if (pointerAnchored.value && (shiftX || shiftY)) {
+        element.style.translate = "";
+        shiftX = 0;
+        shiftY = 0;
+      } else if (!pointerAnchored.value) {
+        element.style.left = "";
+        element.style.top = "";
+      }
       let bounds = element.getBoundingClientRect();
       if (pointerAnchored.value) {
         const left = Math.max(
@@ -127,8 +137,20 @@ watch(
         side.value = above ? "top" : "bottom";
         bounds = element.getBoundingClientRect();
       } else {
-        element.style.left = "";
-        element.style.top = "";
+        const x = Math.max(
+          8 - (bounds.left - shiftX),
+          Math.min(0, innerWidth - 8 - (bounds.right - shiftX)),
+        );
+        const y = Math.max(
+          8 - (bounds.top - shiftY),
+          Math.min(0, innerHeight - 8 - (bounds.bottom - shiftY)),
+        );
+        if (x !== shiftX || y !== shiftY) {
+          shiftX = x;
+          shiftY = y;
+          element.style.translate = `${x}px ${y}px`;
+          bounds = element.getBoundingClientRect();
+        }
         side.value =
           bounds.bottom <= target.top
             ? "top"
@@ -161,6 +183,7 @@ watch(
     onCleanup(() => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      element.style.translate = "";
       positioned.value = false;
     });
   },
@@ -319,6 +342,7 @@ watch(open, (visible) => {
   position-area: top;
   position-try-fallbacks: bottom, left, right;
   padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
+  box-sizing: border-box;
   inline-size: max-content;
   max-inline-size: min(22rem, calc(100vw - 16px));
   max-block-size: calc(100vh - 16px);

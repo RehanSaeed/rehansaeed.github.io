@@ -111,6 +111,7 @@ test("CSS anchored tooltips remain attached to their own triggers", async ({
       element.style.position = "fixed";
       element.style.left = "400px";
       element.style.top = position;
+      element.style.zIndex = "1";
     }, top);
   }
   await search.focus();
