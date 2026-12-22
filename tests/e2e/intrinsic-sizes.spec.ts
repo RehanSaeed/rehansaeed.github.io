@@ -65,6 +65,7 @@ for (const [selector, readySelector] of [
     await observeSkipping(card);
     await card.scrollIntoViewIfNeeded();
     await expect(page.locator(readySelector)).toBeVisible();
+    await expect(card).toHaveCSS("contain-intrinsic-inline-size", "none");
 
     await expectRememberedHeight(page, card);
     await expectRememberedHeight(page, card);
