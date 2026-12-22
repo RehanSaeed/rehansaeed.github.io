@@ -267,8 +267,14 @@ onUnmounted(() => {
 
 <style lang="scss">
 .prose-video__controls {
+  --button-icon-hover-color: var(--global-accent-color);
+  --button-icon-hover-background: var(--global-content-background-color);
+  --button-icon-active-color: var(--global-background-color);
+  --button-icon-disabled-color: var(--global-body-color);
+  --button-icon-disabled-background: var(--global-disabled-color);
+
   display: grid;
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   background: transparent;
   border: 0;
   padding-block: 0 8px;
@@ -284,7 +290,7 @@ onUnmounted(() => {
 
 .prose-video__volume-input {
   appearance: auto;
-  accent-color: var(--video-accent);
+  accent-color: var(--global-accent-color);
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -325,7 +331,7 @@ onUnmounted(() => {
 }
 
 .prose-video__controls :focus-visible {
-  outline: var(--global-border-width-2) solid var(--video-accent);
+  outline: var(--global-border-width-2) solid var(--global-accent-color);
   outline-offset: var(--global-focus-outline-offset);
 }
 
@@ -365,7 +371,7 @@ onUnmounted(() => {
     :disabled
   ) {
   color: var(--button-icon-active-color);
-  background-color: var(--button-icon-active-background);
+  background-color: var(--global-accent-color);
 }
 
 .prose-video__menu {
@@ -389,7 +395,7 @@ onUnmounted(() => {
 }
 
 .prose-video__menu-button {
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   background: transparent;
   border: 0;
   border-radius: var(--global-border-radius-1);
@@ -404,13 +410,13 @@ onUnmounted(() => {
   overflow-wrap: anywhere;
 
   &:is(:hover, :focus-visible):not(:disabled) {
-    color: var(--video-hover-foreground);
+    color: var(--global-accent-color);
     background-color: var(--button-icon-hover-background);
   }
 
   &:active:not(:disabled) {
     color: var(--button-icon-active-color);
-    background-color: var(--button-icon-active-background);
+    background-color: var(--global-accent-color);
   }
 }
 

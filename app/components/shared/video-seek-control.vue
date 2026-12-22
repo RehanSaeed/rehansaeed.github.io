@@ -101,7 +101,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
 .prose-video__seek-input {
   appearance: none;
-  accent-color: var(--video-accent);
+  accent-color: var(--global-accent-color);
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -122,7 +122,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
   &::-webkit-slider-thumb {
     appearance: none;
-    background: var(--video-accent);
+    background: var(--global-accent-color);
     border: 0;
     border-radius: 50%;
     inline-size: 12px;
@@ -137,7 +137,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   }
 
   &::-moz-range-thumb {
-    background: var(--video-accent);
+    background: var(--global-accent-color);
     border: 0;
     border-radius: 50%;
     inline-size: 12px;
@@ -160,11 +160,11 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   }
 
   &::-webkit-progress-value {
-    background: var(--video-accent);
+    background: var(--global-accent-color);
   }
 
   &::-moz-progress-bar {
-    background: var(--video-accent);
+    background: var(--global-accent-color);
   }
 }
 

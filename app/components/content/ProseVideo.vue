@@ -498,18 +498,8 @@ watch(controlsHidden, positionCaptions);
 
 <style lang="scss">
 .prose-video {
-  --video-foreground: var(--global-title-color);
   --video-panel: var(--global-background-color);
-  --video-accent: var(--global-accent-color);
-  --video-hover-foreground: var(--video-accent);
   --video-control-gap: 8px;
-  --button-icon-color: var(--video-foreground);
-  --button-icon-hover-color: var(--video-hover-foreground);
-  --button-icon-hover-background: var(--global-content-background-color);
-  --button-icon-active-color: var(--global-background-color);
-  --button-icon-active-background: var(--video-hover-foreground);
-  --button-icon-disabled-color: var(--global-body-color);
-  --button-icon-disabled-background: var(--global-disabled-color);
 
   display: block;
   inline-size: var(--content-video-inline-size, 100%);
@@ -560,7 +550,7 @@ watch(controlsHidden, positionCaptions);
 }
 
 .prose-video__status {
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   background: var(--video-panel);
   border-radius: var(--global-border-radius-1);
   corner-shape: squircle;
@@ -573,7 +563,7 @@ watch(controlsHidden, positionCaptions);
   inset-inline-start: 12px;
 
   .prose-video__status-link {
-    color: var(--video-accent);
+    color: var(--global-accent-color);
   }
 }
 

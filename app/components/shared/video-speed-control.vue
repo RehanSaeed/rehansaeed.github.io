@@ -135,14 +135,14 @@ onUnmounted(() => {
 }
 
 .prose-video__menu-title {
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
 }
 
 .prose-video__speed-value {
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   font-family: var(--global-font-family-monospace);
   font-size: 0.875rem;
   font-weight: normal;
@@ -171,7 +171,7 @@ onUnmounted(() => {
 
 .prose-video__speed-input {
   appearance: auto;
-  accent-color: var(--video-accent);
+  accent-color: var(--global-accent-color);
   background: transparent;
   border: 0;
   box-shadow: none;

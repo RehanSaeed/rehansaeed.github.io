@@ -777,6 +777,9 @@ test("Full-width controls remain contained with large touch targets in both them
   };
   for (const theme of ["light", "dark"]) {
     const colors = await setVideoTheme(page, theme);
+    await expect(
+      player.getByRole("slider", { name: "Video position" }),
+    ).toHaveCSS("accent-color", colors.accent);
     for (const width of [1280, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await video.scrollIntoViewIfNeeded();
@@ -808,12 +811,6 @@ test("Full-width controls remain contained with large touch targets in both them
           element.querySelectorAll("button, summary"),
         ).filter((button) => button.getBoundingClientRect().height > 0);
         return {
-          accent: getComputedStyle(element)
-            .getPropertyValue("--video-accent")
-            .trim(),
-          themeAccent: getComputedStyle(document.documentElement)
-            .getPropertyValue("--global-accent-color")
-            .trim(),
           left: bounds.left,
           right: bounds.right,
           overflow: element.scrollWidth > element.clientWidth,
@@ -899,7 +896,6 @@ test("Full-width controls remain contained with large touch targets in both them
         };
       });
       expect(layout.left).toBeGreaterThanOrEqual(0);
-      expect(layout.accent).toBe(layout.themeAccent);
       expect(layout.right).toBeLessThanOrEqual(width);
       expect(layout.overflow).toBe(false);
       expect(layout.targets).toBe(true);
