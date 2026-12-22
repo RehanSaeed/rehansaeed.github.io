@@ -25,6 +25,22 @@
   // Focus
   --global-focus-outline-offset: 3px;
 
+  // Translucent surfaces over media; opaque without color-mix() or when
+  // reduced transparency is requested.
+  --global-translucent-background-color: var(--global-background-color);
+
+  @supports (color: color-mix(in srgb, currentColor, transparent)) {
+    --global-translucent-background-color: color-mix(
+      in srgb,
+      var(--global-background-color) 90%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    --global-translucent-background-color: var(--global-background-color);
+  }
+
   // Stacking Layers
   --global-z-index-navigation: 10;
   --global-z-index-skip-link: 20;

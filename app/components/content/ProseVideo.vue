@@ -498,7 +498,6 @@ watch(controlsHidden, positionCaptions);
 
 <style lang="scss">
 .prose-video {
-  --video-panel: var(--global-background-color);
   --video-control-gap: 8px;
 
   display: block;
@@ -508,18 +507,6 @@ watch(controlsHidden, positionCaptions);
 
   position: relative;
   container-type: inline-size;
-
-  @supports (color: color-mix(in srgb, currentColor, transparent)) {
-    --video-panel: color-mix(
-      in srgb,
-      var(--global-background-color) 90%,
-      transparent
-    );
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    --video-panel: var(--global-background-color);
-  }
 
   .prose-video__media {
     display: block;
@@ -551,7 +538,7 @@ watch(controlsHidden, positionCaptions);
 
 .prose-video__status {
   color: var(--global-title-color);
-  background: var(--video-panel);
+  background: var(--global-translucent-background-color);
   border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
   padding: 12px;

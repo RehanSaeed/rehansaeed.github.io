@@ -149,7 +149,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
 .prose-video__progress {
   appearance: none;
-  background: var(--video-panel);
+  background: var(--global-translucent-background-color);
   border: 0;
   border-radius: var(--global-border-radius-1);
   corner-shape: squircle;

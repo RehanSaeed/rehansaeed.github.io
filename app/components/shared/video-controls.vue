@@ -356,7 +356,7 @@ onUnmounted(() => {
   grid-auto-flow: column;
   align-items: center;
   gap: min(3px, var(--video-control-gap));
-  background: var(--video-panel);
+  background: var(--global-translucent-background-color);
   border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
 }
@@ -421,7 +421,7 @@ onUnmounted(() => {
 .prose-video__menu {
   display: grid;
   gap: 0;
-  background: var(--video-panel);
+  background: var(--global-translucent-background-color);
   border: 0;
   border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
