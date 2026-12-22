@@ -227,6 +227,12 @@ test("textboxes refresh validity after reactive changes and form reset", async (
               <template #error="{ validity }">{{ validity && validity.valueMissing ? 'Required' : validity && validity.typeMismatch ? 'Email mismatch' : 'Valid' }}</template>
             </u-textbox>
             <button type="reset">Reset form</button>
+            <u-textbox id="custom" ref="custom">
+              <template #label>Custom validation</template>
+              <template #error="{ validity }">{{ validity && validity.customError ? 'Custom validation error' : 'No custom validation error' }}</template>
+            </u-textbox>
+            <button type="button" @click="$refs.custom.setCustomValidity('Custom validation failed')">Set custom validity</button>
+            <button type="button" @click="$refs.custom.setCustomValidity('')">Clear custom validity</button>
             <u-textbox id="search" aria-label="Search" />
           </form>\`
       });
@@ -257,6 +263,13 @@ test("textboxes refresh validity after reactive changes and form reset", async (
   await expect(resetError).toHaveText("Email mismatch");
   await page.getByRole("button", { name: "Reset form" }).click();
   await expect(resetError).toHaveText("Required");
+
+  const customError = page.locator("#textbox__custom-error");
+  await expect(customError).toHaveText("No custom validation error");
+  await page.getByRole("button", { name: "Set custom validity" }).click();
+  await expect(customError).toHaveText("Custom validation error");
+  await page.getByRole("button", { name: "Clear custom validity" }).click();
+  await expect(customError).toHaveText("No custom validation error");
 
   const search = page.getByRole("textbox", { name: "Search" });
   await expect(search).not.toHaveAttribute("aria-describedby");

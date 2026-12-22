@@ -100,6 +100,14 @@ const syncValidity = () => {
   }
 };
 
+/** Set native custom validity and refresh the exposed validation state. */
+const setCustomValidity = (message: string) => {
+  inputElement.value?.setCustomValidity(message);
+  syncValidity();
+};
+
+defineExpose({ setCustomValidity });
+
 const updateValidity = (event: Event) => {
   if (event.target === inputElement.value) {
     syncValidity();
