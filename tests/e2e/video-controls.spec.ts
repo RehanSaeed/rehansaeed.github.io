@@ -297,6 +297,68 @@ test("Caption controls appear only for real text tracks and toggle their showing
   await expect(captions).toHaveAttribute("aria-label", "Captions: off");
 });
 
+test("Video menus fit with mobile browser toolbars visible", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 640, height: 225 });
+  const { video, player } = await openVideo(page, baseURL);
+  await video.evaluate((element) => {
+    if (!(element instanceof HTMLVideoElement)) {
+      throw new TypeError("Expected video.");
+    }
+    for (let index = 1; index <= 6; index++) {
+      element.addTextTrack("captions", `Language ${index}`).mode = "disabled";
+    }
+  });
+  await page.evaluate(() => {
+    // Playwright does not show mobile browser chrome. Resolve legacy menu
+    // lengths against a 320px large viewport, keeping the visible viewport 225px tall.
+    for (const sheet of document.styleSheets) {
+      if (sheet.href && new URL(sheet.href).origin !== location.origin) {
+        continue;
+      }
+      for (const rule of sheet.cssRules) {
+        if (
+          rule instanceof CSSStyleRule &&
+          rule.selectorText.includes(".prose-video__menu")
+        ) {
+          const cap = rule.style.maxBlockSize;
+          const simulated = cap.replaceAll(
+            /\b(\d+)vh\b/g,
+            (_, percentage: string) => `${(Number(percentage) * 320) / 100}px`,
+          );
+          if (simulated !== cap) {
+            rule.style.maxBlockSize = simulated;
+          }
+        }
+      }
+    }
+  });
+  await player.evaluate((element) => {
+    window.scrollBy({
+      top: element.getBoundingClientRect().bottom - (innerHeight - 8),
+      behavior: "instant",
+    });
+  });
+
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  await speed.click();
+  const options = player.getByRole("group", { name: "Playback speed options" });
+  await expect.soft(options).toBeInViewport({ ratio: 1 });
+  await options.getByRole("button", { name: "2×", exact: true }).click();
+  await expect(speed).toHaveAttribute("aria-label", "Playback speed: 2×");
+
+  const captions = player.getByRole("button", { name: /^Captions:/ });
+  await captions.click();
+  const languages = player.getByRole("group", { name: "Caption language" });
+  await expect.soft(languages).toBeInViewport({ ratio: 1 });
+  await languages
+    .getByRole("button", { name: "Language 6", exact: true })
+    .click();
+  await expect(captions).toHaveAttribute("aria-label", "Captions: Language 6");
+});
+
 test("The last video menu activated in the same task stays open", async ({
   page,
   baseURL,

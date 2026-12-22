@@ -131,7 +131,7 @@ onUnmounted(() => {
   gap: 4px;
   padding: 10px;
   inline-size: 314px;
-  max-block-size: min(280px, 70cqw, 60vh);
+  max-block-size: min(280px, 70cqw, 60dvb);
 }
 
 .prose-video__menu-title {
