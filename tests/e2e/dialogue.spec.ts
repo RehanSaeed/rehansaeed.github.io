@@ -1,5 +1,5 @@
 import type { E2EFixtures } from "./fixtures";
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 test.use({ trace: "retain-on-failure" });
@@ -36,7 +36,7 @@ const pauseDialogExit = () => {
       for (const animation of animations) {
         if (
           animation instanceof CSSTransition &&
-          ["transform", "clip-path"].includes(animation.transitionProperty)
+          animation.transitionProperty === "transform"
         ) {
           animation.pause();
         }
@@ -46,125 +46,66 @@ const pauseDialogExit = () => {
   };
 };
 
-interface IBox {
-  /** Distance from the viewport's left edge, in CSS pixels. */
-  x: number;
-  /** Distance from the viewport's top edge, in CSS pixels. */
-  y: number;
-  /** Width in CSS pixels. */
-  width: number;
-  /** Height in CSS pixels. */
-  height: number;
-}
+type Box = Pick<DOMRect, "x" | "y" | "width" | "height">;
 
 interface IOpenerMorph {
   /** Whether the dialog was open when the morph started. */
   open: boolean;
-  /** Properties transitioned by the morph. */
-  properties: string[];
-  /** The dialog's visible box at the start of the morph. */
-  start: IBox;
-  /** The dialog's visible box at the end of the morph. */
-  end: IBox;
+  /** The opener's bounds at activation. */
+  button: Box;
+  /** The transformed dialog at the button end of the transition. */
+  dialog: Box;
 }
 
-// Records each dialog morph as it starts, so a slow machine cannot finish it
-// before it is measured. The visible box is the dialog's transformed bounds
-// less any clip-path inset, at both ends of the transition.
-const recordOpenerMorphs = () => {
-  const morphs: IOpenerMorph[] = [];
-  Reflect.set(globalThis, "openerMorphs", morphs);
-  document.addEventListener(
-    "transitionrun",
-    (event) => {
+const recordOpenerMorphs = (opener: Locator) =>
+  opener.evaluateHandle((element) => {
+    const morphs: IOpenerMorph[] = [];
+    const bounds = (target: Element) => {
+      const { x, y, width, height } = target.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    // Playwright can scroll during a click. Measure at activation, including close.
+    let button: Box | undefined;
+    document.addEventListener(
+      "click",
+      () => {
+        button = bounds(element);
+      },
+      true,
+    );
+    // Sample synchronously before a slow round trip can miss the transition.
+    document.addEventListener("transitionrun", (event) => {
       const dialog = event.target;
       if (
+        !button ||
         !(dialog instanceof HTMLDialogElement) ||
         event.propertyName !== "transform"
       ) {
         return;
       }
-      const transitions = dialog
+      const transition = dialog
         .getAnimations()
-        .filter(
-          (animation): animation is CSSTransition =>
+        .find(
+          (animation) =>
             animation instanceof CSSTransition &&
-            ["transform", "clip-path"].includes(animation.transitionProperty),
+            animation.transitionProperty === "transform",
         );
-      const times = transitions.map((transition) => transition.currentTime);
-      const measure = (progress: "start" | "end"): IBox => {
-        for (const transition of transitions) {
-          const duration = Number(
-            transition.effect?.getComputedTiming().duration,
-          );
-          transition.currentTime = progress === "start" ? 0 : duration - 0.01;
-        }
-        const rect = dialog.getBoundingClientRect();
-        const insets =
-          /^inset\(([^)]*?)(?: round .*)?\)$/.exec(
-            getComputedStyle(dialog).clipPath,
-          )?.[1] ?? "0";
-        const [top = 0, right = top, bottom = top, left = right] = insets
-          .split(" ")
-          .map((value) => Number.parseFloat(value));
-        return {
-          x: rect.left + left,
-          y: rect.top + top,
-          width: rect.width - left - right,
-          height: rect.height - top - bottom,
-        };
-      };
-      morphs.push({
-        open: dialog.open,
-        properties: transitions.map(
-          (transition) => transition.transitionProperty,
-        ),
-        start: measure("start"),
-        end: measure("end"),
-      });
-      for (const [index, transition] of transitions.entries()) {
-        transition.currentTime = times[index] ?? 0;
+      const duration = transition?.effect?.getComputedTiming().duration;
+      if (!transition || typeof duration !== "number") {
+        return;
       }
-    },
-    { capture: true },
-  );
-};
-
-const getOpenerMorphs = (page: Page) =>
-  page.evaluate(
-    () => Reflect.get(globalThis, "openerMorphs") as IOpenerMorph[],
-  );
-
-// Records the opener's box on every click, when the app measures it: Playwright
-// may scroll while clicking, and hover or focus can scale the button.
-const recordActivationBox = (opener: Locator) =>
-  opener.evaluate((element) => {
-    document.addEventListener(
-      "click",
-      () => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        Reflect.set(element, "activationBox", { x, y, width, height });
-      },
-      { capture: true },
-    );
+      const time = transition.currentTime;
+      transition.currentTime = morphs.length === 0 ? 0 : duration - 0.01;
+      morphs.push({ open: dialog.open, button, dialog: bounds(dialog) });
+      transition.currentTime = time;
+    });
+    return morphs;
   });
 
-const getActivationBox = (opener: Locator) =>
-  opener.evaluate(
-    (element) => Reflect.get(element, "activationBox") as IBox | undefined,
-  );
-
-const expectMorphAtButton = (
-  morph: IOpenerMorph | undefined,
-  progress: "start" | "end",
-  button: IBox | undefined,
-) => {
-  expect(morph?.properties).toEqual(
-    expect.arrayContaining(["transform", "clip-path"]),
-  );
-  expect(button).toBeDefined();
+const expectMorphAtButton = (morph: IOpenerMorph | undefined) => {
+  expect(morph?.open).toBe(true);
   for (const key of ["x", "y", "width", "height"] as const) {
-    expect(Math.abs(morph![progress][key] - button![key])).toBeLessThan(2);
+    expect(Math.abs(morph!.dialog[key] - morph!.button[key])).toBeLessThan(2);
   }
 };
 
@@ -665,6 +606,9 @@ test.describe("Dialog transitions", () => {
           animation.pause();
           animation.currentTime = (delay ?? 0) + activeDuration / 2;
         }
+        const transform = new DOMMatrixReadOnly(
+          getComputedStyle(element).transform,
+        );
         const frame = {
           opacity: Number(getComputedStyle(element).opacity),
           backdropOpacity: Number(
@@ -674,8 +618,8 @@ test.describe("Dialog transitions", () => {
           translateY: Number.parseFloat(
             getComputedStyle(element).translate.split(" ")[1] ?? "0",
           ),
-          scale: getComputedStyle(element).scale,
-          transform: getComputedStyle(element).transform,
+          scaleX: transform.a,
+          scaleY: transform.d,
           easing: animations
             .filter((animation) => animation.transitionProperty === "transform")
             .map((animation) => animation.effect!.getTiming().easing),
@@ -696,11 +640,12 @@ test.describe("Dialog transitions", () => {
       expect(frame.backdropOpacity).toBeGreaterThan(0);
       expect(frame.backdropOpacity).toBeLessThan(1);
       expect(frame.display).not.toBe("none");
-      expect(frame.scale).toBe("none");
+      for (const scale of [frame.scaleX, frame.scaleY]) {
+        expect(scale).toBeGreaterThan(0);
+        expect(scale).toBeLessThan(1);
+      }
     }
     expect(entrance.translateY).toBe(0);
-    expect(entrance.transform).not.toBe("none");
-    expect(exit.transform).not.toBe("none");
     expect(entrance.open).toBe(true);
     expect(exit.open).toBe(true);
     expect(entrance.easing).toEqual(["cubic-bezier(0.165, 0.84, 0.44, 1)"]);
@@ -721,7 +666,6 @@ test.describe("Dialog transitions", () => {
           page,
         }) => {
           await page.setViewportSize(viewport);
-          await page.addInitScript(recordOpenerMorphs);
           await page.addInitScript(() => {
             Object.defineProperty(navigator, "share", { value: undefined });
           });
@@ -737,15 +681,14 @@ test.describe("Dialog transitions", () => {
           await expect(opener).toBeEnabled();
           await opener.scrollIntoViewIfNeeded();
           await opener.focus();
-          await recordActivationBox(opener);
+          const morphs = await recordOpenerMorphs(opener);
           await activate(opener);
 
           const dialog = page.getByRole("dialog", { name: title, exact: true });
-          await expect.poll(() => getOpenerMorphs(page)).toHaveLength(1);
-          const [entry] = await getOpenerMorphs(page);
-          expectMorphAtButton(entry, "start", await getActivationBox(opener));
-
+          await expect.poll(() => morphs.jsonValue()).toHaveLength(1);
           await waitForDialogToSettle(dialog);
+          const [entry] = await morphs.jsonValue();
+          expectMorphAtButton(entry);
           await dialog
             .getByRole("button", { name: `Close ${title}`, exact: true })
             .click();
@@ -756,23 +699,22 @@ test.describe("Dialog transitions", () => {
     }
 
     test("closes into its button, then restores focus", async ({ page }) => {
-      await page.addInitScript(recordOpenerMorphs);
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "share", { value: undefined });
       });
       await page.goto("/on-the-etiquette-of-pull-request-comments/");
       const opener = page.getByRole("button", { name: "Share", exact: true });
-      await recordActivationBox(opener);
+      const morphs = await recordOpenerMorphs(opener);
       await opener.click();
       const dialog = page.getByRole("dialog", { name: "Share", exact: true });
+      await expect.poll(() => morphs.jsonValue()).toHaveLength(1);
       await waitForDialogToSettle(dialog);
       await dialog.getByRole("button", { name: "Close Share" }).click();
       await expect(dialog).toBeHidden();
       await expect(opener).toBeFocused();
 
-      const [, exit] = await getOpenerMorphs(page);
-      expect(exit?.open).toBe(true);
-      expectMorphAtButton(exit, "end", await getActivationBox(opener));
+      const [, exit] = await morphs.jsonValue();
+      expectMorphAtButton(exit);
     });
 
     test.describe("interrupted exit", () => {

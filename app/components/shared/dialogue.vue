@@ -114,11 +114,10 @@ const setOrigin = (dialog: HTMLDialogElement) => {
 
   const x = button.left + button.width / 2 - target.left - target.width / 2;
   const y = button.top + button.height / 2 - target.top - target.height / 2;
-  // Clip rather than scale so the dialog grows from the button without distorting content.
-  const insetX = Math.max(0, (target.width - button.width) / 2);
-  const insetY = Math.max(0, (target.height - button.height) / 2);
+  const scaleX = Math.min(1, button.width / target.width);
+  const scaleY = Math.min(1, button.height / target.height);
   originSheet.replaceSync(
-    `.${CSS.escape(originClass)} { --dialog-origin: translate(${x}px, ${y}px); --dialog-origin-clip: inset(${insetY}px ${insetX}px round var(--global-border-radius-2)); }`,
+    `.${CSS.escape(originClass)} { --dialog-origin: translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY}); }`,
   );
   return true;
 };
@@ -288,11 +287,9 @@ onBeforeUnmount(() => {
   );
   --dialog-opener-enter-transition:
     transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
-    clip-path calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
     opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
   --dialog-opener-exit-transition:
     transform var(--global-duration-2) var(--ease-in-quart),
-    clip-path var(--global-duration-2) var(--ease-in-quart),
     opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
       calc(var(--global-duration-2) * 0.7);
   --title-bar-height: 0.5rem;
@@ -370,11 +367,6 @@ onBeforeUnmount(() => {
     }
   }
 
-  .dialog--from-opener {
-    // An interpolable end state for the clip that grows from the opener.
-    clip-path: inset(0);
-  }
-
   .dialog--from-opener.dialog-enter-from {
     translate: 0 0;
   }
@@ -390,7 +382,6 @@ onBeforeUnmount(() => {
   .dialog--preparing.dialog--from-opener,
   .dialog--from-opener.dialog-enter-from,
   .dialog--from-opener.dialog-leave-to {
-    clip-path: var(--dialog-origin-clip);
     transform: var(--dialog-origin);
     translate: 0 0;
   }
@@ -447,7 +438,6 @@ onBeforeUnmount(() => {
     .dialog--preparing.dialog--from-opener[open],
     .dialog--exiting.dialog--from-opener[open] {
       opacity: 0;
-      clip-path: var(--dialog-origin-clip);
       transform: var(--dialog-origin);
     }
 
