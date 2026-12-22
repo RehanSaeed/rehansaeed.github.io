@@ -3,16 +3,12 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const videoLabel =
   "ThreeUI demonstration of interactive Three.js components and landing pages";
 
-const openVideo = async (
-  page: Page,
-  baseURL: string | undefined,
-  query = "",
-) => {
+const openVideo = async (page: Page, baseURL: string | undefined) => {
   await page.route(
     (url) => url.origin !== new URL(baseURL!).origin,
     (route) => route.fulfill({ status: 204 }),
   );
-  await page.goto(`/ai-learnings-from-upgrading-my-blog/${query}`);
+  await page.goto("/ai-learnings-from-upgrading-my-blog/");
   const video = page.getByLabel(videoLabel, { exact: true });
   await video.scrollIntoViewIfNeeded();
   const player = page.getByRole("group", { name: `${videoLabel} controls` });
@@ -31,11 +27,8 @@ const openVideo = async (
   return { video, player };
 };
 
-test("The CSS anchor experiment retains pointer-following seek tooltips", async ({
-  page,
-  baseURL,
-}) => {
-  const { player } = await openVideo(page, baseURL, "?tooltip-positioning=css");
+test("Seek tooltips follow the pointer", async ({ page, baseURL }) => {
+  const { player } = await openVideo(page, baseURL);
   const progress = player.locator(".prose-video__progress");
   const bounds = await progress.boundingBox();
   const tooltip = page.getByRole("tooltip", { name: /^\d+:\d{2}$/ });
@@ -43,7 +36,6 @@ test("The CSS anchor experiment retains pointer-following seek tooltips", async 
     const x = Math.round(bounds!.x + bounds!.width * fraction);
     await page.mouse.move(x, bounds!.y + bounds!.height / 2);
     await expect(tooltip).toBeVisible();
-    await expect(tooltip).toHaveAttribute("data-positioning", "floating");
     await expect
       .poll(async () => {
         const preview = await tooltip.boundingBox();

@@ -1,10 +1,10 @@
 import { expect, test } from "./fixtures";
 
-test("The CSS anchor experiment falls back when collision handling differs", async ({
+test("CSS anchored tooltips align their arrows with their triggers", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/?tooltip-positioning=css");
+  await page.goto("/");
   const search = page.getByRole("button", { name: "Open search", exact: true });
   await expect(search).toBeEnabled();
   await search.evaluate((element) => {
@@ -43,47 +43,15 @@ test("The CSS anchor experiment falls back when collision handling differs", asy
       return !!bounds && bounds.y >= 8;
     })
     .toBe(true);
-  await expect(tooltip).toHaveAttribute("data-positioning", "floating");
   await page.keyboard.press("Escape");
   await expect(tooltip).toBeHidden();
   await expect(search).not.toHaveAttribute("aria-describedby");
 });
 
-test("The CSS anchor experiment rechecks fallback after viewport changes", async ({
+test("CSS anchored dialog tooltips remain in the top layer", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/?tooltip-positioning=css");
-  const supported = await page.evaluate(
-    () =>
-      CSS.supports("position-area", "left") &&
-      CSS.supports("position-try-fallbacks", "right"),
-  );
-  // eslint-disable-next-line playwright/no-skipped-test -- CSS-specific behaviour cannot run without anchor positioning.
-  test.skip(!supported, "CSS anchor positioning is unsupported.");
-  const search = page.getByRole("button", { name: "Open search", exact: true });
-  await expect(search).toBeEnabled();
-  await search.evaluate((element) => {
-    element.style.position = "fixed";
-    element.style.left = "200px";
-    element.style.top = "300px";
-  });
-  await search.focus();
-  const tooltip = page.getByRole("tooltip", { name: "Search", exact: true });
-  await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveAttribute("data-positioning", "css-anchor");
-  const bounds = await tooltip.boundingBox();
-  await page.setViewportSize({
-    width: 375,
-    height: Math.ceil(bounds!.y + bounds!.height + 10),
-  });
-  await expect(tooltip).toHaveAttribute("data-positioning", "floating");
-});
-
-test("The CSS anchor experiment keeps dialog tooltips in the top layer", async ({
-  page,
-}) => {
-  await page.goto("/?tooltip-positioning=css");
+  await page.goto("/");
   const search = page.getByRole("button", { name: "Open search", exact: true });
   await expect(search).toBeEnabled();
   await search.click();
@@ -126,18 +94,11 @@ test("The CSS anchor experiment keeps dialog tooltips in the top layer", async (
   await expect(dialog).toBeVisible();
 });
 
-test("The CSS anchor experiment keeps simultaneous tooltips attached to their own triggers", async ({
+test("CSS anchored tooltips remain attached to their own triggers", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 900 });
-  await page.goto("/?tooltip-positioning=css");
-  const supported = await page.evaluate(
-    () =>
-      CSS.supports("position-area", "left") &&
-      CSS.supports("position-try-fallbacks", "right"),
-  );
-  // eslint-disable-next-line playwright/no-skipped-test -- CSS-specific behaviour cannot run without anchor positioning.
-  test.skip(!supported, "CSS anchor positioning is unsupported.");
+  await page.goto("/");
   const search = page.getByRole("button", { name: "Open search", exact: true });
   const theme = page.getByRole("button", { name: "Toggle dark/light" });
   await expect(search).toBeEnabled();
@@ -163,8 +124,6 @@ test("The CSS anchor experiment keeps simultaneous tooltips attached to their ow
     name: /Enable (?:light|dark) theme/,
   });
   await expect(themeTooltip).toBeVisible();
-  await expect(searchTooltip).toHaveAttribute("data-positioning", "css-anchor");
-  await expect(themeTooltip).toHaveAttribute("data-positioning", "css-anchor");
   for (const [trigger, tooltip] of [
     [search, searchTooltip],
     [theme, themeTooltip],
@@ -180,12 +139,12 @@ test("The CSS anchor experiment keeps simultaneous tooltips attached to their ow
   }
 });
 
-test("The CSS anchor experiment remains visible at increased scale in forced colours", async ({
+test("CSS anchored tooltips remain visible at increased scale in forced colours", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 640, height: 450 });
   await page.emulateMedia({ colorScheme: "dark", forcedColors: "active" });
-  await page.goto("/?tooltip-positioning=css");
+  await page.goto("/");
   await page.evaluate(() => {
     document.documentElement.style.zoom = "2";
   });

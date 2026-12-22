@@ -6,13 +6,12 @@
       :id="id"
       ref="bubble"
       class="tooltip"
-      :class="{ 'tooltip--anchored': cssCandidate }"
+      :class="{ 'tooltip--pointer': pointerAnchored }"
       role="tooltip"
       popover="manual"
       :data-placement="side"
       :data-preferred-placement="placement"
-      :data-positioned="isPositioned && (!cssCandidate || cssReady)"
-      :data-positioning="cssCandidate ? 'css-anchor' : 'floating'"
+      :data-positioned="positioned"
       @pointerenter="onBubbleEnter"
       @pointerleave="onBubbleLeave">
       {{ text }}
@@ -22,18 +21,6 @@
 </template>
 
 <script setup lang="ts">
-import {
-  arrow,
-  autoUpdate,
-  flip,
-  getOverflowAncestors,
-  hide,
-  limitShift,
-  offset,
-  shift,
-  useFloating,
-} from "@floating-ui/vue";
-
 type Placement = "top" | "right" | "bottom" | "left";
 
 const hoverOpenDelayMs = 300;
@@ -64,126 +51,9 @@ const open = ref(false);
 const teleportTarget = shallowRef<HTMLElement | string>("body");
 const anchor = shallowRef<HTMLElement | null>(null);
 const pointerAnchored = ref(false);
-const cssCandidate = ref(false);
-const cssReady = ref(false);
+const positioned = ref(false);
+const side = ref<Placement>(props.placement);
 let pointerPosition = { x: 0, y: 0 };
-const floatingAnchor = computed(() => {
-  const element = anchor.value;
-  return props.followPointer && pointerAnchored.value && element
-    ? {
-        contextElement: element,
-        getBoundingClientRect: () =>
-          new DOMRect(pointerPosition.x, pointerPosition.y, 0, 0),
-      }
-    : element;
-});
-const {
-  x,
-  y,
-  floatingStyles,
-  placement: side,
-  middlewareData,
-  isPositioned,
-} = useFloating(floatingAnchor, bubble, {
-  open,
-  placement: computed(() => props.placement),
-  strategy: "fixed",
-  middleware: [
-    offset(12),
-    shift({ padding: 8, limiter: limitShift() }),
-    flip({ padding: 8, fallbackAxisSideDirection: "start" }),
-    arrow({ element: arrowElement, padding: 8 }),
-    hide(({ elements }) => {
-      const reference =
-        elements.reference instanceof Element
-          ? elements.reference
-          : elements.reference.contextElement;
-      if (!(reference instanceof Element)) {
-        return {};
-      }
-      const topLayer = reference.closest(":modal, :popover-open");
-      // Top-layer ancestors escape page clipping, but their inner scrollers do not.
-      return topLayer
-        ? {
-            boundary: getOverflowAncestors(reference).filter(
-              (ancestor): ancestor is Element =>
-                ancestor instanceof Element && topLayer.contains(ancestor),
-            ),
-          }
-        : {};
-    }),
-  ],
-  whileElementsMounted(reference, floating, update) {
-    // Keep the top layer inside a modal's non-inert subtree.
-    const experiment =
-      !props.followPointer &&
-      reference instanceof HTMLElement &&
-      new URLSearchParams(location.search).get("tooltip-positioning") ===
-        "css" &&
-      CSS.supports("position-area", "top") &&
-      CSS.supports("position-try-fallbacks", "bottom");
-    cssReady.value = false;
-    cssCandidate.value = experiment;
-    if (experiment) {
-      floating.showPopover({ source: reference });
-    } else {
-      floating.showPopover();
-    }
-    const cleanup = autoUpdate(reference, floating, update, {
-      animationFrame: true,
-    });
-    return () => {
-      cleanup();
-      cssCandidate.value = false;
-      cssReady.value = false;
-    };
-  },
-});
-watchEffect(() => {
-  if (bubble.value) {
-    Object.assign(bubble.value.style, floatingStyles.value);
-  }
-  if (!arrowElement.value) {
-    return;
-  }
-  const coordinates = middlewareData.value.arrow;
-  arrowElement.value.style.left =
-    coordinates?.x == null ? "" : `${coordinates.x}px`;
-  arrowElement.value.style.top =
-    coordinates?.y == null ? "" : `${coordinates.y}px`;
-});
-watch(
-  [x, y, isPositioned, cssCandidate, side, middlewareData],
-  ([left, top, positioned, candidate], _previous, onCleanup) => {
-    if (!candidate || !positioned) {
-      return;
-    }
-    const frame = requestAnimationFrame(() => {
-      const element = bubble.value;
-      if (!element) {
-        return;
-      }
-      const bounds = element.getBoundingClientRect();
-      element.classList.remove("tooltip--anchored");
-      const floatingBounds = element.getBoundingClientRect();
-      element.classList.add("tooltip--anchored");
-      // CSS position fallbacks do not reproduce Floating UI's shift in every layout.
-      if (
-        Math.abs(bounds.x - left) > 1 ||
-        Math.abs(bounds.y - top) > 1 ||
-        Math.abs(bounds.width - floatingBounds.width) > 1 ||
-        Math.abs(bounds.height - floatingBounds.height) > 1
-      ) {
-        cssCandidate.value = false;
-      }
-      cssReady.value = true;
-    });
-    onCleanup(() => {
-      cancelAnimationFrame(frame);
-    });
-  },
-  { flush: "post" },
-);
 let hovered = false;
 let focused = false;
 let bubbleHovered = false;
@@ -216,6 +86,86 @@ const dismiss = () => {
   clearTimer();
   open.value = false;
 };
+
+watch(
+  [bubble, anchor],
+  ([element, reference], _previous, onCleanup) => {
+    if (!element || !reference) {
+      return;
+    }
+
+    positioned.value = false;
+    element.showPopover({ source: reference });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry && !entry.isIntersecting) {
+        dismiss();
+      }
+    });
+    observer.observe(reference);
+    let frame = 0;
+    const update = () => {
+      const arrow = arrowElement.value;
+      if (!arrow) {
+        return;
+      }
+      const target = reference.getBoundingClientRect();
+      let bounds = element.getBoundingClientRect();
+      if (pointerAnchored.value) {
+        const left = Math.max(
+          8,
+          Math.min(
+            pointerPosition.x - bounds.width / 2,
+            innerWidth - bounds.width - 8,
+          ),
+        );
+        const above = pointerPosition.y - bounds.height - 12 >= 8;
+        const top = above
+          ? pointerPosition.y - bounds.height - 12
+          : pointerPosition.y + 12;
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        side.value = above ? "top" : "bottom";
+        bounds = element.getBoundingClientRect();
+      } else {
+        element.style.left = "";
+        element.style.top = "";
+        side.value =
+          bounds.bottom <= target.top
+            ? "top"
+            : bounds.top >= target.bottom
+              ? "bottom"
+              : bounds.right <= target.left
+                ? "left"
+                : "right";
+      }
+      const horizontal = side.value === "top" || side.value === "bottom";
+      const center = pointerAnchored.value
+        ? pointerPosition.x
+        : horizontal
+          ? target.left + target.width / 2
+          : target.top + target.height / 2;
+      const start = horizontal ? bounds.left : bounds.top;
+      const length = horizontal ? bounds.width : bounds.height;
+      const border = horizontal ? element.clientLeft : element.clientTop;
+      const coordinate = Math.max(
+        8,
+        Math.min(center - start - border - 5, length - 18),
+      );
+      arrow.style.left = horizontal ? `${coordinate}px` : "";
+      arrow.style.top = horizontal ? "" : `${coordinate}px`;
+      positioned.value =
+        pointerAnchored.value || CSS.supports("position-area", "top");
+      frame = requestAnimationFrame(update);
+    };
+    frame = requestAnimationFrame(update);
+    onCleanup(() => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      positioned.value = false;
+    });
+  },
+  { flush: "post" },
+);
 
 const scheduleShow = (delay = 0) => {
   clearTimer();
@@ -359,22 +309,15 @@ watch(open, (visible) => {
     bubbleHovered = false;
   }
 });
-
-watch(
-  () => middlewareData.value.hide?.referenceHidden,
-  (hidden) => {
-    if (hidden) {
-      dismiss();
-    }
-  },
-);
 </script>
 
 <style lang="scss">
 .tooltip {
   position: fixed;
   inset: auto;
-  margin: 0;
+  margin: var(--global-space-fixed-3);
+  position-area: top;
+  position-try-fallbacks: bottom, left, right;
   padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
   inline-size: max-content;
   max-inline-size: min(22rem, calc(100vw - 16px));
@@ -427,15 +370,6 @@ watch(
     left: -7px;
     transform: rotate(135deg);
   }
-}
-
-.tooltip--anchored {
-  inset: auto !important;
-  margin: var(--global-space-fixed-3) !important;
-  position-area: top;
-  position-try-fallbacks: bottom, left, right;
-  transform: none !important;
-
   &[data-preferred-placement="bottom"] {
     position-area: bottom;
     position-try-fallbacks: top, left, right;
@@ -449,6 +383,11 @@ watch(
   &[data-preferred-placement="right"] {
     position-area: right;
     position-try-fallbacks: left, top, bottom;
+  }
+
+  &.tooltip--pointer {
+    position-area: normal;
+    margin: 0;
   }
 }
 
