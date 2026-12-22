@@ -830,7 +830,7 @@ test.describe("Continuous scroll-linked motion", () => {
   });
 });
 
-test("Cover Flow arrow shells and shared paging retain their colours, inset circles and targets", async ({
+test("Cover Flow arrows use theme colours and retain their inset circles and targets", async ({
   page,
 }) => {
   await page.goto("/ai-learnings-from-upgrading-my-blog/", {
@@ -872,9 +872,29 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
       document.documentElement.dataset.theme = value;
     }, theme);
     await image.hover();
-    const [picture, button] = await Promise.all([
+    const [picture, button, colors] = await Promise.all([
       image.boundingBox(),
       next.boundingBox(),
+      page.evaluate(() => {
+        const probe = document.createElement("span");
+        document.body.append(probe);
+        const resolveColor = (value: string) => {
+          probe.style.color = value;
+          return getComputedStyle(probe).color;
+        };
+        const colors = {
+          background: resolveColor(
+            "color-mix(in srgb, var(--global-background-color) 90%, transparent)",
+          ),
+          foreground: resolveColor("var(--global-title-color)"),
+          hoverBackground: resolveColor(
+            "var(--global-content-background-color)",
+          ),
+          accent: resolveColor("var(--global-accent-color)"),
+        };
+        probe.remove();
+        return colors;
+      }),
     ]);
     expect(picture).not.toBeNull();
     expect(button).not.toBeNull();
@@ -886,8 +906,8 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
     expect(button!.y + button!.height).toBeLessThanOrEqual(
       picture!.y + picture!.height,
     );
-    await expect(shell).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
-    await expect(next).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(shell).toHaveCSS("background-color", colors.background);
+    await expect(next).toHaveCSS("color", colors.foreground);
     await expect(next).toHaveCSS("inline-size", "44px");
     await expect(next).toHaveCSS("block-size", "44px");
     const rootFontSize = await page.evaluate(
@@ -903,8 +923,8 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
       .toBeCloseTo((Number.parseFloat(rootFontSize) * 3) / 16, 2);
     await expect(next).toHaveCSS("background-clip", "content-box");
     await next.hover();
-    await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(next).not.toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(next).toHaveCSS("background-color", colors.hoverBackground);
+    await expect(next).toHaveCSS("color", colors.accent);
   }
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
@@ -931,6 +951,39 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
   await track.focus();
   await track.press("Tab");
   await expect(next).toBeFocused();
+});
+
+test("Carousel arrows use an opaque theme background with reduced transparency", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- Reduced transparency emulation requires Chromium's DevTools protocol.
+  test.skip(browserName !== "chromium");
+
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  });
+  await page.goto("/cheat-sheet/#carousel", { waitUntil: "domcontentloaded" });
+  const gallery = page
+    .getByRole("region", { name: "Image gallery" })
+    .filter({ has: page.locator("figure") });
+  const shell = gallery.locator(".carousel-arrows__shell").last();
+  await gallery.locator("img").first().hover();
+  for (const theme of ["light", "dark"]) {
+    const background = await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme;
+      const probe = document.createElement("span");
+      probe.style.color = "var(--global-background-color)";
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, theme);
+    await expect(shell).toHaveCSS("opacity", "1");
+    await expect(shell).toHaveCSS("background-color", background);
+  }
 });
 
 test.describe("Touch gesture tracking", () => {

@@ -94,7 +94,7 @@ watch(
 
 .carousel-arrows__shell {
   border-radius: 50%;
-  background-color: rgb(0 0 0 / 65%);
+  background-color: var(--global-translucent-background-color);
 
   &--unavailable {
     visibility: hidden;
@@ -102,12 +102,9 @@ watch(
 }
 
 .carousel-arrows .carousel-arrows__button {
-  --button-icon-color: #fff;
-  --button-icon-hover-color: var(
-    --carousel-arrows-hover-color,
-    var(--global-accent-color)
-  );
-  --button-icon-hover-background: #fff;
+  --button-icon-color: var(--global-title-color);
+  --button-icon-hover-color: var(--global-accent-color);
+  --button-icon-hover-background: var(--global-content-background-color);
 
   background-clip: content-box;
   font-size: var(--global-font-size-2);
@@ -117,10 +114,6 @@ watch(
   &:focus-visible {
     outline-offset: calc(var(--global-focus-outline-offset) * -2);
   }
-}
-
-[data-theme="dark"] .carousel-arrows {
-  --carousel-arrows-hover-color: var(--global-alternate-accent-color);
 }
 
 @media (hover: hover) and (pointer: fine) {
