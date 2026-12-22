@@ -90,7 +90,7 @@ test.describe("Nuxt best practices", () => {
         const newsletter = page.locator(".newsletter");
         await newsletter.scrollIntoViewIfNeeded();
         await newsletter
-          .getByLabel(/Stay up to date/)
+          .getByRole("textbox", { name: "Email address" })
           .fill("reader@example.com");
         for (const control of await newsletter
           .locator('input[type="email"], button[type="submit"]')
