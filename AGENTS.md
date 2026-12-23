@@ -440,6 +440,43 @@ When explicitly asked to help draft an article, follow these guidelines:
   treatment rather than inventing a different message. Show the result for
   review, and do not claim generated imagery is a real screenshot or photograph.
 
+#### Parallax-Ready Hero Images
+
+- Use a reusable layered 2.5D approach for AI-generated heroes rather than a
+  bespoke depth map or a moving cut-out on an otherwise stationary scene. Plan
+  the composition as background, midground and foreground planes, with
+  independent subjects separated where their movement helps convey depth.
+  Choose planes that make sense for the scene; do not force arbitrary movement.
+- Keep the approved flattened 1600x900 hero as the canonical static image for
+  article metadata, cards, feeds and the no-JavaScript fallback. Prepare
+  registered, consistently sized transparent layers and a complete background
+  that covers the regions revealed by the intended movement. Include enough
+  overscan for the chosen motion and crop; preserve the original composition at
+  the neutral position. Retain the source layers so they can be revised.
+- Generate or reconstruct occluded content behind subjects when preparing the
+  layers; a single depth map cannot recover hidden pixels. Review masks, shadows,
+  overlaps and reconstructed areas for seams, halos, missing parts, duplicated
+  subjects and mismatched texture. Do not ship a parallax version that fails
+  this review: use the static hero and report the limitation instead.
+- Apply this workflow to new AI-generated heroes when suitable layer-generation
+  and editing tools are available. For existing flattened heroes, derive layers
+  only when their quality can be verified; do not assume every image can be
+  converted automatically. If tools or usable layers are unavailable, retain the
+  static image and report the blocker rather than claiming the effect works.
+- Use a shared, progressively enhanced implementation and a consistent asset
+  contract once available; do not build a separate renderer for each post or
+  assume the current experimental preview is production-ready. Load additional
+  layers and enhancement code only when needed, without a per-visitor model
+  download. Keep the responsive server-rendered image and its alt text as the
+  sole accessible image. Respect reduced motion, touch and keyboard use, and
+  fall back to the static image if loading or rendering fails.
+- Review the actual effect from neutral to both movement extremes, including
+  overlapping subjects and edges, at full size and as a mobile/card preview.
+  Check reduced motion and failure fallbacks, both colour modes, forced colours,
+  200% zoom and Windows Narrator; report checks that could not be performed.
+  Optimise the added assets using the existing image requirements and evaluate
+  their loading cost before enabling the effect.
+
 #### Reference Art Style
 
 Use
