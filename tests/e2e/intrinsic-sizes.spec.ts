@@ -79,6 +79,11 @@ for (const [index, [selector, readySelector]] of deferredSections.entries()) {
       "contain-intrinsic-inline-size",
       /^(?:auto )?none$/,
     );
+    // Let the first onscreen rendering finish before testing an offscreen transition.
+    await page.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    });
 
     await page.evaluate(() => {
       window.scrollTo(0, 0);
