@@ -70,10 +70,12 @@ function requireStep(
 
 const oldPolicy =
     "default-src 'self'; script-src 'self' https://www.google-analytics.com/analytics.js 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://webmention.io https://www.google-analytics.com; font-src 'self' data:; frame-src 'self' https://www.youtube-nocookie.com; img-src 'self' data: https:; worker-src 'self'";
-const mapPolicy = oldPolicy.replace(
-    "connect-src 'self'",
-    "connect-src 'self' https://tiles.openfreemap.org https://get.geojs.io",
-);
+const mapPolicy = oldPolicy
+    .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
+    .replace(
+        "connect-src 'self'",
+        "connect-src 'self' https://tiles.openfreemap.org https://get.geojs.io",
+    );
 const policy = mapPolicy
     .replace(
         "script-src 'self'",
@@ -286,7 +288,7 @@ test("Browser suites run in parallel against one complete build without dropping
     expect(extract).toBeLessThan(run);
     expect(steps[extract]?.run).toBe("tar -xf playwright-site.tar");
     expect(steps[run]?.run).toBe(
-        "npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/3 --workers=2",
+        "npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/3 --workers=${{ matrix.browser == 'webkit' && 1 || 2 }}",
     );
     expect(steps.some((step) => step.run === "npm run build")).toBe(false);
     const report = requireStep(steps, "Upload Playwright Report");
@@ -384,14 +386,14 @@ test("CodeQL scans Actions and both historical JS/TS categories without a redund
     });
     const steps = analyze?.steps ?? [];
     expect(requireStep(steps, "Initialize CodeQL")).toMatchObject({
-        uses: "github/codeql-action/init@v4.39.4",
+        uses: "github/codeql-action/init@v4.39.5",
         with: {
             languages: "${{ matrix.language }}",
             "build-mode": "none",
         },
     });
     expect(requireStep(steps, "Perform CodeQL Analysis")).toMatchObject({
-        uses: "github/codeql-action/analyze@v4.39.4",
+        uses: "github/codeql-action/analyze@v4.39.5",
         with: {
             category:
                 ".github/workflows/codeql-analysis.yml:analyze/language:${{ matrix.language }}",
@@ -432,7 +434,6 @@ test("Generate alone saves validated public snapshots; every Nuxt prepare restor
         expect(cache.with?.path?.split("\n").filter(Boolean)).toEqual([
             ".data/blog-comments.json",
             ".data/blog-portfolio.json",
-            ".data/blog-nuget.json",
             ".data/blog-github-watchers.json",
         ]);
         expect(cache.with?.key).toContain("'modules/blog-content/**'");
@@ -448,6 +449,31 @@ test("Generate alone saves validated public snapshots; every Nuxt prepare restor
             )}\n`,
         );
         expect(requireStep(job.steps, "NPM Install").run).toBe("npm ci");
+        return cache;
+    });
+    for (const cache of caches.slice(1)) {
+        expect(cache.with).toEqual(caches[0]?.with);
+    }
+});
+
+test("NuGet snapshots survive dependency changes and restore before every Nuxt prepare", () => {
+    const workflow = readBuildWorkflow();
+    const caches = ["build", "quality", "test"].map((name) => {
+        const job = requireJob(workflow, name);
+        const cache = requireStep(job.steps, "Cache NuGet Snapshot");
+        expect(job.steps.indexOf(cache)).toBeLessThan(
+            job.steps.indexOf(requireStep(job.steps, "NPM Install")),
+        );
+        expect(cache.uses).toBe(
+            name === "build"
+                ? "actions/cache@v6.1.0"
+                : "actions/cache/restore@v6.1.0",
+        );
+        expect(cache.with).toEqual({
+            path: ".data/blog-nuget.json",
+            key: "nuget-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}",
+            "restore-keys": "nuget-v1-${{ runner.os }}-\n",
+        });
         return cache;
     });
     for (const cache of caches.slice(1)) {

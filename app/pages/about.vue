@@ -12,13 +12,14 @@
     <u-card class="about__container" tag="article">
       <NuxtPicture
         format="avif"
+        class="about__portrait"
         :img-attrs="{ class: 'about__image', fetchpriority: 'high' }"
         legacy-format="jpg"
         alt="Muhammad Rehan Saeed"
         height="480"
         width="320"
         sizes="320px"
-        src="/images/author/Muhammad-Rehan-Saeed/Profile-320x480.jpg"
+        src="/images/author/Muhammad-Rehan-Saeed/Profile-640x960.jpg"
         loading="eager"
         quality="100" />
       <u-heading :id="metadata.author.name" level="2" class="about__title">{{
@@ -413,8 +414,13 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
   }
 }
 
+.about__portrait {
+  inline-size: 320px;
+}
+
 .about__image {
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   display: block;
   max-inline-size: 320px;
 }
@@ -445,7 +451,8 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
 }
 
 .about__stack-overflow-image {
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   display: block;
   margin-block-end: var(--global-space-fixed-5);
   inline-size: 208px;
@@ -462,7 +469,8 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
   margin-block-end: var(--global-space-fixed-5);
 }
 .about__mvp-image {
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   inline-size: 208px;
   block-size: 84px;
 }
@@ -487,7 +495,8 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
 }
 .about__open-uk-honours-image {
   border: 1px solid var(--global-accent-color);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   inline-size: 322px;
   block-size: 99x;
 }

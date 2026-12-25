@@ -50,6 +50,9 @@ authorise publishing the article or posting to social media.
 - Use semantic HTML elements that reflect the content's meaning and purpose.
 - Use accessible HTML with native controls, accessible names and labels, and
   keyboard support. Use ARIA only when native HTML semantics are insufficient.
+- Keep `if` statements and ternary expressions out of HTML and Vue templates;
+  put branching logic in component scripts. Simple boolean conditions in Vue
+  `:class` bindings are fine.
 
 ## CSS
 
@@ -59,10 +62,9 @@ authorise publishing the article or posting to social media.
   and colours. Reuse shared tokens from `app/assets/style/_properties.scss`;
   define component-specific values in the component stylesheet.
 - Follow Block Element Modifier (BEM) naming for CSS classes.
-- Keep component CSS encapsulated beneath its own BEM root. Do not depend on
-  ancestor or sibling classes owned by another component. Use props, slots or
-  documented CSS custom properties for cross-component layout coordination
-  instead of parent-specific selectors or specificity overrides.
+- Keep component CSS within its own BEM root; don't rely on or apply another
+  component's internal classes. Coordinate cross-component styling through
+  public props, slots or documented CSS custom properties.
 - Use the minimum CSS needed for the intended behaviour. Rely on intrinsic
   layout and existing shared styles; avoid redundant declarations, unnecessary
   layout containers and styling states that cannot be displayed.
@@ -420,6 +422,13 @@ When explicitly asked to help draft an article, follow these guidelines:
 - Keep one clear visual story, generous negative space and a readable silhouette
   at card-thumbnail and mobile sizes. Avoid clutter, ornamental UI panels and
   tiny details that only work at full resolution.
+- Include a playful black domestic cat in every hero scene, integrated naturally
+  into the composition and rendered in the same editorial illustration style.
+  Give it realistic feline proportions and a believable pose, with four legs and
+  one continuous tail attached to its hindquarters. Check that paws, joints and
+  any toys are distinct and that no body parts appear detached or duplicated.
+  Show it interacting playfully with the scene's props, varying the activity to
+  suit each scene rather than always using the same toy.
 - Do not bake the article title, fake code or generated lettering into the image.
   Let the site render its own headings. If a graphic genuinely needs labels,
   typeset them separately using the existing Audiowide heading or Cascadia Code

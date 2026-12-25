@@ -1,5 +1,8 @@
 <template>
-  <section class="search" aria-label="site">
+  <section
+    class="search"
+    :class="{ 'search--feedback': searchStatus !== 'results' }"
+    aria-label="site">
     <form class="search__form" role="search" @submit.prevent>
       <label class="search__label" :for="inputId">Search</label>
       <!-- Opening search deliberately moves focus to its input. -->
@@ -14,7 +17,18 @@
         type="search" />
       <!-- eslint-enable vuejs-accessibility/no-autofocus -->
     </form>
-    <div class="search__results">
+    <u-search-feedback
+      :search-term="searchTerm"
+      :status="searchStatus"
+      :minimum-search-term-length="minimumSearchTermLength"
+      @retry="retrySearch" />
+    <div
+      class="search__results"
+      v-search-highlights="{
+        term: searchTerm,
+        isOpen,
+        results: searchResults,
+      }">
       <u-search-result
         v-for="searchResult of searchResults"
         :key="searchResult.id"
@@ -25,17 +39,113 @@
 </template>
 
 <script lang="ts">
-import { onMounted, ref, useId, watch } from "vue";
-import type { Document } from "flexsearch";
+import {
+  onMounted,
+  ref,
+  useId,
+  watch,
+  type DirectiveBinding,
+  type ObjectDirective,
+} from "vue";
+import type { Document, Encoder } from "flexsearch";
 import { z } from "zod";
 import {
   searchDocumentSchema,
   type SearchDocument,
 } from "#shared/utils/search";
 
-const minimumSearchTermLength = 3;
+const minimumSearchTermLength = 2;
 const resultLimit = 8;
 let indexPromise: Promise<Document<SearchDocument>> | undefined;
+let encoder: Encoder | undefined;
+const highlightName = "search-result-match";
+const highlightRanges = new Map<HTMLElement, Range[]>();
+type SearchHighlightBinding = {
+  term: string;
+  isOpen: boolean;
+  results: SearchDocument[];
+};
+
+const supportsHighlights = () =>
+  typeof Highlight !== "undefined" &&
+  typeof CSS !== "undefined" &&
+  typeof CSS.highlights !== "undefined";
+
+const updateHighlightRegistry = () => {
+  if (!supportsHighlights()) {
+    return;
+  }
+  const highlight = new Highlight(
+    ...Array.from(highlightRanges.values()).flat(),
+  );
+  if (highlight.size) {
+    CSS.highlights.set(highlightName, highlight);
+  } else {
+    CSS.highlights.delete(highlightName);
+  }
+};
+
+const updateHighlights = (
+  element: HTMLElement,
+  binding: DirectiveBinding<SearchHighlightBinding>,
+) => {
+  const ranges: Range[] = [];
+  if (binding.value.isOpen && encoder && supportsHighlights()) {
+    const terms = encoder.encode(binding.value.term);
+    const literalTerms = binding.value.term.match(/[\p{L}\p{N}\p{M}]+/gu) ?? [];
+    const literalExpressions = literalTerms.map(
+      (term) => new RegExp(`^${term}`, "iu"),
+    );
+    for (const target of element.querySelectorAll(
+      ".search-result__title, .search-result__description",
+    )) {
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        for (const word of (node.textContent ?? "").matchAll(
+          /[\p{L}\p{N}\p{M}]+/gu,
+        )) {
+          const literal = literalExpressions
+            .map((expression) => expression.exec(word[0])?.[0])
+            .filter((match): match is string => match !== undefined)
+            .sort((a, b) => b.length - a.length)[0];
+          const encoded = encoder.encode(word[0]);
+          if (
+            literal ||
+            encoded.some((value) =>
+              terms.some((term) => value.startsWith(term)),
+            )
+          ) {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(
+              node,
+              word.index + (literal?.length ?? word[0].length),
+            );
+            ranges.push(range);
+          }
+        }
+        node = walker.nextNode();
+      }
+    }
+  }
+  if (ranges.length) {
+    highlightRanges.set(element, ranges);
+  } else {
+    highlightRanges.delete(element);
+  }
+  updateHighlightRegistry();
+};
+
+const vSearchHighlights: ObjectDirective<HTMLElement, SearchHighlightBinding> =
+  {
+    mounted: updateHighlights,
+    updated: updateHighlights,
+    beforeUnmount: (element) => {
+      highlightRanges.delete(element);
+      updateHighlightRegistry();
+    },
+  };
 
 // Downloads the prerendered /flexsearch.json once and builds the index in the browser.
 const loadIndex = () => {
@@ -43,8 +153,9 @@ const loadIndex = () => {
     $fetch<unknown>("/flexsearch.json"),
     import("flexsearch"),
   ])
-    .then(([response, { Document }]) => {
+    .then(([response, { Document, Encoder }]) => {
       const documents = z.array(searchDocumentSchema).parse(response);
+      encoder = new Encoder();
       const index = new Document<SearchDocument>({
         tokenize: "forward",
         document: {
@@ -84,20 +195,27 @@ const inputId = `site-search-${useId()}`;
 const route = useRoute();
 const searchTerm = ref("");
 const searchResults = ref<SearchDocument[]>([]);
+const searchStatus = ref<"idle" | "loading" | "results" | "empty" | "error">(
+  "idle",
+);
+let searchRequest = 0;
 
 const onSelected = (permalink: string) => {
   emit("selected", searchTerm.value, permalink);
 };
 const updateSearchResults = async () => {
   const term = searchTerm.value;
+  const request = ++searchRequest;
+  searchResults.value = [];
   if (term.length < minimumSearchTermLength) {
-    searchResults.value = [];
+    searchStatus.value = "idle";
     return;
   }
 
+  searchStatus.value = "loading";
   try {
     const index = await loadIndex();
-    if (term !== searchTerm.value) {
+    if (request !== searchRequest) {
       return;
     }
 
@@ -111,12 +229,22 @@ const updateSearchResults = async () => {
         }
         return result.doc;
       });
-    announceResults(
-      `${searchResults.value.length} search ${searchResults.value.length === 1 ? "result" : "results"}.`,
-    );
+    searchStatus.value = searchResults.value.length ? "results" : "empty";
+    if (searchResults.value.length) {
+      announceResults(
+        `${searchResults.value.length} search ${searchResults.value.length === 1 ? "result" : "results"}.`,
+      );
+    }
   } catch (error) {
     console.error(error);
+    if (request === searchRequest) {
+      searchStatus.value = "error";
+    }
   }
+};
+const retrySearch = () => {
+  document.getElementById(inputId)?.focus();
+  void updateSearchResults();
 };
 // Query-only hydration updates must not clear a deep-linked search term.
 watch(
@@ -150,7 +278,21 @@ onMounted(() => {
 
 .search {
   display: grid;
+  align-content: start;
   gap: var(--global-space-fixed-5);
+}
+
+.search--feedback {
+  align-content: stretch;
+  grid-template-rows: auto 1fr;
+
+  .search__feedback {
+    align-self: center;
+  }
+
+  .search__results {
+    display: none;
+  }
 }
 
 .search__form {
@@ -166,7 +308,7 @@ onMounted(() => {
 .search__results {
   display: grid;
   gap: var(--global-space-fixed-5);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 
   overflow-y: auto; // Remove when browser support is good enough.
   overflow-block: auto;

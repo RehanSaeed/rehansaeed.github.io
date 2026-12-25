@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
-import { dirname, isAbsolute } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { contentPublicDir } from "./modules/blog-content/paths";
 import site from "./site.json";
 
@@ -96,6 +96,7 @@ export default defineNuxtConfig({
         "fa-solid:rss",
         "fa-solid:share-alt",
         "fa-solid:user",
+        "feather:alert-circle",
         "feather:arrow-left",
         "feather:arrow-right",
         "feather:moon",
@@ -161,8 +162,9 @@ export default defineNuxtConfig({
   seo: {
     // Search/filter parameters do not create separate indexable blog pages.
     canonicalQueryWhitelist: [],
-    // Body minification changes Shiki's hydrated style text without updating its Content payload.
-    minify: { build: false, runtime: true },
+    // Build minification changes Shiki's hydrated styles; runtime minification
+    // removes descendant combinators before CSS pseudo-classes.
+    minify: false,
   },
 
   robots: {
@@ -401,6 +403,7 @@ export default defineNuxtConfig({
         },
         // Progressive Web App
         { name: "application-name", content: site.name },
+        { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-status-bar-style", content: "default" },
         { name: "apple-mobile-web-app-title", content: site.name },
@@ -408,7 +411,7 @@ export default defineNuxtConfig({
         { name: "msapplication-TileColor", content: "#6b17e8" },
         { name: "msapplication-TileImage", content: `${site.url}/favicon.png` },
         // Referrer
-        { name: "referrer", content: "no-referrer-when-downgrade" },
+        { name: "referrer", content: "strict-origin-when-cross-origin" },
       ],
       link: [
         {
@@ -584,17 +587,6 @@ export default defineNuxtConfig({
         ...(options.generateSW.manifestTransforms ?? []),
       ];
     },
-    "nitro:config": (nitro) => {
-      // Nuxt Scripts beta.16 passes a raw Windows path to Nitro's ESM driver import.
-      const cache = nitro.storage?.["nuxt-scripts-cache"];
-      if (
-        process.platform === "win32" &&
-        typeof cache?.driver === "string" &&
-        isAbsolute(cache.driver)
-      ) {
-        cache.driver = pathToFileURL(cache.driver).href;
-      }
-    },
     // Pages uses the rendered 404, not Nuxt's empty 200/404 SPA shells.
     "nitro:init": (nitro) => {
       nitro.hooks.hook("prerender:generate", (route) => {
@@ -622,12 +614,30 @@ export default defineNuxtConfig({
   },
 
   experimental: {
+    // Inline the full payload on the first render instead of preloading _payload.json, which
+    // Firefox reports as unused. Payloads are still extracted for client-side navigation.
+    payloadExtraction: "client",
     viewTransition: true,
     defaults: {
       nuxtLink: {
         trailingSlash: "append",
       },
     },
+  },
+
+  prerender: {
+    crawlLinks: true,
+    ignore: ["/404-not-found.md", "/404.md", "/200.md"],
+    routes: [
+      "/",
+      "/flexsearch.json",
+      "/rss.xml",
+      "/feed/index.xml",
+      "/atom.xml",
+      "/atom.xml.atom",
+      "/feed.json",
+      notFoundRoute,
+    ],
   },
 
   nitro: {
@@ -649,19 +659,7 @@ export default defineNuxtConfig({
     prerender: {
       concurrency: 4,
       autoSubfolderIndex: true,
-      crawlLinks: true,
       failOnError: true,
-      ignore: ["/404-not-found.md", "/404.md", "/200.md"],
-      routes: [
-        "/",
-        "/flexsearch.json",
-        "/rss.xml",
-        "/feed/index.xml",
-        "/atom.xml",
-        "/atom.xml.atom",
-        "/feed.json",
-        notFoundRoute,
-      ],
     },
   },
 

@@ -244,6 +244,7 @@ const dismissMenus = (event: PointerEvent): void => {
 const onMenuKeydown = (event: KeyboardEvent): void => {
   if (
     event.key === "Escape" &&
+    !event.defaultPrevented &&
     event.target instanceof HTMLElement &&
     controls.value?.contains(event.target) &&
     event.target.closest("details[open]")
@@ -373,13 +374,14 @@ onUnmounted(() => {
   gap: 0;
   background: var(--video-panel);
   border: 0;
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   padding: 5px;
   margin: 0;
   inline-size: max-content;
   min-inline-size: 0;
   max-inline-size: calc(100% - 16px);
-  max-block-size: min(280px, 40cqw, 60vh);
+  max-block-size: min(280px, 40cqw, 60dvb);
   overflow-y: auto;
   position: absolute;
   inset-inline-end: 8px;
@@ -387,11 +389,48 @@ onUnmounted(() => {
   z-index: 2;
 }
 
+@supports (interpolate-size: allow-keywords) and
+  (transition-behavior: allow-discrete) and selector(details::details-content) {
+  .prose-video__disclosure {
+    interpolate-size: allow-keywords;
+  }
+
+  .prose-video__disclosure::details-content {
+    position: absolute;
+    inset-inline-end: 8px;
+    inset-block-end: calc(100% + 12px);
+    z-index: 2;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 16px);
+    block-size: 0;
+    overflow: clip;
+  }
+
+  .prose-video__disclosure[open]::details-content {
+    block-size: auto;
+  }
+
+  .prose-video__menu {
+    position: static;
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .prose-video__disclosure::details-content {
+      transition:
+        block-size var(--global-duration-1) ease,
+        content-visibility var(--global-duration-1) allow-discrete;
+    }
+  }
+}
+
 .prose-video__menu-button {
   color: var(--video-foreground);
   background: transparent;
   border: 0;
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   font: inherit;
   text-align: start;
   padding: 8px 16px;

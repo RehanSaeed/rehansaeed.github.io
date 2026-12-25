@@ -6,6 +6,7 @@
       'card--compact': compact,
       'card--hoverable': hoverable,
       'card--focusable': focusable,
+      'card--ticket': ticket,
     }">
     <slot />
   </component>
@@ -27,6 +28,9 @@ defineProps({
     default: "section",
     type: String,
   },
+  /** Whether to use a ticket-shaped background when supported. */ ticket: {
+    type: Boolean,
+  },
 });
 </script>
 
@@ -37,7 +41,8 @@ defineProps({
   --card-space: var(--global-space-fluid-6);
 
   background-color: var(--global-content-background-color);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-2);
+  corner-shape: squircle;
   box-shadow: var(--global-shadow-1);
   padding: var(--card-space);
   transition: translate var(--global-duration-2) var(--ease-in-out-cubic);
@@ -74,6 +79,7 @@ defineProps({
   z-index: -1;
 
   border-radius: inherit;
+  corner-shape: inherit;
   box-shadow: var(--global-shadow-3);
   opacity: 0;
   transition: opacity var(--global-duration-2) var(--ease-in-out-cubic);
@@ -82,5 +88,72 @@ defineProps({
 .card--hoverable:hover::before,
 .card--focusable:focus-within::before {
   opacity: 1;
+}
+
+.card--ticket {
+  --card-ticket-notch-center: calc(
+    100% - var(
+        --card-ticket-offset,
+        calc(
+          var(--card-space) + var(--global-space-fixed-5) +
+            var(--global-space-fixed-4)
+        )
+      )
+  );
+}
+
+@supports (border-shape: shape(from 0 0, line to 100% 100%, close)) {
+  @media (forced-colors: none) {
+    .card--ticket {
+      --card-ticket-corner: var(--global-border-radius-2);
+      --card-ticket-notch: var(--global-space-fixed-3);
+      --card-ticket-shape: shape(
+        from var(--card-ticket-corner) 0,
+        line to calc(100% - var(--card-ticket-corner)) 0,
+        arc to 100% var(--card-ticket-corner) of var(--card-ticket-corner) cw,
+        vline to
+          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)),
+        arc to 100%
+          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)) of
+          var(--card-ticket-notch) ccw,
+        vline to calc(100% - var(--card-ticket-corner)),
+        arc to calc(100% - var(--card-ticket-corner)) 100% of
+          var(--card-ticket-corner) cw,
+        hline to var(--card-ticket-corner),
+        arc to 0 calc(100% - var(--card-ticket-corner)) of
+          var(--card-ticket-corner) cw,
+        vline to
+          calc(var(--card-ticket-notch-center) + var(--card-ticket-notch)),
+        arc to 0
+          calc(var(--card-ticket-notch-center) - var(--card-ticket-notch)) of
+          var(--card-ticket-notch) ccw,
+        vline to var(--card-ticket-corner),
+        arc to var(--card-ticket-corner) 0 of var(--card-ticket-corner) cw,
+        close
+      );
+
+      position: relative;
+      background: transparent;
+      box-shadow: none;
+      isolation: isolate;
+    }
+
+    .card--ticket::before,
+    .card--ticket::after {
+      border-shape: var(--card-ticket-shape);
+      pointer-events: none;
+    }
+
+    .card--ticket::after {
+      content: "";
+
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+
+      background: var(--global-content-background-color);
+      box-shadow: var(--global-shadow-1);
+    }
+  }
 }
 </style>

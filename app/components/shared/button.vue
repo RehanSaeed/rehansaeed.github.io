@@ -37,6 +37,8 @@ const type = computed(() => (props.submit ? "submit" : "button"));
 </script>
 
 <style lang="scss">
+@use "../../assets/style/abstracts/button-lift";
+
 .button {
   background-color: transparent;
   border: none;
@@ -72,9 +74,12 @@ const type = computed(() => (props.submit ? "submit" : "button"));
 
 .button--primary,
 .button--secondary {
+  @include button-lift.button-lift();
+
   background-color: var(--global-background-color);
   border: var(--global-border-width-1) solid var(--global-border-color);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   box-shadow: var(--global-shadow-1);
   font-size: var(--global-font-size-1);
   padding: var(--global-space-fixed-2) var(--global-space-fixed-4);
@@ -82,11 +87,6 @@ const type = computed(() => (props.submit ? "submit" : "button"));
   &:hover,
   &:focus {
     outline: none;
-    transform: translateY(-2px);
-  }
-
-  &:active {
-    transform: translateY(0);
   }
 
   &:disabled {
@@ -103,6 +103,7 @@ const type = computed(() => (props.submit ? "submit" : "button"));
   z-index: -1;
 
   border-radius: inherit;
+  corner-shape: inherit;
   box-shadow: var(--global-shadow-2);
   opacity: 0;
   transition: opacity var(--global-duration-1) var(--ease-in-out-cubic);

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { load } from "cheerio";
 import sharp, { type Metadata } from "sharp";
 import { parse } from "yaml";
-import type { SchemaGraph } from "./parity/schema.mts";
+import type { ISchemaGraph } from "./parity/schema.mts";
 import type siteConfiguration from "../site.json";
 
 const directory = process.argv[2] ?? "dist";
@@ -117,7 +117,7 @@ for (const url of urls) {
 
     const scripts = $('script[type="application/ld+json"]');
     assert.equal(scripts.length, 1, `${path}: coherent schema graph`);
-    const graph = JSON.parse(scripts.text()) as SchemaGraph;
+    const graph = JSON.parse(scripts.text()) as ISchemaGraph;
     assert.equal(graph["@context"], "https://schema.org");
     const nodes = graph["@graph"];
     const ids = nodes.map((node) => node["@id"]);

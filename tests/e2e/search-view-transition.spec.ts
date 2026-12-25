@@ -18,6 +18,7 @@ type SearchTransitionProbe = {
   starts: number;
   ready: number;
   finished: number;
+  skipped: number;
   errors: string[];
   sourceDialogs: number[];
   destinationDialogs: number[];
@@ -54,6 +55,7 @@ const instrument = (page: Page, unsupported = false) =>
       starts: 0,
       ready: 0,
       finished: 0,
+      skipped: 0,
       errors: [],
       sourceDialogs: [],
       destinationDialogs: [],
@@ -100,6 +102,11 @@ const instrument = (page: Page, unsupported = false) =>
       const transition = start(
         typeof update === "function" ? capture : { ...update, update: capture },
       );
+      const skip = transition.skipTransition.bind(transition);
+      transition.skipTransition = () => {
+        probe.skipped++;
+        skip();
+      };
       void transition.ready.then(
         () => {
           probe.ready++;
@@ -138,6 +145,13 @@ const openResult = async (page: Page) => {
   await expect(
     page.getByRole("button", { name: "Open search", exact: true }),
   ).toBeEnabled();
+  // Keep the destination's video-frame layout without loading its live players.
+  await page.locator("head").evaluate((head) => {
+    const policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'self'";
+    head.append(policy);
+  });
   await page
     .locator(`.post-card__title a[href="${destination}"]`)
     .evaluate((anchor: HTMLAnchorElement) => {
@@ -172,6 +186,7 @@ const openResult = async (page: Page) => {
     probe.starts = 0;
     probe.ready = 0;
     probe.finished = 0;
+    probe.skipped = 0;
     probe.sourceDialogs = [];
     probe.destinationDialogs = [];
     probe.sourceNames = [];
@@ -264,7 +279,7 @@ test.describe("Search result article continuity", () => {
     const link = page.locator(`.search-result__link[href="${destination}"]`);
     await expect(link).toBeVisible();
     await Promise.all([
-      link.click({ noWaitAfter: true }),
+      link.click(),
       (async () => {
         await expect
           .poll(() => page.evaluate(() => window.searchNavigationPending))
@@ -293,7 +308,7 @@ test.describe("Search result article continuity", () => {
   });
 
   for (const activation of ["mouse", "Enter"] as const) {
-    test(`Captures search before closure and the article without a modal using ${activation}`, async ({
+    test(`Closes search and focuses its article using ${activation}`, async ({
       page,
     }) => {
       await instrument(page);
@@ -303,9 +318,22 @@ test.describe("Search result article continuity", () => {
       expect(source).not.toBeNull();
       await activators[activation](link);
       await expectArticle(page);
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const { ready, skipped } = window.searchTransitionProbe;
+            return ready + skipped;
+          }),
+        )
+        .toBe(1);
+      await expect
+        .poll(() => page.evaluate(() => window.searchTransitionProbe.finished))
+        .toBe(1);
       const probe = await page.evaluate(() => window.searchTransitionProbe);
       expect(probe.starts).toBe(1);
-      expect(probe.ready).toBe(1);
+      // Slow captures intentionally skip animation; navigation must still complete.
+      expect(probe.skipped).toBeLessThanOrEqual(1);
+      expect(probe.ready + probe.skipped).toBe(1);
       expect(probe.finished).toBe(1);
       expect(probe.sourceDialogs).toEqual([1]);
       expect(probe.destinationDialogs).toEqual([0]);
@@ -315,17 +343,20 @@ test.describe("Search result article continuity", () => {
       expect(probe.sourceBoxes[0]!.y).toBeCloseTo(source!.y, 0);
       expect(probe.sourceBoxes[0]!.width).toBeCloseTo(source!.width, 0);
       expect(probe.sourceBoxes[0]!.height).toBeCloseTo(source!.height, 0);
-      expect(probe.captures).toEqual([
-        {
-          dialogs: 0,
-          focus: await page
-            .locator("[data-view-transition-heading]")
-            .getAttribute("id"),
-          names: 1,
-          heroAnimations: 1,
-          scrollY: 0,
-        },
-      ]);
+      expect(probe.captures).toHaveLength(probe.ready);
+      const headingId = await page
+        .locator("[data-view-transition-heading]")
+        .getAttribute("id");
+      expect(
+        probe.captures.every(
+          (capture) =>
+            capture.dialogs === 0 &&
+            capture.focus === headingId &&
+            capture.names === 1 &&
+            capture.heroAnimations === 1 &&
+            capture.scrollY === 0,
+        ),
+      ).toBe(true);
 
       await page.keyboard.press("Tab");
       expect(
@@ -423,11 +454,24 @@ test.describe("Search result article continuity", () => {
       .toBe(0);
     await link.click();
     await expectArticle(page);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const { ready, skipped } = window.searchTransitionProbe;
+          return ready + skipped;
+        }),
+      )
+      .toBe(1);
+    await expect
+      .poll(() => page.evaluate(() => window.searchTransitionProbe.finished))
+      .toBe(1);
     const probe = await page.evaluate(() => window.searchTransitionProbe);
+    expect(probe.skipped).toBeLessThanOrEqual(1);
+    expect(probe.ready + probe.skipped).toBe(1);
+    expect(probe.captures).toHaveLength(probe.ready);
     expect(probe.sourceNames).toEqual([0]);
     expect(probe.sourceDialogs).toEqual([1]);
     expect(probe.destinationDialogs).toEqual([0]);
-    expect(probe.ready).toBe(1);
   });
 
   test("An explicit new-tab link leaves search open without a transition", async ({

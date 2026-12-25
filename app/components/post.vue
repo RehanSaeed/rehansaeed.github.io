@@ -20,6 +20,10 @@
         :preload="{ fetchPriority: 'high' }" />
     </header>
 
+    <LazyUTableOfContents
+      v-if="showTableOfContents"
+      :links="post.body.toc?.links ?? []" />
+
     <ContentRenderer
       class="post__content e-content"
       :components="{ figure: ProseFigure }"
@@ -53,13 +57,23 @@ const props = defineProps({
     type: Object as PropType<
       Pick<
         PostsCollectionItem,
-        "body" | "stem" | "extension" | "title" | "tags" | "heroImage"
+        | "body"
+        | "stem"
+        | "extension"
+        | "title"
+        | "tags"
+        | "heroImage"
+        | "tableOfContents"
       >
     >,
     required: true,
   },
 });
 const imageMeta = computed(() => getImageMetadata(props.post.heroImage));
+const showTableOfContents = computed(
+  () =>
+    props.post.tableOfContents && (props.post.body.toc?.links.length ?? 0) > 0,
+);
 </script>
 
 <style lang="scss">
@@ -72,7 +86,8 @@ const imageMeta = computed(() => getImageMetadata(props.post.heroImage));
 }
 
 .post__header {
-  border-radius: var(--global-border-radius) var(--global-border-radius) 0 0;
+  border-radius: var(--global-border-radius-2) var(--global-border-radius-2) 0 0;
+  corner-shape: squircle;
   margin-inline-start: var(--global-space-fluid--6);
   margin-block-start: var(--global-space-fluid--6);
   margin-block-end: var(--global-space-fluid-5);

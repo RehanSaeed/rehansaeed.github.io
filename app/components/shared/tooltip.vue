@@ -313,8 +313,12 @@ const onEscape = (event: KeyboardEvent) => {
   if (event.key !== "Escape") {
     return;
   }
-  event.preventDefault();
-  event.stopPropagation();
+  // Escape on a focused trigger only dismisses its tooltip; the handled event
+  // tells containers such as dialogs not to close. Escape from any other
+  // control dismisses a hover tooltip without being consumed.
+  if (event.target instanceof Node && anchor.value?.contains(event.target)) {
+    event.preventDefault();
+  }
   dismiss();
 };
 
@@ -352,7 +356,8 @@ watch(
   overflow: visible;
   border: var(--global-border-width-2) solid
     var(--tooltip-border-color, var(--global-accent-color));
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   background: var(--tooltip-background, var(--global-background-color));
   color: var(--tooltip-color, var(--global-body-color));
   box-shadow: var(--global-shadow-2);

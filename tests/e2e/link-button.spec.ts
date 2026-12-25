@@ -48,11 +48,17 @@ if (!componentExports.default) {
   throw new Error("Missing link button component");
 }
 const linkButton = componentExports.default;
-const styles = compileString(descriptor.styles[0]!.content).css;
+const styles = compileString(descriptor.styles[0]!.content, {
+  url: pathToFileURL(
+    join(process.cwd(), "app/components/shared/link-button.vue"),
+  ),
+}).css;
 const { descriptor: buttonDescriptor } = parse(
   readFileSync("app/components/shared/button.vue", "utf8"),
 );
-const buttonStyles = compileString(buttonDescriptor.styles[0]!.content).css;
+const buttonStyles = compileString(buttonDescriptor.styles[0]!.content, {
+  url: pathToFileURL(join(process.cwd(), "app/components/shared/button.vue")),
+}).css;
 const propertiesPath = join(process.cwd(), "app/assets/style/_properties.scss");
 const properties = compileString(readFileSync(propertiesPath, "utf8"), {
   url: pathToFileURL(propertiesPath),

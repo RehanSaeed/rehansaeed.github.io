@@ -4,7 +4,15 @@
 
 :root {
   // Border Radius
-  --global-border-radius: 0.3057325rem; // 6px
+  // Rounded fallbacks for controls and larger surfaces, respectively.
+  --global-border-radius-1: 0.3125rem;
+  --global-border-radius-2: 0.875rem;
+
+  @supports (corner-shape: squircle) {
+    // Larger radii compensate for the squircle's less pronounced corners.
+    --global-border-radius-1: 0.625rem;
+    --global-border-radius-2: 1.625rem;
+  }
 
   // Border Width
   --global-border-width-0: 0;
@@ -93,7 +101,7 @@
     "Cascadia Code Variable", "Cascadia Code", "Cascadia Code PL", "Fira Code",
     Consolas, SFMono-Regular, Menlo, Monaco, "Liberation Mono", "Courier New",
     monospace;
-  --font-heading: "Audiowide", sans-serif;
+  --font-heading: "Audiowide", system-ui;
 
   // Fluid Font Size
   --global-font-size-minimum: #{type.$font-size-minimum};

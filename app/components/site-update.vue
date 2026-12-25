@@ -1,8 +1,5 @@
 <template>
-  <section
-    v-if="$pwa?.needRefresh"
-    class="site-update"
-    aria-label="Site update">
+  <section v-if="pwa?.needRefresh" class="site-update" aria-label="Site update">
     <h2 class="site-update__title">Update available</h2>
     <u-tooltip v-slot="{ trigger }" text="Dismiss update notification">
       <u-button
@@ -10,7 +7,7 @@
         class="site-update__close"
         aria-label="Dismiss site update"
         :disabled="updating"
-        @click="$pwa.cancelPrompt()">
+        @click="pwa.cancelPrompt()">
         <u-icon name="feather:x" />
       </u-button>
     </u-tooltip>
@@ -28,7 +25,7 @@
       <u-button
         variant="secondary"
         :disabled="updating"
-        @click="$pwa.cancelPrompt()">
+        @click="pwa.cancelPrompt()">
         Later
       </u-button>
     </div>
@@ -37,17 +34,18 @@
 
 <script setup lang="ts">
 const { $pwa } = useNuxtApp();
+const pwa = typeof window === "undefined" ? undefined : $pwa;
 const updating = ref(false);
 const error = ref("");
 
 const update = async () => {
-  if (!$pwa || updating.value) {
+  if (!pwa || updating.value) {
     return;
   }
   updating.value = true;
   error.value = "";
   try {
-    await $pwa.updateServiceWorker();
+    await pwa.updateServiceWorker();
   } catch (cause) {
     console.error("[site-update] Could not apply the site update.", cause);
     error.value = "The update is not ready. Please try again when online.";
@@ -80,7 +78,8 @@ const update = async () => {
   gap: var(--global-space-fixed-3);
   background: var(--global-content-background-color);
   border: var(--global-border-width-1) solid var(--global-border-color);
-  border-radius: var(--global-border-radius);
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   box-shadow: var(--global-shadow-3);
   color: var(--global-body-color);
   padding: var(--global-space-fixed-5);
