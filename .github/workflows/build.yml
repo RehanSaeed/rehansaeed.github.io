@@ -162,6 +162,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # npm ci can accept a shadowed dependency until a newer compatible release appears.
+      - name: "Verify locked magic-string resolutions"
+        run: npm ls --package-lock-only --all magic-string
       - name: "Cache Public API Snapshots"
         uses: actions/cache/restore@v6.1.0
         with:
