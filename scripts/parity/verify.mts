@@ -3,26 +3,26 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
 import type siteConfiguration from "../../site.json";
-import type { LegacySchema, SchemaGraph } from "./schema.mts";
-import type { ArtifactSnapshots, PageSnapshot } from "./snapshots.mts";
+import type { LegacySchema, ISchemaGraph } from "./schema.mts";
+import type { IArtifactSnapshots, IPageSnapshot } from "./snapshots.mts";
 
 const expectedDir = process.argv[2] ?? "tests/parity/baseline";
 const actualDir = process.argv[3] ?? ".parity/local";
 const load = async <T,>(dir: string, file: string): Promise<T> =>
     JSON.parse(await readFile(join(dir, file), "utf8")) as T;
-const live = await load<Record<string, PageSnapshot<LegacySchema>>>(
+const live = await load<Record<string, IPageSnapshot<LegacySchema>>>(
     expectedDir,
     "pages.json",
 );
-const local = await load<Record<string, PageSnapshot<SchemaGraph>>>(
+const local = await load<Record<string, IPageSnapshot<ISchemaGraph>>>(
     actualDir,
     "pages.json",
 );
-const liveArtifacts = await load<ArtifactSnapshots<LegacySchema>>(
+const liveArtifacts = await load<IArtifactSnapshots<LegacySchema>>(
     expectedDir,
     "artifacts.json",
 );
-const localArtifacts = await load<ArtifactSnapshots<SchemaGraph>>(
+const localArtifacts = await load<IArtifactSnapshots<ISchemaGraph>>(
     actualDir,
     "artifacts.json",
 );
@@ -50,7 +50,7 @@ const site = JSON.parse(
 function verifySchema(
     path: string,
     expected: LegacySchema[],
-    actual: SchemaGraph[],
+    actual: ISchemaGraph[],
 ) {
     if (path === "/404") {
         assert.deepEqual(actual, []);
@@ -159,8 +159,8 @@ for (const file of await readdir("content/posts", { recursive: true })) {
 // Only the explicitly approved migration/SEO changes are applied to the reference.
 function approvedPage(
     path: string,
-    source: PageSnapshot<LegacySchema>,
-    actual: PageSnapshot<SchemaGraph>,
+    source: IPageSnapshot<LegacySchema>,
+    actual: IPageSnapshot<ISchemaGraph>,
 ) {
     const page = structuredClone(source);
     page.lang = "en-GB";

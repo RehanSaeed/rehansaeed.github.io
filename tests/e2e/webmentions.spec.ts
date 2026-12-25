@@ -170,7 +170,7 @@ test("Webmention links are user-generated without changing editorial links", asy
               author,
               published,
               content:
-                '<p>A <strong>formatted reply</strong> with <a href="https://example.com/first">a link</a> and <a href="https://example.com/second" rel="noopener noreferrer sponsored nofollow" target="_blank">another link</a>.</p>',
+                '<p>A <strong>formatted reply</strong> with <a href="https://example.com/first">a link</a> and <a href="https://example.com/second" rel="noopener noreferrer sponsored nofollow" target="_blank">another link</a>.</p><ul><li>A final list item</li></ul>',
             },
           },
           {
@@ -237,6 +237,21 @@ test("Webmention links are user-generated without changing editorial links", asy
   await expect(
     mentions.locator(".webmention-reply__content strong"),
   ).toHaveText("formatted reply");
+  const replyContent = mentions.locator(".webmention-reply__content").first();
+  await expect(replyContent.locator("ul")).toHaveText("A final list item");
+  const bottomSpacing = await replyContent.evaluate((element) => ({
+    supported: CSS.supports("margin-trim", "block-end"),
+    gap:
+      element.getBoundingClientRect().bottom -
+      element.lastElementChild!.getBoundingClientRect().bottom,
+    paragraphMargin: getComputedStyle(
+      element.querySelector(":scope > p:last-of-type")!,
+    ).marginBlockEnd,
+  }));
+  expect(
+    (bottomSpacing.supported && bottomSpacing.gap < 1) ||
+      (!bottomSpacing.supported && bottomSpacing.paragraphMargin === "0px"),
+  ).toBe(true);
   const existing = mentions.locator('a[href="https://example.com/second"]');
   await expect(existing).toHaveAttribute("target", "_blank");
   await expect(existing).toHaveAttribute(

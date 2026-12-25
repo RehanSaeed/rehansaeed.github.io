@@ -333,6 +333,14 @@ export function checkCsp(policies: string[], analyticsId?: string) {
                 `Hosting CSP ${effective} blocks ${address}. Update the Cloudflare response-header policy before deployment.`,
             );
         }
+        const scriptSources =
+            directives.get("script-src") ?? directives.get("default-src");
+        assert(
+            !scriptSources ||
+                scriptSources.includes("'wasm-unsafe-eval'") ||
+                scriptSources.includes("'unsafe-eval'"),
+            "Hosting CSP blocks Nuxt Content's SQLite WebAssembly and can remove article content during hydration. Add 'wasm-unsafe-eval' to the Cloudflare script-src policy before deployment.",
+        );
     }
 }
 

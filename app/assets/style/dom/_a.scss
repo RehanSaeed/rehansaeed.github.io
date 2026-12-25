@@ -2,7 +2,8 @@ a {
   cursor: pointer;
   color: var(--global-link-color);
   text-decoration-color: var(--global-link-color);
-  transition: color var(--global-duration-3) var(--ease-in-out-cubic),
+  transition:
+    color var(--global-duration-3) var(--ease-in-out-cubic),
     opacity var(--global-duration-1) var(--ease-in-out-cubic),
     text-decoration-color var(--global-duration-3) var(--ease-in-out-cubic);
 
@@ -20,11 +21,5 @@ a {
   &:not([href]),
   &[href=""] {
     text-decoration: none;
-  }
-}
-
-@media print {
-  a[href^="http"]:after {
-    content: " (" attr(href) ")";
   }
 }

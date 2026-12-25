@@ -7,7 +7,7 @@ declare module "nitropack" {
     "nuxt-og-image:takumi:nodes": (
       nodes: Node,
       context: OgImageRenderEventContext,
-    ) => Promise<void>;
+    ) => void | Promise<void>;
   }
 }
 

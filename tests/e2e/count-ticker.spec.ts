@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { initAsyncCompiler } from "sass-embedded";
 import { compileScript, parse } from "vue/compiler-sfc";
 import ts from "typescript";
-import type { CounterGrowth } from "../../shared/utils/ticker";
+import type { ICounterGrowth } from "../../shared/utils/ticker";
 
 const now = Date.UTC(2026, 9, 27, 12);
 
@@ -20,8 +20,8 @@ const mountTicker = async (
       downloads: number;
       stars: number;
       growth: {
-        downloads: CounterGrowth;
-        stars: CounterGrowth;
+        downloads: ICounterGrowth;
+        stars: ICounterGrowth;
       };
     };
   } = {},

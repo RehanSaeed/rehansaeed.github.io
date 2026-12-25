@@ -7,6 +7,7 @@
     compact
     hoverable
     focusable
+    ticket
     :class="{ 'post-card--has-poster': post.poster }">
     <div class="post-card__header">
       <NuxtPicture

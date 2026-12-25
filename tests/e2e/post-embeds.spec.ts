@@ -1,5 +1,23 @@
 import { expect, test } from "@playwright/test";
 
+test("Generated YouTube embeds delegate picture-in-picture and fullscreen", async ({
+  page,
+}) => {
+  const source = "https://www.youtube-nocookie.com/embed/PLMOVlZC4eU";
+  await page.route(source, (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>YouTube</title>" }),
+  );
+  await page.goto("/ai-learnings-from-upgrading-my-blog/", {
+    waitUntil: "domcontentloaded",
+  });
+  const embed = page.locator(`iframe[src="${source}"]`);
+  await expect(embed).toHaveAttribute(
+    "allow",
+    "autoplay; encrypted-media; picture-in-picture",
+  );
+  await expect(embed).toHaveAttribute("allowfullscreen", "");
+});
+
 test("Post prose preserves the introductory paragraph and figure layout", async ({
   page,
   baseURL,

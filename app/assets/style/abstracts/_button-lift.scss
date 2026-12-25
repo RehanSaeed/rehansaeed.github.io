@@ -1,0 +1,11 @@
+@mixin button-lift {
+  &:hover,
+  &:focus,
+  &:focus-within {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}

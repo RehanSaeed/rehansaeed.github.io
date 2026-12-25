@@ -2,3 +2,10 @@
   background: var(--global-selection-background-color);
   color: var(--global-selection-body-color);
 }
+
+@media (forced-colors: none) {
+  ::target-text {
+    background: var(--global-alternate-accent-color);
+    color: var(--global-body-color);
+  }
+}

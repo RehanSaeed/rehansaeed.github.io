@@ -5,7 +5,7 @@ import { chromium, expect, type Page } from "@playwright/test";
 import { startPreviewServer } from "../preview-server.mts";
 import { assertNoPageErrors } from "./browser-checks.mts";
 
-interface NuxtRoot extends Element {
+interface INuxtRoot extends Element {
     __vue_app__?: {
         config: {
             globalProperties: {
@@ -86,8 +86,8 @@ try {
     const buildId = (target: Page) =>
         target.evaluate(
             () =>
-                document.querySelector<NuxtRoot>("#__nuxt")?.__vue_app__?.config
-                    .globalProperties.$nuxt.$config.app.buildId,
+                document.querySelector<INuxtRoot>("#__nuxt")?.__vue_app__
+                    ?.config.globalProperties.$nuxt.$config.app.buildId,
         );
     assert.equal(await buildId(page), oldManifest.id);
     await stop?.();
@@ -135,8 +135,8 @@ try {
     try {
         await accepted.waitForFunction(
             (id) =>
-                document.querySelector<NuxtRoot>("#__nuxt")?.__vue_app__?.config
-                    .globalProperties.$nuxt.$config.app.buildId === id,
+                document.querySelector<INuxtRoot>("#__nuxt")?.__vue_app__
+                    ?.config.globalProperties.$nuxt.$config.app.buildId === id,
             newManifest.id,
             { timeout: 60_000 },
         );
@@ -147,7 +147,7 @@ try {
                 const registration =
                     await navigator.serviceWorker.getRegistration();
                 const app =
-                    document.querySelector<NuxtRoot>("#__nuxt")?.__vue_app__
+                    document.querySelector<INuxtRoot>("#__nuxt")?.__vue_app__
                         ?.config.globalProperties.$nuxt;
                 return {
                     buildId: app?.$config.app.buildId,
