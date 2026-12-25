@@ -93,8 +93,10 @@ watch(
 }
 
 .carousel-arrows__shell {
+  --carousel-arrows-background: rgb(0 0 0 / 65%);
+
   border-radius: 50%;
-  background-color: rgb(0 0 0 / 65%);
+  background-color: var(--carousel-arrows-background);
 
   &--unavailable {
     visibility: hidden;
@@ -121,6 +123,12 @@ watch(
 
 [data-theme="dark"] .carousel-arrows {
   --carousel-arrows-hover-color: var(--global-alternate-accent-color);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .carousel-arrows__shell {
+    --carousel-arrows-background: #000;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -872,9 +872,20 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
       document.documentElement.dataset.theme = value;
     }, theme);
     await image.hover();
-    const [picture, button] = await Promise.all([
+    const [picture, button, hoverColor] = await Promise.all([
       image.boundingBox(),
       next.boundingBox(),
+      page.evaluate((theme) => {
+        const probe = document.createElement("span");
+        probe.style.color =
+          theme === "dark"
+            ? "var(--global-alternate-accent-color)"
+            : "var(--global-accent-color)";
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      }, theme),
     ]);
     expect(picture).not.toBeNull();
     expect(button).not.toBeNull();
@@ -904,17 +915,21 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
     await expect(next).toHaveCSS("background-clip", "content-box");
     await next.hover();
     await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(next).not.toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(next).toHaveCSS("color", hoverColor);
   }
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
   await expect(firstDot).not.toHaveAttribute("aria-current");
-  await expect(secondDot.locator("span")).toHaveCSS(
-    "width",
-    await page.evaluate(
-      () => getComputedStyle(document.documentElement).fontSize,
-    ),
+  const rootFontSize = await page.evaluate(() =>
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   );
+  await expect
+    .poll(() =>
+      secondDot
+        .locator("span")
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBeCloseTo(rootFontSize, 1);
   await expect(firstDot.locator("span")).toHaveCSS("width", "10px");
   await expect(firstDot).toHaveCSS("width", "44px");
   await expect(firstDot).toHaveCSS("height", "44px");
@@ -931,6 +946,33 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
   await track.focus();
   await track.press("Tab");
   await expect(next).toBeFocused();
+});
+
+test("Carousel arrows use opaque black with reduced transparency", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- Reduced transparency emulation requires Chromium's DevTools protocol.
+  test.skip(browserName !== "chromium");
+
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  });
+  await page.goto("/cheat-sheet/#carousel", { waitUntil: "domcontentloaded" });
+  const gallery = page
+    .getByRole("region", { name: "Image gallery" })
+    .filter({ has: page.locator("figure") });
+  const shell = gallery.locator(".carousel-arrows__shell").last();
+  await gallery.locator("img").first().hover();
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme;
+    }, theme);
+    await expect(shell).toHaveCSS("opacity", "1");
+    await expect(shell).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  }
 });
 
 test.describe("Touch gesture tracking", () => {
