@@ -8,6 +8,7 @@
     <u-dialogue
       title="Share"
       :is-open="isDialogueOpen"
+      :opener="opener"
       @close="onClose"
       class="share-dialogue">
       <div class="share-dialogue__links">
@@ -37,12 +38,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type PropType } from "vue";
+import { computed, ref, shallowRef, type PropType } from "vue";
 
 defineOptions({ name: "u-share-button" });
 const metadata = useAppConfig().site;
 const route = useRoute();
 const isDialogueOpen = ref(false);
+const opener = shallowRef<HTMLElement | null>(null);
 const isSupported = useSupported(() => import.meta.client && !!navigator.share);
 const props = defineProps({
   /** Title displayed for this content. */ title: {
@@ -108,7 +110,9 @@ const share = async () => {
 const onClose = () => {
   isDialogueOpen.value = false;
 };
-const onClick = () => {
+const onClick = (event: MouseEvent) => {
+  opener.value =
+    event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
   if (isSupported.value) {
     void share();
   } else {

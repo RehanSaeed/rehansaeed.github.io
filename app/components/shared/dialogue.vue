@@ -1,14 +1,18 @@
 <template>
   <Transition
     name="dialog"
-    :css="isOpen || animateClose"
+    :css="useCssTransitions()"
     @enter="open"
+    @before-leave="prepareLeave"
     @after-leave="hide">
     <dialog
       ref="dialog"
-      v-show="isOpen"
+      v-show="isDialogVisible()"
       class="dialog"
-      :class="{ 'dialog--fullscreen': fullscreen }"
+      :class="{
+        'dialog--fullscreen': fullscreen,
+        'dialog--instant-close': !animateClose,
+      }"
       :aria-labelledby="titleId"
       @cancel.prevent="close"
       @close="onNativeClose">
@@ -39,12 +43,26 @@
 </template>
 
 <script setup lang="ts">
-import { useEventListener } from "@vueuse/core";
-import { useId, useTemplateRef } from "vue";
+import { useEventListener, usePreferredReducedMotion } from "@vueuse/core";
+import {
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  useTemplateRef,
+  watch,
+  type PropType,
+} from "vue";
 
 defineOptions({ name: "u-dialogue" });
 const emit = defineEmits<{ close: [] }>();
 const titleId = useId();
+const dialogElement = useTemplateRef<HTMLDialogElement>("dialog");
+const supportsNativeTransitions = ref(false);
+const preferredMotion = usePreferredReducedMotion();
+const originClass = `dialog--origin-${titleId}`;
+let originSheet: CSSStyleSheet | undefined;
+let closing: CSSTransition | undefined;
 const props = defineProps({
   /** Whether closing waits for the dialog's leave animation. */ animateClose: {
     default: true,
@@ -58,19 +76,157 @@ const props = defineProps({
     default: false,
     type: Boolean,
   },
+  /** Button that opened the dialog, if one is available. */ opener: {
+    default: null,
+    type: Object as PropType<HTMLElement | null>,
+  },
   /** Title displayed for this content. */ title: {
     required: true,
     type: String,
   },
 });
 
+const useCssTransitions = () =>
+  !supportsNativeTransitions.value && (props.isOpen || props.animateClose);
+
+const isDialogVisible = () => supportsNativeTransitions.value || props.isOpen;
+
+const isTransformTransition = (
+  animation: Animation,
+): animation is CSSTransition =>
+  animation instanceof CSSTransition &&
+  animation.transitionProperty === "transform";
+
+const setOrigin = (dialog: HTMLDialogElement) => {
+  const button = props.opener?.isConnected
+    ? props.opener.getBoundingClientRect()
+    : undefined;
+  const target = dialog.getBoundingClientRect();
+  if (
+    !originSheet ||
+    !button?.width ||
+    !button.height ||
+    !target.width ||
+    !target.height ||
+    preferredMotion.value !== "no-preference"
+  ) {
+    return false;
+  }
+
+  const x = button.left + button.width / 2 - target.left - target.width / 2;
+  const y = button.top + button.height / 2 - target.top - target.height / 2;
+  const scaleX = Math.min(1, button.width / target.width);
+  const scaleY = Math.min(1, button.height / target.height);
+  originSheet.replaceSync(
+    `.${CSS.escape(originClass)} { --dialog-origin: translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY}); }`,
+  );
+  return true;
+};
+const focusAutofocus = (dialog: HTMLDialogElement) => {
+  requestAnimationFrame(() => {
+    if (dialog.open) {
+      dialog
+        .querySelector<HTMLElement>("[autofocus]")
+        ?.focus({ preventScroll: true });
+    }
+  });
+};
+const show = (dialog: HTMLDialogElement) => {
+  dialog.classList.remove("dialog--exiting", "dialog--from-opener");
+  const prepare =
+    preferredMotion.value === "no-preference" && props.opener?.isConnected;
+  if (prepare) {
+    originSheet?.replaceSync("");
+    dialog.classList.add(
+      "dialog--preparing",
+      "dialog--from-opener",
+      originClass,
+    );
+  }
+  dialog.showModal();
+  if (prepare) {
+    if (setOrigin(dialog)) {
+      // Establish the collapsed state before enabling the CSS transition.
+      void getComputedStyle(dialog).getPropertyValue("transform");
+    } else {
+      dialog.classList.remove("dialog--from-opener");
+    }
+    dialog.classList.remove("dialog--preparing");
+  }
+  focusAutofocus(dialog);
+};
+const prepareOriginForExit = (dialog: HTMLDialogElement) => {
+  if (
+    !props.animateClose ||
+    preferredMotion.value !== "no-preference" ||
+    !dialog.classList.contains("dialog--from-opener") ||
+    !props.opener?.isConnected
+  ) {
+    return false;
+  }
+
+  dialog.getAnimations().find(isTransformTransition)?.finish();
+  return setOrigin(dialog);
+};
+const hideToOpener = (dialog: HTMLDialogElement) => {
+  if (!prepareOriginForExit(dialog)) {
+    dialog.close();
+    return;
+  }
+  dialog.classList.add("dialog--exiting");
+  closing = dialog.getAnimations().find(isTransformTransition);
+  if (!closing) {
+    dialog.close();
+    return;
+  }
+
+  const transition = closing;
+  const finishClose = () => {
+    if (closing === transition) {
+      closing = undefined;
+      if (!props.isOpen && dialog.open) {
+        dialog.close();
+      }
+    }
+  };
+  void transition.finished.then(finishClose, finishClose);
+};
+const prepareLeave = (dialog: Element) => {
+  if (
+    !supportsNativeTransitions.value &&
+    dialog instanceof HTMLDialogElement &&
+    !prepareOriginForExit(dialog)
+  ) {
+    dialog.classList.remove("dialog--from-opener");
+  }
+};
+const syncDialog = () => {
+  const dialog = dialogElement.value;
+  if (!supportsNativeTransitions.value || !dialog) {
+    return;
+  }
+
+  if (props.isOpen && !dialog.open) {
+    show(dialog);
+  } else if (props.isOpen && closing) {
+    closing = undefined;
+    dialog.classList.remove("dialog--exiting");
+    focusAutofocus(dialog);
+  } else if (!props.isOpen && dialog.open) {
+    hideToOpener(dialog);
+  }
+};
 const open = (dialog: Element) => {
-  if (dialog instanceof HTMLDialogElement) {
-    dialog.showModal();
+  if (
+    !supportsNativeTransitions.value &&
+    dialog instanceof HTMLDialogElement &&
+    !dialog.open
+  ) {
+    show(dialog);
   }
 };
 const hide = (dialog: Element) => {
-  if (dialog instanceof HTMLDialogElement) {
+  if (dialog instanceof HTMLDialogElement && dialog.open) {
     dialog.close();
   }
 };
@@ -93,24 +249,64 @@ const onEscape = (event: KeyboardEvent) => {
   event.preventDefault();
   close();
 };
-useEventListener(
-  useTemplateRef<HTMLDialogElement>("dialog"),
-  "keydown",
-  onEscape,
-);
+useEventListener(dialogElement, "keydown", onEscape);
 const close = () => {
   if (props.isOpen) {
     emit("close");
   }
 };
+
+onMounted(() => {
+  supportsNativeTransitions.value =
+    CSS.supports("transition-behavior", "allow-discrete") &&
+    CSS.supports("overlay", "auto");
+  if (
+    Reflect.has(globalThis, "CSSStyleSheet") &&
+    Reflect.has(CSSStyleSheet.prototype, "replaceSync") &&
+    Reflect.has(document, "adoptedStyleSheets")
+  ) {
+    // Keep measured values in a per-dialog stylesheet, not an inline style.
+    originSheet = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, originSheet];
+  }
+});
+watch([supportsNativeTransitions, () => props.isOpen], syncDialog, {
+  flush: "post",
+});
+watch(preferredMotion, (motion) => {
+  if (motion === "reduce") {
+    closing = undefined;
+    if (!props.isOpen && dialogElement.value?.open) {
+      dialogElement.value.close();
+    }
+  }
+});
+onBeforeUnmount(() => {
+  if (originSheet) {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+      (sheet) => sheet !== originSheet,
+    );
+  }
+});
 </script>
 
 <style lang="scss">
 .dialog {
+  --dialog-enter-offset: clamp(
+    var(--global-space-fixed-6),
+    8dvb,
+    var(--global-space-fixed-7)
+  );
+  --dialog-opener-enter-transition:
+    transform calc(var(--global-duration-2) * 1.75) var(--ease-out-quart),
+    opacity calc(var(--global-duration-2) * 0.525) var(--ease-out-quart);
+  --dialog-opener-exit-transition:
+    transform var(--global-duration-2) var(--ease-in-quart),
+    opacity calc(var(--global-duration-2) * 0.3) var(--ease-in-quart)
+      calc(var(--global-duration-2) * 0.7);
   --title-bar-height: 0.5rem;
 
   background: var(--global-content-background-color);
-  border: var(--global-border-width-2) solid var(--global-border-color);
   border: none;
   border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
@@ -137,16 +333,19 @@ const close = () => {
 }
 
 .dialog--fullscreen {
-  border: none;
-  border-radius: var(--global-border-radius-2);
-  corner-shape: squircle;
   inline-size: 90vw;
   block-size: 90dvb;
 }
 
 .dialog::backdrop {
   background: hsl(0 0% 0% / 0.2);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(var(--global-shadow-1-blur));
+}
+
+@media (forced-colors: active) {
+  .dialog {
+    border: var(--global-border-width-2) solid CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -156,7 +355,7 @@ const close = () => {
       translate var(--global-duration-2) var(--ease-out-cubic);
 
     &::backdrop {
-      transition: opacity var(--global-duration-2) ease-out;
+      transition: opacity var(--global-duration-2) var(--ease-out-cubic);
     }
   }
 
@@ -166,17 +365,125 @@ const close = () => {
       translate var(--global-duration-1) var(--ease-in-cubic);
 
     &::backdrop {
-      transition: opacity var(--global-duration-1) ease-out;
+      transition: opacity var(--global-duration-1) var(--ease-out-cubic);
     }
   }
 
   .dialog-enter-from,
   .dialog-leave-to {
     opacity: 0;
-    translate: 0 clamp(3rem, 8vh, 6rem);
+    translate: 0 var(--dialog-enter-offset);
 
     &::backdrop {
       opacity: 0;
+    }
+  }
+
+  .dialog--from-opener.dialog-enter-from {
+    translate: 0 0;
+  }
+
+  .dialog--from-opener.dialog-enter-active {
+    transition: var(--dialog-opener-enter-transition);
+  }
+
+  .dialog--from-opener.dialog-leave-active {
+    transition: var(--dialog-opener-exit-transition);
+  }
+
+  .dialog--preparing.dialog--from-opener,
+  .dialog--from-opener.dialog-enter-from,
+  .dialog--from-opener.dialog-leave-to {
+    transform: var(--dialog-origin);
+    translate: 0 0;
+  }
+
+  .dialog--preparing.dialog--from-opener {
+    opacity: 0;
+    transition: none;
+  }
+}
+
+@supports (transition-behavior: allow-discrete) and (overlay: auto) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog {
+      opacity: 0;
+      translate: 0 var(--dialog-enter-offset);
+      transition:
+        opacity var(--global-duration-1) var(--ease-in-cubic),
+        translate var(--global-duration-1) var(--ease-in-cubic),
+        display var(--global-duration-1) allow-discrete,
+        overlay var(--global-duration-1) allow-discrete;
+    }
+
+    .dialog[open] {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity var(--global-duration-2) var(--ease-out-cubic),
+        translate var(--global-duration-2) var(--ease-out-cubic),
+        display var(--global-duration-2) allow-discrete,
+        overlay var(--global-duration-2) allow-discrete;
+    }
+
+    .dialog::backdrop {
+      opacity: 0;
+      transition: opacity var(--global-duration-1) var(--ease-out-cubic);
+    }
+
+    .dialog[open]::backdrop {
+      opacity: 1;
+      transition-duration: var(--global-duration-2);
+    }
+
+    .dialog--instant-close,
+    .dialog--instant-close::backdrop {
+      transition: none;
+    }
+
+    .dialog--from-opener[open] {
+      transform: none;
+      translate: 0 0;
+      transition: var(--dialog-opener-enter-transition);
+    }
+
+    .dialog--preparing.dialog--from-opener[open],
+    .dialog--exiting.dialog--from-opener[open] {
+      opacity: 0;
+      transform: var(--dialog-origin);
+    }
+
+    .dialog--preparing.dialog--from-opener[open] {
+      transition: none;
+    }
+
+    .dialog--exiting.dialog--from-opener[open] {
+      transition: var(--dialog-opener-exit-transition);
+    }
+
+    .dialog--exiting.dialog--from-opener[open]::backdrop {
+      opacity: 0;
+      transition-duration: var(--global-duration-2);
+    }
+
+    .dialog--exiting.dialog--from-opener:not([open]),
+    .dialog--exiting.dialog--from-opener:not([open])::backdrop {
+      transition: none;
+    }
+
+    @starting-style {
+      .dialog[open] {
+        opacity: 0;
+        translate: 0 var(--dialog-enter-offset);
+      }
+
+      .dialog[open]::backdrop {
+        opacity: 0;
+      }
+
+      .dialog--from-opener[open] {
+        translate: 0 0;
+      }
     }
   }
 }

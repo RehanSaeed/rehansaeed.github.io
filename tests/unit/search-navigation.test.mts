@@ -25,7 +25,9 @@ const createHarness = () => {
     };
     const context = {
         defineOptions: () => {},
+        HTMLElement: class {},
         ref: (value: unknown) => ({ value }),
+        shallowRef: (value: unknown) => ({ value }),
         computed: (value: () => unknown) => ({ value: value() }),
         useRoute: () => route,
         useRouter: () => ({
