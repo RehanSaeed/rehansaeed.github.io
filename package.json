@@ -75,7 +75,7 @@
     "lint-staged": "17.7.1",
     "marked": "18.4.4",
     "mdast-util-from-markdown": "2.1.0",
-    "nuxt-link-checker": "6.0.5",
+    "nuxt-link-checker": "6.1.0",
     "prettier": "3.10.3",
     "sass-embedded": "1.108.2",
     "sharp": "0.35.6",
