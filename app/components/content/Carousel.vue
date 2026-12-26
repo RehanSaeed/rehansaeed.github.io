@@ -1,28 +1,25 @@
 <template>
   <section
     class="carousel post__overflow-content"
-    :class="{ 'carousel--interactive': isInteractive }"
+    :class="{
+      'carousel--interactive': isInteractive,
+      'carousel--view-timeline': useViewTimeline,
+    }"
     aria-label="Image gallery">
     <div class="carousel__viewport">
       <ol
         :id="trackId"
         ref="track"
         class="carousel__track"
-        :class="{ 'carousel__track--dragging': isDragging }"
+        :class="{
+          'carousel__track--pointer-scrolling': isPointerScrolling,
+          'carousel__track--dragging': isDragging,
+        }"
         aria-label="Gallery images"
         tabindex="0"
         @scroll.passive="schedulePosition">
         <slot />
       </ol>
-      <u-carousel-arrows
-        v-if="isInteractive"
-        class="carousel__arrows"
-        :count="count"
-        :current-index="currentIndex"
-        :controls="trackId"
-        :dragging="isDragging"
-        @select="navigateToImage"
-        @focus-track="focusTrack" />
     </div>
     <u-carousel-pagination
       v-if="isInteractive"
@@ -41,15 +38,8 @@
 </template>
 
 <script setup lang="ts">
-import { useMediaQuery, usePreferredReducedMotion } from "@vueuse/core";
-import {
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  useId,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { usePreferredReducedMotion } from "@vueuse/core";
+import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from "vue";
 
 const props = defineProps<{
   /** Number of consecutive image slides in this article gallery. */
@@ -58,16 +48,16 @@ const props = defineProps<{
 const trackId = `image-gallery-${useId()}`;
 const track = useTemplateRef<HTMLOListElement>("track");
 const preferredMotion = usePreferredReducedMotion();
-const forcedColors = useMediaQuery("(forced-colors: active)");
 const currentIndex = ref(0);
 const isInteractive = ref(false);
+const isPointerScrolling = ref(false);
 const isDragging = ref(false);
+const useViewTimeline = ref(false);
 let frame = 0;
 let settleFrame = 0;
 let previousStep = 0;
 let navigationTarget: number | undefined;
 let resizeObserver: ResizeObserver | undefined;
-let animations: Animation[] = [];
 let drag: { id: number; x: number; y: number; left: number } | undefined;
 let suppressClick = false;
 
@@ -94,10 +84,6 @@ const updatePosition = () => {
     0,
     Math.min(props.count - 1, Math.round(position)),
   );
-  // Scrub paused animations, not a transition triggered by the nearest slide.
-  for (const animation of animations) {
-    animation.currentTime = position * 1000;
-  }
 };
 
 const schedulePosition = () => {
@@ -107,45 +93,6 @@ const schedulePosition = () => {
       updatePosition();
     });
   }
-};
-
-const configureMotion = () => {
-  for (const animation of animations) {
-    animation.cancel();
-  }
-  animations = [];
-  if (preferredMotion.value !== "reduce" && !forcedColors.value) {
-    animations = Array.from(
-      track.value?.querySelectorAll<HTMLElement>(".prose-image") ?? [],
-      (image, index) => {
-        const positions = [0, index - 1, index, index + 1, props.count - 1];
-        const keyframes = [...new Set(positions)]
-          .filter((position) => position >= 0 && position < props.count)
-          .sort((left, right) => left - right)
-          .map((position) => {
-            const distance = position - index;
-            const amount = Math.min(1, Math.abs(distance));
-            // Account for every shrunken slide between this image and the centre.
-            const translation =
-              9 *
-              (distance +
-                Math.sign(distance) * Math.max(0, Math.abs(distance) - 1));
-            return {
-              offset: position / (props.count - 1),
-              opacity: 1 - amount * 0.55,
-              transform: `translateX(${translation}%) scale(${1 - amount * 0.18})`,
-            };
-          });
-        const animation = image.animate(keyframes, {
-          duration: (props.count - 1) * 1000,
-          fill: "both",
-        });
-        animation.pause();
-        return animation;
-      },
-    );
-  }
-  updatePosition();
 };
 
 const navigateToImage = (requestedIndex: number, instant = false) => {
@@ -173,15 +120,15 @@ const settlePosition = () => {
   if (!drag && !settleFrame) {
     updatePosition();
     navigateToImage(navigationTarget ?? currentIndex.value);
+    // Restoring native snapping earlier jumps to a slide during pointerup.
+    if (navigationTarget === undefined || preferredMotion.value === "reduce") {
+      isPointerScrolling.value = false;
+    }
   }
 };
 
 const interruptNavigation = () => {
   navigationTarget = undefined;
-};
-
-const focusTrack = () => {
-  track.value?.focus({ preventScroll: true });
 };
 
 const onKeydown = (event: KeyboardEvent) => {
@@ -242,6 +189,7 @@ const startDrag = (event: PointerEvent) => {
       y: event.clientY,
       left: track.value.scrollLeft,
     };
+    isPointerScrolling.value = true;
   }
 };
 
@@ -320,13 +268,12 @@ const pointerHandlers = [
   ["lostpointercapture", finishDrag],
 ] as const;
 
-watch([preferredMotion, forcedColors], () => {
-  if (isInteractive.value) {
-    configureMotion();
-  }
-});
-
 onMounted(() => {
+  useViewTimeline.value =
+    CSS.supports("animation-timeline", "view(x)") &&
+    CSS.supports("width", "calc(1px * sibling-count())") &&
+    CSS.supports("opacity", "abs(-1)") &&
+    "registerProperty" in CSS;
   for (const [event, handler] of pointerHandlers) {
     track.value?.addEventListener(event, handler);
   }
@@ -338,7 +285,7 @@ onMounted(() => {
   track.value?.addEventListener("wheel", interruptNavigation, {
     passive: true,
   });
-  configureMotion();
+  updatePosition();
   resizeObserver = new ResizeObserver(() => {
     if (!drag) {
       navigateToImage(navigationTarget ?? currentIndex.value, true);
@@ -355,9 +302,6 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(frame);
   cancelAnimationFrame(settleFrame);
   resizeObserver?.disconnect();
-  for (const animation of animations) {
-    animation.cancel();
-  }
   for (const [event, handler] of pointerHandlers) {
     track.value?.removeEventListener(event, handler);
   }
@@ -380,6 +324,10 @@ onBeforeUnmount(() => {
 
 .carousel__viewport {
   --carousel-slide-size: calc(100cqi + (2 * var(--global-space-fluid-6)));
+  --carousel-arrow-inset: max(
+    var(--global-space-fixed-3),
+    calc((100% - var(--carousel-slide-size)) / 2 + var(--global-space-fixed-3))
+  );
 
   position: relative;
   isolation: isolate;
@@ -417,14 +365,12 @@ onBeforeUnmount(() => {
   cursor: grab;
 }
 
-// Native snapping can settle a scripted pointer move before the gesture ends.
 .carousel--interactive .carousel__track {
   scroll-snap-type: none;
   touch-action: pan-y pinch-zoom;
 }
 
 .carousel__track--dragging {
-  scroll-snap-type: none;
   user-select: none;
 
   .prose-image__image {
@@ -463,16 +409,6 @@ onBeforeUnmount(() => {
   margin-inline: 0;
 }
 
-.carousel__arrows {
-  position: absolute;
-  inset-block: var(--global-space-fixed-2);
-  inset-inline: max(
-    var(--global-space-fixed-3),
-    calc((100% - var(--carousel-slide-size)) / 2 + var(--global-space-fixed-3))
-  );
-  z-index: 20;
-}
-
 .carousel .carousel__pagination {
   padding-inline: var(--global-space-fixed-3);
 }
@@ -481,15 +417,116 @@ onBeforeUnmount(() => {
   @include visually-hidden.visually-hidden();
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .carousel:hover,
-  .carousel:focus-within {
-    --carousel-arrows-opacity: 1;
-    --carousel-arrows-pointer-events: auto;
+@property --carousel-view-distance {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .carousel--view-timeline .carousel__slide {
+    --carousel-view-amount: min(1, abs(var(--carousel-view-distance)));
+    --carousel-view-direction: clamp(-1, var(--carousel-view-distance), 1);
+    --prose-image-opacity: calc(1 - var(--carousel-view-amount) * 0.55);
+    --prose-image-transform: translateX(
+        calc(
+          9% *
+            (
+              var(--carousel-view-distance) + var(--carousel-view-direction) *
+                max(0, abs(var(--carousel-view-distance)) - 1)
+            )
+        )
+      )
+      scale(calc(1 - var(--carousel-view-amount) * 0.18));
+
+    // Cover the whole gallery, including distant slides whose translations
+    // keep the gaps between scaled images constant.
+    animation: carousel-view-distance 1ms linear both;
+    animation-timeline: view(
+      x
+        calc(
+          (100% + var(--carousel-slide-size)) / 2 - sibling-count() *
+            (var(--carousel-slide-size) + var(--global-space-fixed-3))
+        )
+    );
+  }
+}
+
+@keyframes carousel-view-distance {
+  from {
+    --carousel-view-distance: calc(-1 * sibling-count());
+  }
+  to {
+    --carousel-view-distance: sibling-count();
+  }
+}
+
+@supports selector(::scroll-button(inline-end)) {
+  .carousel--interactive
+    .carousel__track:not(.carousel__track--pointer-scrolling) {
+    scroll-snap-type: x mandatory;
   }
 
-  .carousel:focus-within {
-    --carousel-arrows-opacity-duration: 0s;
+  .carousel--interactive .carousel__track::scroll-button(*) {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 1;
+    translate: 0 -50%;
+    inline-size: max(2.75rem, 44px);
+    block-size: max(2.75rem, 44px);
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 65%);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(inline-start) {
+    inset-inline-start: var(--carousel-arrow-inset);
+    content: "\2190" / "Previous image";
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(inline-end) {
+    inset-inline-end: var(--carousel-arrow-inset);
+    content: "\2192" / "Next image";
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(*):hover {
+    background: #fff;
+    color: #000;
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
+    outline: 2px solid var(--global-accent-color);
+  }
+
+  .carousel--interactive .carousel__track::scroll-button(*):disabled,
+  .carousel--interactive .carousel__track--pointer-scrolling::scroll-button(*) {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .carousel--interactive .carousel__track::scroll-button(*) {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .carousel:is(:hover, :focus-within) .carousel__track::scroll-button(*),
+    .carousel__track::scroll-button(*):focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .carousel--interactive .carousel__track::scroll-button(*) {
+      border: 1px solid ButtonText;
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
 
