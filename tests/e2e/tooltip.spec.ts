@@ -1,5 +1,192 @@
 import { expect, test } from "./fixtures";
 
+test("CSS anchored tooltips align their arrows with their triggers", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const search = page.getByRole("button", { name: "Open search", exact: true });
+  await expect(search).toBeEnabled();
+  await search.evaluate((element) => {
+    element.style.position = "fixed";
+    element.style.left = "200px";
+    element.style.top = "300px";
+  });
+  await search.focus();
+  const tooltip = page.getByRole("tooltip", { name: "Search", exact: true });
+  await expect(tooltip).toBeVisible();
+  await expect(search).toHaveAccessibleDescription("Search");
+  await expect(tooltip).toHaveAttribute("data-placement", "left");
+  const anchorBounds = await search.boundingBox();
+  const tooltipBounds = await tooltip.boundingBox();
+  const arrowBounds = await tooltip.locator(".tooltip__arrow").boundingBox();
+  expect(
+    Math.abs(
+      arrowBounds!.y +
+        arrowBounds!.height / 2 -
+        (anchorBounds!.y + anchorBounds!.height / 2),
+    ),
+  ).toBeLessThan(2);
+  expect(
+    Math.abs(
+      arrowBounds!.x +
+        arrowBounds!.width / 2 -
+        (tooltipBounds!.x + tooltipBounds!.width),
+    ),
+  ).toBeLessThan(4);
+  await search.evaluate((element) => {
+    element.style.scale = "2";
+  });
+  await expect
+    .poll(async () => {
+      const target = await search.boundingBox();
+      const bounds = await tooltip.boundingBox();
+      return !!target && !!bounds && target.x - (bounds.x + bounds.width) >= 11;
+    })
+    .toBe(true);
+  await search.evaluate((element) => {
+    element.style.scale = "";
+    element.style.top = "-8px";
+  });
+  await expect
+    .poll(async () => {
+      const bounds = await tooltip.boundingBox();
+      return !!bounds && bounds.y >= 8;
+    })
+    .toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+  await expect(search).not.toHaveAttribute("aria-describedby");
+});
+
+test("CSS anchored dialog tooltips remain in the top layer", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("button", { name: "Open search", exact: true });
+  await expect(search).toBeEnabled();
+  await search.click();
+  const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+  const close = dialog.getByRole("button", { name: "Close Search" });
+  await close.evaluate((element) => {
+    element.parentElement!.style.overflow = "hidden";
+  });
+  await close.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  const tooltip = page.getByRole("tooltip", { name: "Close Search" });
+  await expect(tooltip).toBeVisible();
+  await expect(close).toHaveAccessibleDescription("Close Search");
+  expect(
+    await tooltip.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return (
+        element.matches(":popover-open") &&
+        element.contains(
+          document.elementFromPoint(
+            bounds.x + bounds.width / 2,
+            bounds.y + bounds.height / 2,
+          ),
+        )
+      );
+    }),
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(tooltip).toBeVisible();
+  await close.evaluate((element) => {
+    element.style.transform = "translateY(100px)";
+  });
+  await expect(tooltip).toBeHidden();
+  await expect(close).not.toHaveAttribute("aria-describedby");
+  await expect(dialog).toBeVisible();
+});
+
+test("CSS anchored tooltips remain attached to their own triggers", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto("/");
+  const search = page.getByRole("button", { name: "Open search", exact: true });
+  const theme = page.getByRole("button", { name: "Toggle dark/light" });
+  await expect(search).toBeEnabled();
+  await expect(theme).toBeEnabled();
+  for (const [trigger, top] of [
+    [search, "200px"],
+    [theme, "500px"],
+  ] as const) {
+    await trigger.evaluate((element, position) => {
+      element.style.position = "fixed";
+      element.style.left = "400px";
+      element.style.top = position;
+      element.style.zIndex = "1";
+    }, top);
+  }
+  await search.focus();
+  const searchTooltip = page.getByRole("tooltip", {
+    name: "Search",
+    exact: true,
+  });
+  await expect(searchTooltip).toBeVisible();
+  await theme.hover();
+  const themeTooltip = page.getByRole("tooltip", {
+    name: /Enable (?:light|dark) theme/,
+  });
+  await expect(themeTooltip).toBeVisible();
+  for (const [trigger, tooltip] of [
+    [search, searchTooltip],
+    [theme, themeTooltip],
+  ] as const) {
+    const target = await trigger.boundingBox();
+    const bubble = await tooltip.boundingBox();
+    expect(bubble!.x + bubble!.width).toBeLessThan(target!.x);
+    expect(
+      Math.abs(
+        bubble!.y + bubble!.height / 2 - (target!.y + target!.height / 2),
+      ),
+    ).toBeLessThan(2);
+  }
+});
+
+test("CSS anchored tooltips remain visible at increased scale in forced colours", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 450 });
+  await page.emulateMedia({ colorScheme: "dark", forcedColors: "active" });
+  await page.goto("/");
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "2";
+  });
+  const search = page.getByRole("button", { name: "Open search", exact: true });
+  await expect(search).toBeEnabled();
+  await search.focus();
+  const tooltip = page.getByRole("tooltip", { name: "Search", exact: true });
+  await expect(tooltip).toBeVisible();
+  await expect(search).toHaveAccessibleDescription("Search");
+  const presentation = await tooltip.evaluate((element) => {
+    const bounds = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      left: bounds.left,
+      top: bounds.top,
+      right: bounds.right,
+      bottom: bounds.bottom,
+      border: style.borderTopColor,
+      background: style.backgroundColor,
+    };
+  });
+  expect(presentation.left).toBeGreaterThanOrEqual(0);
+  expect(presentation.top).toBeGreaterThanOrEqual(0);
+  expect(presentation.right).toBeLessThanOrEqual(640);
+  expect(presentation.bottom).toBeLessThanOrEqual(450);
+  expect(presentation.border).not.toBe(presentation.background);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`Tooltips use the page background and accent border in ${colorScheme}`, async ({
     page,

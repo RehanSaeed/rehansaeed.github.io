@@ -27,6 +27,26 @@ const openVideo = async (page: Page, baseURL: string | undefined) => {
   return { video, player };
 };
 
+test("Seek tooltips follow the pointer", async ({ page, baseURL }) => {
+  const { player } = await openVideo(page, baseURL);
+  const progress = player.locator(".prose-video__progress");
+  const bounds = await progress.boundingBox();
+  const tooltip = page.getByRole("tooltip", { name: /^\d+:\d{2}$/ });
+  for (const fraction of [0.25, 0.75]) {
+    const x = Math.round(bounds!.x + bounds!.width * fraction);
+    await page.mouse.move(x, bounds!.y + bounds!.height / 2);
+    await expect(tooltip).toBeVisible();
+    await expect
+      .poll(async () => {
+        const preview = await tooltip.boundingBox();
+        return preview
+          ? Math.abs(preview.x + preview.width / 2 - x)
+          : Number.POSITIVE_INFINITY;
+      })
+      .toBeLessThan(1);
+  }
+});
+
 test("Video disclosure animates its content when motion is enabled and supported", async ({
   page,
   baseURL,

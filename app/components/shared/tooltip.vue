@@ -6,10 +6,12 @@
       :id="id"
       ref="bubble"
       class="tooltip"
+      :class="{ 'tooltip--pointer': pointerAnchored }"
       role="tooltip"
       popover="manual"
       :data-placement="side"
-      :data-positioned="isPositioned"
+      :data-preferred-placement="placement"
+      :data-positioned="positioned"
       @pointerenter="onBubbleEnter"
       @pointerleave="onBubbleLeave">
       {{ text }}
@@ -19,18 +21,6 @@
 </template>
 
 <script setup lang="ts">
-import {
-  arrow,
-  autoUpdate,
-  flip,
-  getOverflowAncestors,
-  hide,
-  limitShift,
-  offset,
-  shift,
-  useFloating,
-} from "@floating-ui/vue";
-
 type Placement = "top" | "right" | "bottom" | "left";
 
 const hoverOpenDelayMs = 300;
@@ -61,70 +51,9 @@ const open = ref(false);
 const teleportTarget = shallowRef<HTMLElement | string>("body");
 const anchor = shallowRef<HTMLElement | null>(null);
 const pointerAnchored = ref(false);
+const positioned = ref(false);
+const side = ref<Placement>(props.placement);
 let pointerPosition = { x: 0, y: 0 };
-const floatingAnchor = computed(() => {
-  const element = anchor.value;
-  return props.followPointer && pointerAnchored.value && element
-    ? {
-        contextElement: element,
-        getBoundingClientRect: () =>
-          new DOMRect(pointerPosition.x, pointerPosition.y, 0, 0),
-      }
-    : element;
-});
-const {
-  floatingStyles,
-  placement: side,
-  middlewareData,
-  isPositioned,
-} = useFloating(floatingAnchor, bubble, {
-  open,
-  placement: computed(() => props.placement),
-  strategy: "fixed",
-  middleware: [
-    offset(12),
-    shift({ padding: 8, limiter: limitShift() }),
-    flip({ padding: 8, fallbackAxisSideDirection: "start" }),
-    arrow({ element: arrowElement, padding: 8 }),
-    hide(({ elements }) => {
-      const reference =
-        elements.reference instanceof Element
-          ? elements.reference
-          : elements.reference.contextElement;
-      if (!(reference instanceof Element)) {
-        return {};
-      }
-      const topLayer = reference.closest(":modal, :popover-open");
-      // Top-layer ancestors escape page clipping, but their inner scrollers do not.
-      return topLayer
-        ? {
-            boundary: getOverflowAncestors(reference).filter(
-              (ancestor): ancestor is Element =>
-                ancestor instanceof Element && topLayer.contains(ancestor),
-            ),
-          }
-        : {};
-    }),
-  ],
-  whileElementsMounted(reference, floating, update) {
-    // Keep the top layer inside a modal's non-inert subtree.
-    floating.showPopover();
-    return autoUpdate(reference, floating, update, { animationFrame: true });
-  },
-});
-watchEffect(() => {
-  if (bubble.value) {
-    Object.assign(bubble.value.style, floatingStyles.value);
-  }
-  if (!arrowElement.value) {
-    return;
-  }
-  const coordinates = middlewareData.value.arrow;
-  arrowElement.value.style.left =
-    coordinates?.x == null ? "" : `${coordinates.x}px`;
-  arrowElement.value.style.top =
-    coordinates?.y == null ? "" : `${coordinates.y}px`;
-});
 let hovered = false;
 let focused = false;
 let bubbleHovered = false;
@@ -157,6 +86,133 @@ const dismiss = () => {
   clearTimer();
   open.value = false;
 };
+
+watch(
+  [bubble, anchor],
+  ([element, reference], _previous, onCleanup) => {
+    if (!element || !reference) {
+      return;
+    }
+
+    positioned.value = false;
+    element.showPopover({ source: reference });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry && !entry.isIntersecting) {
+        dismiss();
+      }
+    });
+    observer.observe(reference);
+    let frame = 0;
+    let shiftX = 0;
+    let shiftY = 0;
+    const update = () => {
+      const arrow = arrowElement.value;
+      if (!arrow) {
+        return;
+      }
+      const target = reference.getBoundingClientRect();
+      if (pointerAnchored.value && (shiftX || shiftY)) {
+        element.style.translate = "";
+        shiftX = 0;
+        shiftY = 0;
+      } else if (!pointerAnchored.value) {
+        element.style.left = "";
+        element.style.top = "";
+      }
+      let bounds = element.getBoundingClientRect();
+      if (pointerAnchored.value) {
+        const left = Math.max(
+          8,
+          Math.min(
+            pointerPosition.x - bounds.width / 2,
+            innerWidth - bounds.width - 8,
+          ),
+        );
+        const above = pointerPosition.y - bounds.height - 12 >= 8;
+        const top = above
+          ? pointerPosition.y - bounds.height - 12
+          : pointerPosition.y + 12;
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        side.value = above ? "top" : "bottom";
+        bounds = element.getBoundingClientRect();
+      } else {
+        const left = bounds.left - shiftX;
+        const right = bounds.right - shiftX;
+        const top = bounds.top - shiftY;
+        const bottom = bounds.bottom - shiftY;
+        let x = Math.max(8 - left, Math.min(0, innerWidth - 8 - right));
+        let y = Math.max(8 - top, Math.min(0, innerHeight - 8 - bottom));
+        const spaces = {
+          top: target.top - bottom,
+          bottom: top - target.bottom,
+          left: target.left - right,
+          right: left - target.right,
+        };
+        const closestSide = (
+          Object.keys(spaces) as (keyof typeof spaces)[]
+        ).reduce((best, candidate) =>
+          spaces[candidate] > spaces[best] ? candidate : best,
+        );
+        if (closestSide === "top") {
+          y = Math.max(8 - top, Math.min(y, target.top - 12 - bottom));
+        } else if (closestSide === "bottom") {
+          y = Math.min(
+            innerHeight - 8 - bottom,
+            Math.max(y, target.bottom + 12 - top),
+          );
+        } else if (closestSide === "left") {
+          x = Math.max(8 - left, Math.min(x, target.left - 12 - right));
+        } else {
+          x = Math.min(
+            innerWidth - 8 - right,
+            Math.max(x, target.right + 12 - left),
+          );
+        }
+        if (x !== shiftX || y !== shiftY) {
+          shiftX = x;
+          shiftY = y;
+          element.style.translate = `${x}px ${y}px`;
+          bounds = element.getBoundingClientRect();
+        }
+        side.value =
+          bounds.bottom <= target.top
+            ? "top"
+            : bounds.top >= target.bottom
+              ? "bottom"
+              : bounds.right <= target.left
+                ? "left"
+                : "right";
+      }
+      const horizontal = side.value === "top" || side.value === "bottom";
+      const center = pointerAnchored.value
+        ? pointerPosition.x
+        : horizontal
+          ? target.left + target.width / 2
+          : target.top + target.height / 2;
+      const start = horizontal ? bounds.left : bounds.top;
+      const length = horizontal ? bounds.width : bounds.height;
+      const border = horizontal ? element.clientLeft : element.clientTop;
+      const coordinate = Math.max(
+        8,
+        Math.min(center - start - border - 5, length - 18),
+      );
+      arrow.style.left = horizontal ? `${coordinate}px` : "";
+      arrow.style.top = horizontal ? "" : `${coordinate}px`;
+      positioned.value =
+        pointerAnchored.value || CSS.supports("position-area", "top");
+      frame = requestAnimationFrame(update);
+    };
+    frame = requestAnimationFrame(update);
+    onCleanup(() => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      element.style.translate = "";
+      positioned.value = false;
+    });
+  },
+  { flush: "post" },
+);
 
 const scheduleShow = (delay = 0) => {
   clearTimer();
@@ -304,25 +360,62 @@ watch(open, (visible) => {
     bubbleHovered = false;
   }
 });
-
-watch(
-  () => middlewareData.value.hide?.referenceHidden,
-  (hidden) => {
-    if (hidden) {
-      dismiss();
-    }
-  },
-);
 </script>
 
 <style lang="scss">
+@position-try --tooltip-top-start {
+  position-area: top;
+  justify-self: start;
+}
+
+@position-try --tooltip-top-end {
+  position-area: top;
+  justify-self: end;
+}
+
+@position-try --tooltip-bottom-start {
+  position-area: bottom;
+  justify-self: start;
+}
+
+@position-try --tooltip-bottom-end {
+  position-area: bottom;
+  justify-self: end;
+}
+
+@position-try --tooltip-left-start {
+  position-area: left;
+  align-self: start;
+}
+
+@position-try --tooltip-left-end {
+  position-area: left;
+  align-self: end;
+}
+
+@position-try --tooltip-right-start {
+  position-area: right;
+  align-self: start;
+}
+
+@position-try --tooltip-right-end {
+  position-area: right;
+  align-self: end;
+}
+
 .tooltip {
   position: fixed;
   inset: auto;
-  margin: 0;
+  margin: var(--global-space-fixed-3);
+  position-area: top;
+  position-try-fallbacks:
+    bottom, --tooltip-bottom-start, --tooltip-bottom-end, left,
+    --tooltip-left-start, --tooltip-left-end, right, --tooltip-right-start,
+    --tooltip-right-end, --tooltip-top-start, --tooltip-top-end;
   padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
+  box-sizing: border-box;
   inline-size: max-content;
-  max-inline-size: min(22rem, calc(100vw - 16px));
+  max-inline-size: min(22rem, calc(100vw - 2 * var(--global-space-fixed-3)));
   max-block-size: calc(100vh - 16px);
   overflow: visible;
   border: var(--global-border-width-2) solid
@@ -371,6 +464,34 @@ watch(
   &[data-placement="right"] .tooltip__arrow {
     left: -7px;
     transform: rotate(135deg);
+  }
+  &[data-preferred-placement="bottom"] {
+    position-area: bottom;
+    position-try-fallbacks:
+      top, --tooltip-top-start, --tooltip-top-end, left, --tooltip-left-start,
+      --tooltip-left-end, right, --tooltip-right-start, --tooltip-right-end,
+      --tooltip-bottom-start, --tooltip-bottom-end;
+  }
+
+  &[data-preferred-placement="left"] {
+    position-area: left;
+    position-try-fallbacks:
+      right, --tooltip-right-start, --tooltip-right-end, top,
+      --tooltip-top-start, --tooltip-top-end, bottom, --tooltip-bottom-start,
+      --tooltip-bottom-end, --tooltip-left-start, --tooltip-left-end;
+  }
+
+  &[data-preferred-placement="right"] {
+    position-area: right;
+    position-try-fallbacks:
+      left, --tooltip-left-start, --tooltip-left-end, top, --tooltip-top-start,
+      --tooltip-top-end, bottom, --tooltip-bottom-start, --tooltip-bottom-end,
+      --tooltip-right-start, --tooltip-right-end;
+  }
+
+  &.tooltip--pointer {
+    position-area: normal;
+    margin: 0;
   }
 }
 
