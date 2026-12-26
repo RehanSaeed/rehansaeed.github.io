@@ -39,7 +39,7 @@
     "date-fns": "4.4.0",
     "feed": "6.0.0",
     "flexsearch": "0.8.212",
-    "katex": "0.19.1",
+    "katex": "0.19.2",
     "maplibre-gl": "6.23.1",
     "mermaid": "12.4.1",
     "nuxt": "4.7.1",
