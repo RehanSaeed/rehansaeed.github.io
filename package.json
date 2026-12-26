@@ -81,7 +81,7 @@
     "sharp": "0.35.6",
     "typescript": "6.0.3",
     "unist-util-visit": "5.2.0",
-    "vue-tsc": "3.3.14",
+    "vue-tsc": "3.4.5",
     "yaml": "2.9.1"
   },
   "scripts": {
