@@ -498,18 +498,7 @@ watch(controlsHidden, positionCaptions);
 
 <style lang="scss">
 .prose-video {
-  --video-foreground: #fff;
-  --video-panel: rgb(0 0 0 / 65%);
-  --video-accent: var(--global-accent-color);
-  --video-hover-foreground: var(--global-accent-color);
   --video-control-gap: 8px;
-  --button-icon-color: var(--video-foreground);
-  --button-icon-hover-color: var(--video-hover-foreground);
-  --button-icon-hover-background: var(--video-foreground);
-  --button-icon-active-color: var(--video-foreground);
-  --button-icon-active-background: var(--video-hover-foreground);
-  --button-icon-disabled-color: rgb(255 255 255 / 65%);
-  --button-icon-disabled-background: rgb(255 255 255 / 15%);
 
   display: block;
   inline-size: var(--content-video-inline-size, 100%);
@@ -547,14 +536,10 @@ watch(controlsHidden, positionCaptions);
   }
 }
 
-[data-theme="dark"] .prose-video {
-  --video-hover-foreground: var(--global-alternate-accent-color);
-}
-
 .prose-video__status {
-  color: var(--video-foreground);
-  background: var(--video-panel);
-  border-radius: var(--global-border-radius-1);
+  color: var(--global-title-color);
+  background: var(--global-translucent-background-color);
+  border-radius: var(--global-border-radius-2);
   corner-shape: squircle;
   padding: 12px;
   font-size: 0.875rem;
@@ -565,7 +550,7 @@ watch(controlsHidden, positionCaptions);
   inset-inline-start: 12px;
 
   .prose-video__status-link {
-    color: var(--video-accent);
+    color: var(--global-accent-color);
   }
 }
 

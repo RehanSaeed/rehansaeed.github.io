@@ -3,6 +3,43 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const videoLabel =
   "ThreeUI demonstration of interactive Three.js components and landing pages";
 
+const setVideoTheme = async (page: Page, theme: string) => {
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", /^(light|dark)$/);
+  if ((await html.getAttribute("data-theme")) !== theme) {
+    await page.getByRole("button", { name: "Toggle dark/light" }).click();
+  }
+  await expect(html).toHaveAttribute("data-theme", theme);
+  return page.evaluate(() => {
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    const resolveColor = (color: string) => {
+      probe.style.color = color;
+      return getComputedStyle(probe).color;
+    };
+    const opaquePanel = resolveColor("var(--global-background-color)");
+    const translucentPanel = resolveColor(
+      "color-mix(in srgb, var(--global-background-color) 90%, transparent)",
+    );
+    const colors = {
+      accent: resolveColor("var(--global-accent-color)"),
+      border: resolveColor("var(--global-border-color)"),
+      disabledBackground: resolveColor("var(--global-disabled-color)"),
+      disabledForeground: resolveColor("var(--global-body-color)"),
+      foreground: resolveColor("var(--global-title-color)"),
+      hoverBackground: resolveColor("var(--global-content-background-color)"),
+      opaquePanel,
+      translucentPanel,
+      panelBackground: matchMedia("(prefers-reduced-transparency: reduce)")
+        .matches
+        ? opaquePanel
+        : translucentPanel,
+    };
+    probe.remove();
+    return colors;
+  });
+};
+
 const openVideo = async (page: Page, baseURL: string | undefined) => {
   await page.route(
     (url) => url.origin !== new URL(baseURL!).origin,
@@ -250,6 +287,116 @@ const addCaptionTrack = async (video: Locator) => {
   });
 };
 
+test("Themed video panels become opaque with reduced transparency and respect forced colours", async ({
+  page,
+  baseURL,
+  browserName,
+}) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- Only Chromium can emulate this media feature through CDP.
+  test.skip(
+    browserName !== "chromium",
+    "Media feature emulation requires CDP.",
+  );
+  const cdp = await page.context().newCDPSession(page);
+  const setMedia = async (transparency: string, forcedColors = "none") => {
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-reduced-transparency", value: transparency },
+        { name: "forced-colors", value: forcedColors },
+      ],
+    });
+  };
+  await setMedia("no-preference");
+  const { video, player } = await openVideo(page, baseURL);
+  const light = await setVideoTheme(page, "light");
+  await addCaptionTrack(video);
+  const playback = player.locator(".prose-video__playback");
+  const utilities = player.locator(".prose-video__utilities");
+  const seekTrack = player.locator(".prose-video__progress");
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  const captions = player.getByRole("button", { name: /^Captions:/ });
+  const speedMenu = player.getByRole("group", {
+    name: "Playback speed options",
+  });
+  const captionMenu = player.getByRole("group", { name: "Caption language" });
+
+  await speed.click();
+  for (const surface of [playback, utilities, speedMenu]) {
+    await expect(surface).toHaveCSS("background-color", light.translucentPanel);
+    await expect(surface).toHaveCSS("color", light.foreground);
+  }
+  await expect(seekTrack).toHaveCSS("background-color", light.translucentPanel);
+  await setMedia("reduce");
+  expect(
+    await page.evaluate(
+      () => matchMedia("(prefers-reduced-transparency: reduce)").matches,
+    ),
+  ).toBe(true);
+  for (const surface of [playback, utilities, speedMenu]) {
+    await expect(surface).toHaveCSS("background-color", light.opaquePanel);
+    await expect(surface).toHaveCSS("color", light.foreground);
+  }
+  await captions.focus();
+  await page.keyboard.press("Enter");
+  await expect(captionMenu).toBeVisible();
+  await expect(captionMenu).toHaveCSS("background-color", light.opaquePanel);
+  await page.keyboard.press("Escape");
+  await expect(captions).toBeFocused();
+  await expect(captions).toHaveCSS("outline-style", "solid");
+
+  await video.evaluate((element) => {
+    if (!(element instanceof HTMLVideoElement)) {
+      throw new TypeError("Expected video.");
+    }
+    element.play = () =>
+      Promise.reject(new DOMException("Denied", "NotAllowedError"));
+  });
+  await player.getByRole("button", { name: "Play video", exact: true }).click();
+  const status = page
+    .getByRole("status")
+    .filter({ hasText: "Playback could not start" });
+  await expect(status).toBeVisible();
+  await expect(status).toHaveCSS("background-color", light.opaquePanel);
+  await expect(status).toHaveCSS("color", light.foreground);
+
+  const dark = await setVideoTheme(page, "dark");
+  await expect(playback).toHaveCSS("background-color", dark.opaquePanel);
+  await expect(seekTrack).toHaveCSS("background-color", dark.opaquePanel);
+  await expect(status).toHaveCSS("background-color", dark.opaquePanel);
+  await expect(status).toHaveCSS("color", dark.foreground);
+  await setMedia("no-preference");
+  await expect(playback).toHaveCSS("background-color", dark.translucentPanel);
+  await expect(status).toHaveCSS("background-color", dark.translucentPanel);
+
+  await setMedia("reduce", "active");
+  await speed.focus();
+  await page.keyboard.press("Enter");
+  const systemColors = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.color = "CanvasText";
+    probe.style.backgroundColor = "Canvas";
+    document.body.append(probe);
+    const style = getComputedStyle(probe);
+    const colors = { color: style.color, background: style.backgroundColor };
+    probe.remove();
+    return colors;
+  });
+  for (const surface of [playback, utilities, speedMenu, status]) {
+    await expect(surface).toHaveCSS(
+      "background-color",
+      systemColors.background,
+    );
+    await expect(surface).toHaveCSS("color", systemColors.color);
+  }
+  await expect(seekTrack).toHaveCSS(
+    "background-color",
+    systemColors.background,
+  );
+  await expect(speedMenu).toBeVisible();
+  await expect(speed).toHaveCSS("outline-style", "solid");
+  await cdp.detach();
+});
+
 test("Caption controls appear only for real text tracks and toggle their showing state", async ({
   page,
   baseURL,
@@ -434,6 +581,7 @@ test("Playback speed popup supports slider, step buttons and quick presets", asy
   baseURL,
 }) => {
   const { video, player } = await openVideo(page, baseURL);
+  const colors = await setVideoTheme(page, "light");
   await player.getByRole("button", { name: /^Playback speed:/ }).click();
   const options = player.getByRole("group", { name: "Playback speed options" });
   const rate = options.getByLabel("Current playback speed");
@@ -475,20 +623,20 @@ test("Playback speed popup supports slider, step buttons and quick presets", asy
   await expect(rate).toHaveText("3.00×");
   await expect(increase).toBeDisabled();
   await expect(increase).toBeVisible();
-  await expect(increase).toHaveCSS("color", "rgba(255, 255, 255, 0.65)");
+  await expect(increase).toHaveCSS("color", colors.disabledForeground);
   await expect(increase).toHaveCSS(
     "background-color",
-    "rgba(255, 255, 255, 0.15)",
+    colors.disabledBackground,
   );
   await expect(increase).toHaveCSS("opacity", "1");
   await page.keyboard.press("Home");
   await expect(rate).toHaveText("0.50×");
   await expect(decrease).toBeDisabled();
   await expect(decrease).toBeVisible();
-  await expect(decrease).toHaveCSS("color", "rgba(255, 255, 255, 0.65)");
+  await expect(decrease).toHaveCSS("color", colors.disabledForeground);
   await expect(decrease).toHaveCSS(
     "background-color",
-    "rgba(255, 255, 255, 0.15)",
+    colors.disabledBackground,
   );
   await expect(decrease).toHaveCSS("opacity", "1");
   await page.keyboard.press("ArrowRight");
@@ -791,9 +939,10 @@ test("Full-width controls remain contained with large touch targets in both them
     };
   };
   for (const theme of ["light", "dark"]) {
-    await page.evaluate((theme) => {
-      document.documentElement.dataset.theme = theme;
-    }, theme);
+    const colors = await setVideoTheme(page, theme);
+    await expect(
+      player.getByRole("slider", { name: "Video position" }),
+    ).toHaveCSS("accent-color", colors.accent);
     for (const width of [1280, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await video.scrollIntoViewIfNeeded();
@@ -825,12 +974,6 @@ test("Full-width controls remain contained with large touch targets in both them
           element.querySelectorAll("button, summary"),
         ).filter((button) => button.getBoundingClientRect().height > 0);
         return {
-          accent: getComputedStyle(element)
-            .getPropertyValue("--video-accent")
-            .trim(),
-          themeAccent: getComputedStyle(document.documentElement)
-            .getPropertyValue("--global-accent-color")
-            .trim(),
           left: bounds.left,
           right: bounds.right,
           overflow: element.scrollWidth > element.clientWidth,
@@ -916,7 +1059,6 @@ test("Full-width controls remain contained with large touch targets in both them
         };
       });
       expect(layout.left).toBeGreaterThanOrEqual(0);
-      expect(layout.accent).toBe(layout.themeAccent);
       expect(layout.right).toBeLessThanOrEqual(width);
       expect(layout.overflow).toBe(false);
       expect(layout.targets).toBe(true);
@@ -963,15 +1105,15 @@ test("Full-width controls remain contained with large touch targets in both them
       expect(layout.overlayBackground).toBe("rgba(0, 0, 0, 0)");
       expect(layout.overlayImage).toBe("none");
       expect(layout.groupBackgrounds).toEqual([
-        "rgba(0, 0, 0, 0.65)",
-        "rgba(0, 0, 0, 0.65)",
+        colors.panelBackground,
+        colors.panelBackground,
       ]);
       const captions = player.getByRole("button", { name: /^Captions:/ });
       await captions.click();
-      await expect(captions).toHaveCSS("color", "rgb(107, 23, 232)");
+      await expect(captions).toHaveCSS("color", colors.accent);
       await expect(captions).toHaveCSS(
         "background-color",
-        "rgb(255, 255, 255)",
+        colors.hoverBackground,
       );
       const languages = player.getByRole("group", { name: "Caption language" });
       await expect(languages).toBeVisible();
@@ -980,10 +1122,10 @@ test("Full-width controls remain contained with large touch targets in both them
         exact: true,
       });
       await captionsOff.hover();
-      await expect(captionsOff).toHaveCSS("color", "rgb(107, 23, 232)");
+      await expect(captionsOff).toHaveCSS("color", colors.accent);
       await expect(captionsOff).toHaveCSS(
         "background-color",
-        "rgb(255, 255, 255)",
+        colors.hoverBackground,
       );
       const menu = await languages.evaluate(readMenuLayout);
       expect(menu.trackGap).toBeCloseTo(8, 3);
@@ -1029,10 +1171,10 @@ test("Full-width controls remain contained with large touch targets in both them
       }
       const fasterPreset = presets.filter({ hasText: "2.5" });
       await fasterPreset.hover();
-      await expect(fasterPreset).toHaveCSS("color", "rgb(107, 23, 232)");
+      await expect(fasterPreset).toHaveCSS("color", colors.accent);
       await expect(fasterPreset).toHaveCSS(
         "background-color",
-        "rgb(255, 255, 255)",
+        colors.hoverBackground,
       );
       await page.keyboard.press("Escape");
       await expect(speeds).toBeHidden();
@@ -1041,12 +1183,12 @@ test("Full-width controls remain contained with large touch targets in both them
         exact: true,
       });
       await page.mouse.move(0, 0);
-      await expect(play).toHaveCSS("color", "rgb(255, 255, 255)");
+      await expect(play).toHaveCSS("color", colors.foreground);
       await expect(play).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await play.hover();
       await expect(play).toHaveCSS("border-radius", "50%");
-      await expect(play).toHaveCSS("color", "rgb(107, 23, 232)");
-      await expect(play).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      await expect(play).toHaveCSS("color", colors.accent);
+      await expect(play).toHaveCSS("background-color", colors.hoverBackground);
       const hoverContrast = await play.evaluate((element) => {
         const luminance = (colour: string) => {
           const channels = colour
@@ -1077,12 +1219,9 @@ test("Full-width controls remain contained with large touch targets in both them
       await page.keyboard.press("Tab");
       await page.keyboard.press("Shift+Tab");
       await expect(play).toBeFocused();
-      await expect(play).toHaveCSS("color", "rgb(107, 23, 232)");
-      await expect(play).toHaveCSS("background-color", "rgb(255, 255, 255)");
-      await expect(play).toHaveCSS(
-        "outline-color",
-        theme === "dark" ? "rgb(204, 189, 255)" : "rgb(107, 23, 232)",
-      );
+      await expect(play).toHaveCSS("color", colors.accent);
+      await expect(play).toHaveCSS("background-color", colors.hoverBackground);
+      await expect(play).toHaveCSS("outline-color", colors.accent);
       await expect(play).toHaveCSS("outline-offset", "3px");
       await page.keyboard.press("Tab");
     }
@@ -1097,26 +1236,95 @@ test("Full-width controls remain contained with large touch targets in both them
   await expect(play).toHaveCSS("outline-style", "solid");
 });
 
+test("Video controls use squircle panels, buttons and sliders", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { player } = await openVideo(page, baseURL);
+  await player.getByRole("button", { name: /^Playback speed:/ }).click();
+  await expect(
+    player.getByRole("group", { name: "Playback speed options" }),
+  ).toBeVisible();
+  const shapes = await player.evaluate((element) => {
+    const probe = document.createElement("div");
+    probe.style.setProperty("corner-shape", "squircle");
+    probe.style.borderRadius = "var(--global-border-radius-2)";
+    element.append(probe);
+    const expected = {
+      shape: getComputedStyle(probe).getPropertyValue("corner-shape"),
+      radius: getComputedStyle(probe).borderTopLeftRadius,
+    };
+    probe.remove();
+    const read = (selector: string, pseudo?: string) => {
+      const style = getComputedStyle(
+        element.closest(".prose-video")!.querySelector(selector)!,
+        pseudo,
+      );
+      return {
+        shape: style.getPropertyValue("corner-shape"),
+        radius: style.borderTopLeftRadius,
+      };
+    };
+    const thumb = CSS.supports("selector(::-webkit-slider-thumb)")
+      ? "::-webkit-slider-thumb"
+      : "::-moz-range-thumb";
+    return {
+      expected,
+      panels: [
+        read(".prose-video__playback"),
+        read(".prose-video__utilities"),
+        read(".prose-video__menu--speed"),
+      ],
+      rounded: [
+        read(".prose-video__button.button--icon"),
+        read(".prose-video__speed-preset"),
+        read(".prose-video__speed-step"),
+        read(".prose-video__progress"),
+      ],
+      sliders: [
+        getComputedStyle(element.querySelector(".prose-video__volume input")!)
+          .appearance,
+        getComputedStyle(
+          element.querySelector(".prose-video__speed-label input")!,
+        ).appearance,
+      ],
+      thumbs: [
+        read(".prose-video__volume input", thumb),
+        read(".prose-video__speed-label input", thumb),
+        read(".prose-video__seek-input", thumb),
+      ],
+    };
+  });
+  for (const panel of shapes.panels) {
+    expect(panel).toEqual(shapes.expected);
+  }
+  for (const control of [...shapes.rounded, ...shapes.thumbs]) {
+    expect(control.shape).toBe(shapes.expected.shape);
+  }
+  expect(shapes.sliders).toEqual(["none", "none"]);
+});
+
 test("Playback speed flyout matches toolbar typography and control sizing", async ({
   page,
   baseURL,
 }) => {
   const { player } = await openVideo(page, baseURL);
-  await player.getByRole("button", { name: /^Playback speed:/ }).click();
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
   const stepButtons = player.locator(".prose-video__speed-adjust button");
+  const presetButtons = player.locator(".prose-video__speed-presets button");
   await page.addStyleTag({
     content: ".button { background-color: transparent; }",
   });
-  for (const stepButton of await stepButtons.all()) {
-    await expect(stepButton).toHaveCSS(
-      "background-color",
-      "rgba(255, 255, 255, 0.15)",
-    );
-  }
   for (const theme of ["light", "dark"]) {
-    await page.evaluate((theme) => {
-      document.documentElement.dataset.theme = theme;
-    }, theme);
+    const colors = await setVideoTheme(page, theme);
+    await speed.click();
+    for (const button of [
+      ...(await stepButtons.all()),
+      ...(await presetButtons.all()),
+    ]) {
+      await expect(button).toHaveCSS("background-color", colors.border);
+    }
     for (const width of [1280, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const typography = await player.evaluate((element) => {
@@ -1141,9 +1349,7 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
       expect(typography.rateFont).toBe(typography.timeFont);
       expect(typography.titleSize / typography.rootSize).toBeCloseTo(0.75, 2);
       expect(typography.rateSize / typography.rootSize).toBeCloseTo(0.875, 2);
-      for (const button of await player
-        .locator(".prose-video__speed-presets button")
-        .all()) {
+      for (const button of await presetButtons.all()) {
         const bounds = await button.boundingBox();
         expect(bounds!.width).toBeCloseTo(44, 3);
         expect(bounds!.height).toBeCloseTo(44, 3);
@@ -1161,10 +1367,10 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
         await expect(stepButton).toHaveCSS("background-clip", "content-box");
         await stepButton.hover();
         await expect(stepButton).toHaveCSS("background-clip", "content-box");
-        await expect(stepButton).toHaveCSS("color", "rgb(107, 23, 232)");
+        await expect(stepButton).toHaveCSS("color", colors.accent);
         await expect(stepButton).toHaveCSS(
           "background-color",
-          "rgb(255, 255, 255)",
+          colors.hoverBackground,
         );
         await stepButton.focus();
         await page.keyboard.press("Tab");
@@ -1173,8 +1379,10 @@ test("Playback speed flyout matches toolbar typography and control sizing", asyn
         await expect(stepButton).toHaveCSS("outline-offset", "3px");
       }
     }
+    await page.keyboard.press("Escape");
   }
   await page.emulateMedia({ forcedColors: "active" });
+  await speed.click();
   const increase = player.getByRole("button", {
     name: "Increase playback speed",
     exact: true,
@@ -1193,15 +1401,13 @@ for (const theme of ["light", "dark"]) {
     baseURL,
   }) => {
     const { player } = await openVideo(page, baseURL);
-    await page.evaluate((theme) => {
-      document.documentElement.dataset.theme = theme;
-    }, theme);
+    const colors = await setVideoTheme(page, theme);
     const mute = player.locator(".prose-video__playback .button--icon").nth(1);
     const initialMuted = await mute.getAttribute("aria-pressed");
     await mute.hover();
     await page.mouse.down();
-    await expect(mute).toHaveCSS("background-color", "rgb(107, 23, 232)");
-    await expect(mute).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(mute).toHaveCSS("background-color", colors.accent);
+    await expect(mute).toHaveCSS("color", colors.opaquePanel);
     await expect(mute).toHaveCSS("background-clip", "content-box");
     await expect(mute).toHaveCSS("width", "44px");
     await expect(mute).toHaveCSS("height", "44px");
@@ -1211,7 +1417,7 @@ for (const theme of ["light", "dark"]) {
       "aria-pressed",
       String(initialMuted !== "true"),
     );
-    await expect(mute).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(mute).toHaveCSS("background-color", colors.hoverBackground);
     await page.mouse.move(0, 0);
     await mute.focus();
     await page.keyboard.press("Tab");
@@ -1219,15 +1425,12 @@ for (const theme of ["light", "dark"]) {
     await expect(mute).toHaveCSS("outline-style", "solid");
     await expect(mute).toHaveCSS("outline-width", "2px");
     await expect(mute).toHaveCSS("outline-offset", "3px");
-    await expect(mute).toHaveCSS(
-      "outline-color",
-      theme === "dark" ? "rgb(204, 189, 255)" : "rgb(107, 23, 232)",
-    );
+    await expect(mute).toHaveCSS("outline-color", colors.accent);
     await page.keyboard.down("Space");
     await expect(mute).toHaveCSS("outline-offset", "3px");
     await page.keyboard.up("Space");
     await expect(mute).toHaveAttribute("aria-pressed", initialMuted!);
-    await expect(mute).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(mute).toHaveCSS("background-color", colors.hoverBackground);
     await page.keyboard.down("Enter");
     await page.keyboard.up("Enter");
     await expect(mute).toHaveAttribute(
@@ -1238,14 +1441,14 @@ for (const theme of ["light", "dark"]) {
     const speed = player.getByRole("button", { name: /^Playback speed:/ });
     await speed.hover();
     await page.mouse.down();
-    await expect(speed).toHaveCSS("background-color", "rgb(107, 23, 232)");
-    await expect(speed).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(speed).toHaveCSS("background-color", colors.accent);
+    await expect(speed).toHaveCSS("color", colors.opaquePanel);
     await page.mouse.up();
     await speed.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.down("Space");
-    await expect(speed).toHaveCSS("background-color", "rgb(107, 23, 232)");
+    await expect(speed).toHaveCSS("background-color", colors.accent);
     await page.keyboard.up("Space");
     await expect(player.locator(".prose-video__menu--speed")).toBeHidden();
     await speed.click();
@@ -1255,8 +1458,8 @@ for (const theme of ["light", "dark"]) {
     });
     await increase.hover();
     await page.mouse.down();
-    await expect(increase).toHaveCSS("background-color", "rgb(107, 23, 232)");
-    await expect(increase).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(increase).toHaveCSS("background-color", colors.accent);
+    await expect(increase).toHaveCSS("color", colors.opaquePanel);
     await expect(increase).toHaveCSS("background-clip", "content-box");
     await page.mouse.up();
     await expect(player.locator(".prose-video__speed-value")).toHaveText(
@@ -1274,8 +1477,8 @@ for (const theme of ["light", "dark"]) {
     await expect(preset).toHaveAttribute("aria-pressed", "true");
     await preset.hover();
     await page.mouse.down();
-    await expect(preset).toHaveCSS("background-color", "rgb(107, 23, 232)");
-    await expect(preset).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(preset).toHaveCSS("background-color", colors.accent);
+    await expect(preset).toHaveCSS("color", colors.opaquePanel);
     await page.mouse.up();
     await speed.click();
 

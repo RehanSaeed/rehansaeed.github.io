@@ -42,7 +42,7 @@
         <label class="prose-video__speed-label">
           <span class="prose-video__visually-hidden">Playback speed</span>
           <input
-            class="prose-video__speed-input"
+            class="prose-video__range"
             type="range"
             :min="minimumSpeed"
             :max="maximumSpeed"
@@ -135,14 +135,14 @@ onUnmounted(() => {
 }
 
 .prose-video__menu-title {
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
 }
 
 .prose-video__speed-value {
-  color: var(--video-foreground);
+  color: var(--global-title-color);
   font-family: var(--global-font-family-monospace);
   font-size: 0.875rem;
   font-weight: normal;
@@ -169,28 +169,17 @@ onUnmounted(() => {
   min-inline-size: 0;
 }
 
-.prose-video__speed-input {
-  appearance: auto;
-  accent-color: var(--video-accent);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  margin: 0;
-  inline-size: 100%;
-  min-inline-size: 0;
-  block-size: 44px;
-}
-
-.prose-video__speed-step.button {
-  background: rgb(255 255 255 / 15%);
+.prose-video__speed-step.button,
+.prose-video__menu-button.prose-video__speed-preset {
+  background: var(--global-border-color);
   border-radius: 50%;
+  corner-shape: squircle;
   text-align: center;
   min-inline-size: 44px;
+}
 
-  &:disabled {
-    cursor: default;
-  }
+.prose-video__speed-step.button:disabled {
+  cursor: default;
 }
 
 .prose-video__speed-step.button.button--icon {
@@ -202,15 +191,11 @@ onUnmounted(() => {
 }
 
 .prose-video__menu-button.prose-video__speed-preset {
-  background: rgb(255 255 255 / 15%);
   background-clip: content-box;
-  border-radius: 50%;
   font-family: var(--global-font-family-monospace);
   font-size: 0.75rem;
-  text-align: center;
   padding: 4px;
   inline-size: 44px;
-  min-inline-size: 44px;
   block-size: 44px;
 }
 
