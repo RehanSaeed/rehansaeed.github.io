@@ -166,7 +166,7 @@ const onLoadMentions = async () => {
   display: grid;
 
   content-visibility: auto;
-  contain-intrinsic-size: 704px;
+  contain-intrinsic-block-size: auto 704px;
 }
 
 .webmentions__title {
