@@ -262,6 +262,7 @@
   --global-danger-background-color: hsl(0 100% 95%);
   --global-danger-border-color: hsl(0 100% 30%);
   --global-danger-body-color: hsl(0 0% 0%);
+  --global-danger-text-color: var(--global-danger-border-color);
   --global-danger-title-color: hsl(0 100% 10%);
 
   @media (prefers-contrast: more) {
@@ -327,6 +328,7 @@
   --global-danger-background-color: hsl(0 100% 9%);
   --global-danger-border-color: hsl(0 100% 30%);
   --global-danger-body-color: var(--global-title-color);
+  --global-danger-text-color: hsl(0 100% 75%);
   --global-danger-title-color: var(--global-title-color);
 
   @media (prefers-contrast: more) {
