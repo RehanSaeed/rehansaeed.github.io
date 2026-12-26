@@ -15,6 +15,20 @@
           :aria-hidden="!mapReady"
           :inert="!mapReady" />
         <svg
+          ref="connectionMotionOverlay"
+          class="location-map__connection-motion"
+          :class="{
+            'location-map__connection-motion--active':
+              mapReady && distanceMiles !== undefined,
+          }"
+          aria-hidden="true">
+          <path
+            class="location-map__connection-motion-path"
+            id="location-map-connection-motion-path"
+            ref="connectionMotionPath" />
+          <circle class="location-map__connection-motion-dot" r="3" />
+        </svg>
+        <svg
           class="location-map__illustration"
           viewBox="0 0 640 400"
           role="img"
@@ -173,6 +187,8 @@ const locationSchema = z.object({
 const avatarClipId = `${useId()}-location-avatar`;
 const colorMode = useColorMode();
 const mapContainer = ref<HTMLDivElement>();
+const connectionMotionOverlay = ref<SVGSVGElement>();
+const connectionMotionPath = ref<SVGPathElement>();
 const markerTemplate = ref<HTMLDivElement>();
 const visitorTemplate = ref<HTMLDivElement>();
 const mapReady = ref(false);
@@ -296,10 +312,32 @@ const frameMap = (animate: boolean) => {
     },
   );
 };
+const updateConnectionMotionPath = () => {
+  if (
+    !map ||
+    !visitorLocation ||
+    !connectionMotionOverlay.value ||
+    !connectionMotionPath.value
+  ) {
+    return;
+  }
+  const { width, height } = map.getCanvas().getBoundingClientRect();
+  const londonPoint = map.project(london);
+  const visitorPoint = map.project(visitorLocation);
+  connectionMotionOverlay.value.setAttribute(
+    "viewBox",
+    `0 0 ${width} ${height}`,
+  );
+  connectionMotionPath.value.setAttribute(
+    "d",
+    `M${londonPoint.x} ${londonPoint.y}L${visitorPoint.x} ${visitorPoint.y}`,
+  );
+};
 const { stop: stopResizeObserver } = useResizeObserver(mapContainer, () => {
   map?.resize();
   if (mapReady.value) {
     frameMap(false);
+    updateConnectionMotionPath();
   }
 });
 
@@ -447,6 +485,7 @@ const loadVisitorLocation = async (
       visitorLocation,
     );
     updateConnection();
+    updateConnectionMotionPath();
     frameMap(true);
   } catch (error) {
     if (disposed || !map) {
@@ -514,6 +553,7 @@ const loadMap = async () => {
       frameMap(false);
     }
     map.scrollZoom.disable();
+    map.on("move", updateConnectionMotionPath);
     map.addControl(
       new maplibregl.NavigationControl({ showCompass: false }),
       "top-right",
@@ -657,6 +697,30 @@ onBeforeUnmount(() => {
   min-block-size: var(--location-map-min-block-size);
 }
 
+.location-map__connection-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.location-map__connection-motion-path {
+  fill: none;
+  stroke: none;
+}
+
+.location-map__connection-motion-dot {
+  display: none;
+  fill: var(--global-content-background-color);
+  stroke: var(--global-accent-color);
+  stroke-width: 2;
+  offset-path: url("#location-map-connection-motion-path");
+  offset-rotate: 0deg;
+}
+
 .location-map .location-map__canvas {
   position: absolute;
   inset: 0;
@@ -796,6 +860,10 @@ onBeforeUnmount(() => {
 }
 
 @media (forced-colors: active) {
+  .location-map__connection-motion-dot {
+    display: none;
+  }
+
   .location-map__illustration,
   .location-map__land {
     fill: Canvas;
@@ -847,6 +915,33 @@ onBeforeUnmount(() => {
   .location-map :focus-visible {
     outline: var(--global-border-width-2) solid Highlight;
     outline-offset: var(--global-border-width-2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (offset-path: url("#location-map-connection-motion-path")) {
+    .location-map__connection-motion--active
+      .location-map__connection-motion-dot {
+      display: block;
+      animation: location-map-connection-motion 1800ms ease-in-out both;
+    }
+
+    @keyframes location-map-connection-motion {
+      0% {
+        offset-distance: 0%;
+        opacity: 0;
+      }
+
+      12%,
+      82% {
+        opacity: 1;
+      }
+
+      100% {
+        offset-distance: 100%;
+        opacity: 0;
+      }
+    }
   }
 }
 </style>
