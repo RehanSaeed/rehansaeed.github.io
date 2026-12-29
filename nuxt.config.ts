@@ -647,7 +647,7 @@ export default defineNuxtConfig({
         dir: dirname(
           fileURLToPath(
             import.meta
-              .resolve("@fontsource/audiowide/files/audiowide-latin-400-normal.woff"),
+              .resolve("@fontsource/audiowide/files/audiowide-latin-400-normal.woff2"),
           ),
         ),
       },
