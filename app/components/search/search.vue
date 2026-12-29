@@ -14,8 +14,7 @@
         v-model="searchTerm"
         placeholder="Search"
         inputmode="search"
-        type="search"
-        @keydown.esc="onEscape" />
+        type="search" />
       <!-- eslint-enable vuejs-accessibility/no-autofocus -->
     </form>
     <u-search-feedback
@@ -181,7 +180,6 @@ const loadIndex = () => {
 <script setup lang="ts">
 defineOptions({ name: "u-search" });
 const emit = defineEmits<{
-  dismiss: [];
   selected: [searchTerm: string, permalink: string];
 }>();
 const props = defineProps({
@@ -202,14 +200,6 @@ const searchStatus = ref<"idle" | "loading" | "results" | "empty" | "error">(
 );
 let searchRequest = 0;
 
-const onEscape = (event: KeyboardEvent) => {
-  if (event.isComposing) {
-    return;
-  }
-  // Prevent the native search input from clearing its value instead of closing.
-  event.preventDefault();
-  emit("dismiss");
-};
 const onSelected = (permalink: string) => {
   emit("selected", searchTerm.value, permalink);
 };
