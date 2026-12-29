@@ -19,22 +19,20 @@
 <style lang="scss">
 @use "~/assets/style/abstracts/breakpoints";
 
-@include breakpoints.respond-above(xl) {
+.navigation {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--global-z-index-navigation);
+}
+
+@media (prefers-reduced-motion: no-preference) {
   .navigation {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: var(--global-z-index-navigation);
+    transition: translate var(--global-duration-2) var(--ease-in-out-cubic);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .navigation {
-      transition: translate var(--global-duration-2) var(--ease-in-out-cubic);
-    }
-
-    @container page-scroll scroll-state(scrolled: bottom) {
-      .navigation:not(:focus-within) {
-        translate: 0 -100%;
-      }
+  @container page-scroll scroll-state(scrolled: bottom) {
+    .navigation:not(:focus-within) {
+      translate: 0 -100%;
     }
   }
 }
