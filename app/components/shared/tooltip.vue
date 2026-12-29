@@ -47,14 +47,14 @@ const props = withDefaults(
     /** Suppress the tooltip while its trigger is unavailable. */
     disabled?: boolean;
     /** Keep the tooltip open while the trigger is pressed, such as while dragging a slider. */
-    keepOpenWhileDragging?: boolean;
+    showWhilePressed?: boolean;
   }>(),
   {
     placement: "top",
     toggleOnClick: false,
     followPointer: false,
     disabled: false,
-    keepOpenWhileDragging: false,
+    showWhilePressed: false,
   },
 );
 const id = useId();
@@ -225,7 +225,7 @@ const onPointerDown = (event: PointerEvent) => {
   if (props.toggleOnClick) {
     return;
   }
-  if (props.keepOpenWhileDragging) {
+  if (props.showWhilePressed) {
     pressed.value = true;
     show(event);
     return;
@@ -247,7 +247,7 @@ useEventListener(
 );
 
 const onClick = (event: MouseEvent) => {
-  if (props.keepOpenWhileDragging && !props.toggleOnClick) {
+  if (props.showWhilePressed && !props.toggleOnClick) {
     return;
   }
   if (!props.toggleOnClick || open.value) {

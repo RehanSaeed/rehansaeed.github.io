@@ -56,7 +56,7 @@
             v-slot="{ trigger }"
             :text="`Volume: ${volumePercent}%`"
             :disabled="controlsHidden || menuOpen"
-            keep-open-while-dragging>
+            show-while-pressed>
             <input
               v-bind="trigger"
               class="prose-video__range"
