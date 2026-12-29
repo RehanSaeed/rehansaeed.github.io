@@ -301,6 +301,11 @@ onUnmounted(() => {
   min-inline-size: 0;
   block-size: 44px;
 
+  // Override the global input focus shadow; focus-visible keeps the outline.
+  &:focus {
+    box-shadow: none;
+  }
+
   &::-webkit-slider-runnable-track {
     background: var(--global-border-color);
     border-radius: var(--global-border-radius-1);

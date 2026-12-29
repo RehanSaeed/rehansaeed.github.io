@@ -1142,6 +1142,56 @@ test("Video controls use squircle panels, buttons and sliders", async ({
   expect(shapes.sliders).toEqual(["none", "none"]);
 });
 
+test("Range sliders show only the focus outline, without the global input shadow", async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { player } = await openVideo(page, baseURL);
+  const volume = player.locator(".prose-video__volume input");
+  const speedButton = player.getByRole("button", { name: /^Playback speed:/ });
+  const speed = player.locator(".prose-video__speed-label input");
+  const readFocus = (element: Element) => {
+    const style = getComputedStyle(element);
+    return {
+      focused: document.activeElement === element,
+      focusVisible: element.matches(":focus-visible"),
+      shadow: style.boxShadow,
+      outline: style.outlineStyle,
+    };
+  };
+  const expectFocusWithoutShadow = async (range: Locator) => {
+    await range.click();
+    const pointer = await range.evaluate(readFocus);
+    expect(pointer.focused).toBe(true);
+    expect(pointer.shadow).toBe("none");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const keyboard = await range.evaluate(readFocus);
+    expect(keyboard.focusVisible).toBe(true);
+    expect(keyboard.shadow).toBe("none");
+    expect(keyboard.outline).toBe("solid");
+  };
+  for (const forcedColors of ["none", "active"] as const) {
+    await page.emulateMedia({ forcedColors });
+    await expectFocusWithoutShadow(volume);
+    await speedButton.click();
+    await expect(speed).toBeVisible();
+    await expectFocusWithoutShadow(speed);
+    await page.keyboard.press("Escape");
+    await expect(speed).toBeHidden();
+  }
+  await page.emulateMedia({ forcedColors: "none" });
+  await volume.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const accent = await volume.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { outline: style.outlineColor, accent: style.accentColor };
+  });
+  expect(accent.outline).toBe(accent.accent);
+});
+
 test("Playback speed flyout matches toolbar typography and control sizing", async ({
   page,
   baseURL,
