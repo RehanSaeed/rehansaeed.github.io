@@ -84,6 +84,26 @@ test("Seek tooltips follow the pointer", async ({ page, baseURL }) => {
   }
 });
 
+test("Native tooltip titles are removed while video controls suppress tooltips", async ({
+  page,
+  baseURL,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLElement.prototype, "showPopover", {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  const { player } = await openVideo(page, baseURL);
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  await expect(speed).toHaveAttribute("title", "Playback speed");
+  await speed.click();
+  await expect(speed).not.toHaveAttribute("title");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await speed.click();
+  await expect(speed).toHaveAttribute("title", "Playback speed");
+});
+
 test("Video disclosure animates its content when motion is enabled and supported", async ({
   page,
   baseURL,

@@ -1,5 +1,52 @@
 import { expect, test } from "./fixtures";
 
+for (const missing of ["anchor positioning", "popovers"] as const) {
+  test(`Native titles replace custom tooltips without ${missing}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((feature) => {
+      if (feature === "popovers") {
+        Object.defineProperty(HTMLElement.prototype, "showPopover", {
+          configurable: true,
+          value: undefined,
+        });
+        return;
+      }
+      const supports = CSS.supports.bind(CSS);
+      Object.defineProperty(CSS, "supports", {
+        configurable: true,
+        value: (property: string, value?: string) =>
+          property === "position-area"
+            ? false
+            : value === undefined
+              ? supports(property)
+              : supports(property, value),
+      });
+    }, missing);
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const search = page.getByRole("button", {
+      name: "Open search",
+      exact: true,
+    });
+    const theme = page.getByRole("button", { name: "Toggle dark/light" });
+    await expect(search).toBeEnabled();
+    await expect(search).toHaveAttribute("title", "Search");
+    await search.hover();
+    await search.focus();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await expect(search).not.toHaveAttribute("aria-describedby");
+    await expect(theme).toHaveAttribute("title", "Enable dark theme");
+    await theme.click();
+    await expect(theme).toHaveAttribute("title", "Enable light theme");
+    await search.click();
+    const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+}
+
 test("CSS anchored tooltips align their arrows with their triggers", async ({
   page,
 }) => {

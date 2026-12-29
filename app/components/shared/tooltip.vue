@@ -45,6 +45,15 @@ const props = withDefaults(
   },
 );
 const id = useId();
+const mounted = useMounted();
+const supportsAnchoredTooltips = useSupported(
+  () =>
+    import.meta.client &&
+    typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    CSS.supports("position-area", "top") &&
+    typeof HTMLElement.prototype.showPopover === "function",
+);
 const bubble = useTemplateRef<HTMLDivElement>("bubble");
 const arrowElement = useTemplateRef<HTMLSpanElement>("arrowElement");
 const open = ref(false);
@@ -216,7 +225,7 @@ watch(
 
 const scheduleShow = (delay = 0) => {
   clearTimer();
-  if (props.disabled) {
+  if (props.disabled || !supportsAnchoredTooltips.value) {
     return;
   }
   openDelay.value = delay;
@@ -325,6 +334,13 @@ const onBubbleLeave = () => {
 };
 
 const trigger = computed(() => ({
+  title:
+    mounted.value &&
+    !supportsAnchoredTooltips.value &&
+    !props.disabled &&
+    props.text
+      ? props.text
+      : undefined,
   "aria-describedby": open.value ? id : undefined,
   "aria-expanded": props.toggleOnClick ? open.value : undefined,
   onPointerenter: onPointerEnter,
@@ -490,7 +506,8 @@ watch(open, (visible) => {
   }
 
   &.tooltip--pointer {
-    position-area: normal;
+    position-area: none;
+    position-try-fallbacks: none;
     margin: 0;
   }
 }
