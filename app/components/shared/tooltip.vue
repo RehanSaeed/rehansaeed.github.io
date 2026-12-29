@@ -46,12 +46,15 @@ const props = withDefaults(
     followPointer?: boolean;
     /** Suppress the tooltip while its trigger is unavailable. */
     disabled?: boolean;
+    /** Keep the tooltip open while the trigger is pressed, such as while dragging a slider. */
+    showWhilePressed?: boolean;
   }>(),
   {
     placement: "top",
     toggleOnClick: false,
     followPointer: false,
     disabled: false,
+    showWhilePressed: false,
   },
 );
 const id = useId();
@@ -128,6 +131,7 @@ watchEffect(() => {
 let hovered = false;
 let focused = false;
 let bubbleHovered = false;
+const pressed = ref(false);
 const openDelay = ref(0);
 const { start: startOpening, stop: stopOpening } = useTimeoutFn(
   () => {
@@ -140,7 +144,7 @@ const { start: startOpening, stop: stopOpening } = useTimeoutFn(
 );
 const { start: startClosing, stop: stopClosing } = useTimeoutFn(
   () => {
-    if (!hovered && !focused && !bubbleHovered) {
+    if (!hovered && !focused && !bubbleHovered && !pressed.value) {
       dismiss();
     }
   },
@@ -181,14 +185,14 @@ watch(
   (disabled) => {
     if (disabled) {
       dismiss();
-    } else if (anchor.value && (hovered || focused)) {
-      scheduleShow(focused ? 0 : hoverOpenDelayMs);
+    } else if (anchor.value && (hovered || focused || pressed.value)) {
+      scheduleShow(focused || pressed.value ? 0 : hoverOpenDelayMs);
     }
   },
 );
 
 const scheduleHide = () => {
-  if (hovered || focused || bubbleHovered) {
+  if (hovered || focused || bubbleHovered || pressed.value) {
     return;
   }
   clearTimer();
@@ -217,15 +221,35 @@ const onPointerLeave = () => {
   scheduleHide();
 };
 
-const onPointerDown = () => {
+const onPointerDown = (event: PointerEvent) => {
   if (props.toggleOnClick) {
+    return;
+  }
+  if (props.showWhilePressed) {
+    pressed.value = true;
+    show(event);
     return;
   }
   focused = false;
   dismiss();
 };
 
+const onPointerRelease = () => {
+  pressed.value = false;
+  scheduleHide();
+};
+
+useEventListener(
+  () => (pressed.value ? document : undefined),
+  ["pointerup", "pointercancel"],
+  onPointerRelease,
+  true,
+);
+
 const onClick = (event: MouseEvent) => {
+  if (props.showWhilePressed && !props.toggleOnClick) {
+    return;
+  }
   if (!props.toggleOnClick || open.value) {
     dismiss();
     return;
