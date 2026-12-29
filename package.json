@@ -23,7 +23,7 @@
   "dependencies": {
     "@floating-ui/vue": "2.0.2",
     "@fontsource-variable/cascadia-code": "6.0.0",
-    "@fontsource/audiowide": "5.3.1",
+    "@fontsource/audiowide": "6.0.0",
     "@nuxt/content": "3.17.1",
     "@nuxt/icon": "2.6.5",
     "@nuxt/image": "2.2.1",
