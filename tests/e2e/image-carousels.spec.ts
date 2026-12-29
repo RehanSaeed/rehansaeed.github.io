@@ -881,6 +881,7 @@ for (const width of [375, 1280, 3440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/cheat-sheet/#carousel", {
       waitUntil: "domcontentloaded",
     });
@@ -893,6 +894,8 @@ for (const width of [375, 1280, 3440]) {
       .getByRole("region", { name: "Image gallery" })
       .filter({ has: page.locator("figure") });
     const track = gallery.getByRole("list", { name: "Gallery images" });
+    const currentSlide = gallery.locator(".carousel__position");
+    await expect(currentSlide).toHaveText("Image 1 of 6");
     await track.scrollIntoViewIfNeeded();
     await track.hover();
     const arrows = await track.evaluate((element) => {
@@ -901,12 +904,8 @@ for (const width of [375, 1280, 3440]) {
       const gap = Number.parseFloat(getComputedStyle(element).columnGap);
       const inset = Math.max(gap, slide.left - left + gap);
       const radius =
-        Math.max(
-          44,
-          2.75 *
-            Number.parseFloat(
-              getComputedStyle(document.documentElement).fontSize,
-            ),
+        Number.parseFloat(
+          getComputedStyle(element, "::scroll-button(inline-end)").inlineSize,
         ) / 2;
       return {
         previous: left + inset + radius,
@@ -914,8 +913,27 @@ for (const width of [375, 1280, 3440]) {
         y: top + height / 2,
       };
     });
-    const currentSlide = gallery.locator(".carousel__position");
-    await expect(currentSlide).toHaveText("Image 1 of 6");
+    const nextArrowStyle = () =>
+      track.evaluate((element) => {
+        const style = getComputedStyle(element, "::scroll-button(inline-end)");
+        return {
+          disc: style.backgroundColor,
+          icon: style.backgroundImage,
+          lift: new DOMMatrixReadOnly(style.transform).m42,
+        };
+      });
+    const idle = await nextArrowStyle();
+    expect(idle).toMatchObject({
+      disc: "rgba(0, 0, 0, 0.65)",
+      icon: expect.stringContaining("data:image/svg+xml"),
+      lift: 0,
+    });
+    await page.mouse.move(arrows.next, arrows.y);
+    await expect.poll(nextArrowStyle).toMatchObject({
+      disc: "rgb(255, 255, 255)",
+      lift: -2,
+    });
+    expect((await nextArrowStyle()).icon).not.toBe(idle.icon);
     await page.mouse.click(arrows.next, arrows.y);
     await expect(currentSlide).toHaveText("Image 2 of 6");
     await expect

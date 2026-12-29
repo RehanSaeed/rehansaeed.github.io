@@ -315,6 +315,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
+@use "~/assets/style/abstracts/button-lift";
 @use "~/assets/style/abstracts/visually-hidden";
 
 .carousel {
@@ -461,7 +462,32 @@ onBeforeUnmount(() => {
   }
 }
 
+// Font Awesome Free solid arrow-right (CC BY 4.0, Fonticons, Inc.).
+// The SVG is a separate image document and cannot inherit the button's colour.
+@function carousel-arrow($fill, $flip: "") {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='#{$fill}' transform='#{$flip}' d='m190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3'/%3E%3C/svg%3E");
+}
+
+$flip-arrow: "translate(448) scale(-1 1)";
+$arrow-hover-fill: "hsl(264,82%25,50%25)";
+
 @supports selector(::scroll-button(inline-end)) {
+  .carousel {
+    --carousel-arrow-background: rgb(0 0 0 / 65%);
+    --carousel-arrow-accent: var(--global-accent-color);
+    --carousel-arrow-pressed-previous: #{carousel-arrow("white", $flip-arrow)};
+    --carousel-arrow-pressed-next: #{carousel-arrow("white")};
+  }
+
+  [data-theme="dark"] .carousel {
+    --carousel-arrow-accent: var(--global-alternate-accent-color);
+    --carousel-arrow-pressed-previous: #{carousel-arrow(
+        "hsl(206,64%25,16%25)",
+        $flip-arrow
+      )};
+    --carousel-arrow-pressed-next: #{carousel-arrow("hsl(206,64%25,16%25)")};
+  }
+
   .carousel--interactive
     .carousel__track:not(.carousel__track--pointer-scrolling) {
     scroll-snap-type: x mandatory;
@@ -472,33 +498,66 @@ onBeforeUnmount(() => {
     inset-block-start: 50%;
     z-index: 1;
     translate: 0 -50%;
-    inline-size: max(2.75rem, 44px);
-    block-size: max(2.75rem, 44px);
+    inline-size: 44px;
+    block-size: 44px;
     border: 0;
     border-radius: 50%;
-    background: rgb(0 0 0 / 65%);
-    color: #fff;
+    background: var(--carousel-arrow-background) var(--carousel-arrow-icon)
+      center / auto 1em no-repeat;
     font: inherit;
+    font-size: var(--global-font-size-2);
     cursor: pointer;
   }
 
   .carousel--interactive .carousel__track::scroll-button(inline-start) {
+    --carousel-arrow-icon: #{carousel-arrow("white", $flip-arrow)};
+
     inset-inline-start: var(--carousel-arrow-inset);
-    content: "\2190" / "Previous image";
+    content: " " / "Previous image";
   }
 
   .carousel--interactive .carousel__track::scroll-button(inline-end) {
+    --carousel-arrow-icon: #{carousel-arrow("white")};
+
     inset-inline-end: var(--carousel-arrow-inset);
-    content: "\2192" / "Next image";
+    content: " " / "Next image";
   }
 
-  .carousel--interactive .carousel__track::scroll-button(*):hover {
-    background: #fff;
-    color: #000;
+  @media (forced-colors: none) {
+    .carousel--interactive .carousel__track::scroll-button(*):hover,
+    .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
+      background-color: #fff;
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(inline-start):hover,
+    .carousel--interactive
+      .carousel__track::scroll-button(inline-start):focus-visible {
+      --carousel-arrow-icon: #{carousel-arrow($arrow-hover-fill, $flip-arrow)};
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(inline-end):hover,
+    .carousel--interactive
+      .carousel__track::scroll-button(inline-end):focus-visible {
+      --carousel-arrow-icon: #{carousel-arrow($arrow-hover-fill)};
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(*):active {
+      background-color: var(--global-accent-color);
+    }
+
+    .carousel--interactive
+      .carousel__track::scroll-button(inline-start):active {
+      --carousel-arrow-icon: var(--carousel-arrow-pressed-previous);
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(inline-end):active {
+      --carousel-arrow-icon: var(--carousel-arrow-pressed-next);
+    }
   }
 
   .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
-    outline: 2px solid var(--global-accent-color);
+    outline: var(--global-border-width-2) solid var(--carousel-arrow-accent);
+    outline-offset: calc(var(--global-focus-outline-offset) * -2);
   }
 
   .carousel--interactive .carousel__track::scroll-button(*):disabled,
@@ -519,13 +578,53 @@ onBeforeUnmount(() => {
     }
   }
 
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .carousel--interactive .carousel__track::scroll-button(*) {
+      @include button-lift.button-lift();
+
+      transition:
+        opacity var(--carousel-arrow-opacity-duration, var(--global-duration-1))
+          var(--ease-in-out-cubic),
+        transform var(--global-duration-1) var(--ease-in-out-cubic);
+    }
+
+    .carousel:focus-within {
+      --carousel-arrow-opacity-duration: 0s;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .carousel {
+      --carousel-arrow-background: #000;
+    }
+  }
+
   @media (forced-colors: active) {
     .carousel--interactive .carousel__track::scroll-button(*) {
       border: 1px solid ButtonText;
+      background: ButtonFace;
+      color: ButtonText;
+      forced-color-adjust: none;
     }
 
+    .carousel--interactive .carousel__track::scroll-button(inline-start) {
+      content: "\2190" / "Previous image";
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(inline-end) {
+      content: "\2192" / "Next image";
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(*):hover,
     .carousel--interactive .carousel__track::scroll-button(*):focus-visible {
+      background-color: Highlight;
+      color: HighlightText;
       outline-color: Highlight;
+    }
+
+    .carousel--interactive .carousel__track::scroll-button(*):active {
+      background-color: ButtonText;
+      color: ButtonFace;
     }
   }
 }
