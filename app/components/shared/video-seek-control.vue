@@ -101,7 +101,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
 .prose-video__seek-input {
   appearance: none;
-  accent-color: var(--video-accent);
+  accent-color: var(--global-accent-color);
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -122,9 +122,10 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
   &::-webkit-slider-thumb {
     appearance: none;
-    background: var(--video-accent);
+    background: var(--global-accent-color);
     border: 0;
     border-radius: 50%;
+    corner-shape: squircle;
     inline-size: 12px;
     block-size: 12px;
     margin-block-start: -4px;
@@ -137,9 +138,10 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   }
 
   &::-moz-range-thumb {
-    background: var(--video-accent);
+    background: var(--global-accent-color);
     border: 0;
     border-radius: 50%;
+    corner-shape: squircle;
     inline-size: 12px;
     block-size: 12px;
   }
@@ -147,24 +149,27 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 
 .prose-video__progress {
   appearance: none;
-  background: rgb(255 255 255 / 40%);
+  background: var(--global-translucent-background-color);
   border: 0;
+  border-radius: var(--global-border-radius-1);
+  corner-shape: squircle;
   inline-size: 100%;
   block-size: 4px;
   position: absolute;
   inset-block-end: 8px;
+  overflow: clip;
   pointer-events: none;
 
   &::-webkit-progress-bar {
-    background: rgb(255 255 255 / 40%);
+    background: transparent;
   }
 
   &::-webkit-progress-value {
-    background: var(--video-accent);
+    background: var(--global-accent-color);
   }
 
   &::-moz-progress-bar {
-    background: var(--video-accent);
+    background: var(--global-accent-color);
   }
 }
 
@@ -174,8 +179,7 @@ const onSeekPointerMove = (event: PointerEvent): void => {
 }
 
 @media (forced-colors: active) {
-  .prose-video__progress,
-  .prose-video__progress::-webkit-progress-bar {
+  .prose-video__progress {
     background: Canvas;
     border: 1px solid CanvasText;
   }
