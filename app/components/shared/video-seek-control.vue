@@ -115,6 +115,11 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   inset-block-end: 0;
   margin: 0;
 
+  // The seek input is not a .prose-video__range, so it needs its own override.
+  &:focus {
+    box-shadow: none;
+  }
+
   &::-webkit-slider-runnable-track {
     background: transparent;
     block-size: 4px;

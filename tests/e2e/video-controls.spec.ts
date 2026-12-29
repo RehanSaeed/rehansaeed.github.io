@@ -1314,6 +1314,10 @@ test("Range sliders show only the focus outline, without the global input shadow
   const volume = player.locator(".prose-video__volume input");
   const speedButton = player.getByRole("button", { name: /^Playback speed:/ });
   const speed = player.locator(".prose-video__speed-label input");
+  const seek = player.getByRole("slider", {
+    name: "Video position",
+    exact: true,
+  });
   const readFocus = (element: Element) => {
     const style = getComputedStyle(element);
     return {
@@ -1337,6 +1341,7 @@ test("Range sliders show only the focus outline, without the global input shadow
   };
   for (const forcedColors of ["none", "active"] as const) {
     await page.emulateMedia({ forcedColors });
+    await expectFocusWithoutShadow(seek);
     await expectFocusWithoutShadow(volume);
     await speedButton.click();
     await expect(speed).toBeVisible();
