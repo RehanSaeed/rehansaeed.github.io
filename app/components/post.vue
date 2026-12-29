@@ -102,6 +102,12 @@ const showTableOfContents = computed(
 .post__content {
   --content-video-inline-size: calc(100% + (2 * var(--global-space-fluid-6)));
   --content-video-margin-inline: var(--global-space-fluid--6);
+
+  // KaTeX positions superscripts and fractions with nested line boxes that trimming collapses.
+  .katex,
+  .katex * {
+    text-box-trim: none;
+  }
 }
 
 .post__footer {
@@ -116,5 +122,11 @@ const showTableOfContents = computed(
   display: flex;
   flex-wrap: wrap;
   gap: var(--global-space-fixed-3);
+}
+
+// Blockify the buttons so text-box trimming doesn't trim the wrapper's line box around them.
+.post__share,
+.post__support {
+  display: grid;
 }
 </style>

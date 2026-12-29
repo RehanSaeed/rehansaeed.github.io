@@ -12,6 +12,6 @@ kbd {
   letter-spacing: 0.05rem;
   line-height: var(--global-line-height-2);
   margin: 0.1rem;
-  padding: 0 0.25rem;
+  padding: var(--global-space-fixed-2);
   vertical-align: text-bottom;
 }

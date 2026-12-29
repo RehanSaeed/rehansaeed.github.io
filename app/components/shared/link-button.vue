@@ -132,7 +132,7 @@ const element = computed(() => (props.to ? NuxtLink : "a"));
   corner-shape: squircle;
   box-shadow: var(--global-shadow-1);
   font-size: var(--global-font-size-1);
-  padding: var(--global-space-fixed-2) var(--global-space-fixed-4);
+  padding: var(--global-space-fixed-3);
 
   &:hover,
   &:focus {

@@ -106,6 +106,7 @@ const getIsCurrentPage = (path: string) => {
 }
 
 .navigation__item {
+  padding-block: var(--global-space-fixed-2);
   visibility: visible;
 }
 

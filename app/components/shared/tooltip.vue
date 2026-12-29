@@ -344,7 +344,7 @@ watch(
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: var(--global-space-fixed-2) var(--global-space-fixed-3);
+  padding: var(--global-space-fixed-3);
   inline-size: max-content;
   max-inline-size: min(22rem, calc(100vw - 16px));
   max-block-size: calc(100vh - 16px);
