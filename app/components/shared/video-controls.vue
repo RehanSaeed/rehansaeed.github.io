@@ -55,7 +55,8 @@
           <u-tooltip
             v-slot="{ trigger }"
             :text="`Volume: ${volumePercent}%`"
-            :disabled="controlsHidden || menuOpen">
+            :disabled="controlsHidden || menuOpen"
+            show-while-pressed>
             <input
               v-bind="trigger"
               class="prose-video__range"

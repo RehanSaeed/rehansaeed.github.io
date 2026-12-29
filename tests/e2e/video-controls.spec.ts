@@ -773,6 +773,31 @@ test("Volume tooltip follows the range value on hover, keyboard focus and fullsc
     .click();
 });
 
+test("Volume tooltip stays visible while dragging the slider", async ({
+  page,
+  baseURL,
+}) => {
+  const { player } = await openVideo(page, baseURL);
+  const volume = player.getByRole("slider", { name: "Volume", exact: true });
+  const tooltip = page.getByRole("tooltip", { name: /^Volume:/ });
+  const bounds = (await volume.boundingBox())!;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(bounds.x + 8, y);
+  await page.mouse.down();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(bounds.x + bounds.width / 2, y, { steps: 5 });
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveText(`Volume: ${await volume.inputValue()}%`);
+  await page.mouse.move(
+    bounds.x + bounds.width / 2,
+    bounds.y + bounds.height + 60,
+    { steps: 5 },
+  );
+  await expect(tooltip).toBeVisible();
+  await page.mouse.up();
+  await expect(tooltip).toHaveCount(0);
+});
+
 test("Seek hover thickens the track and previews pointer time without seeking", async ({
   page,
   baseURL,
