@@ -830,7 +830,7 @@ test.describe("Continuous scroll-linked motion", () => {
   });
 });
 
-test("Cover Flow arrow shells and shared paging retain their colours, inset circles and targets", async ({
+test("Cover Flow arrows fill their targets on hover and focus without losing contrast", async ({
   page,
 }) => {
   await page.goto("/ai-learnings-from-upgrading-my-blog/", {
@@ -912,10 +912,18 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
         ),
       )
       .toBeCloseTo((Number.parseFloat(rootFontSize) * 3) / 16, 2);
-    await expect(next).toHaveCSS("background-clip", "content-box");
     await next.hover();
     await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(next).toHaveCSS("background-clip", "border-box");
     await expect(next).toHaveCSS("color", hoverColor);
+    await image.hover();
+    await track.press("Tab");
+    await expect(next).toBeFocused();
+    await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(next).toHaveCSS("background-clip", "border-box");
+    await expect(next).toHaveCSS("outline-style", "solid");
+    await expect(next).toHaveCSS("outline-color", hoverColor);
+    await next.press("Shift+Tab");
   }
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
@@ -946,6 +954,9 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
   await track.focus();
   await track.press("Tab");
   await expect(next).toBeFocused();
+  await expect(next).toHaveCSS("border-top-style", "solid");
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await expect(next).toHaveCSS("background-clip", "content-box");
 });
 
 test("Carousel arrows use opaque black with reduced transparency", async ({

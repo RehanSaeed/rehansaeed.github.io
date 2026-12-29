@@ -119,6 +119,16 @@ watch(
   &:focus-visible {
     outline-offset: calc(var(--global-focus-outline-offset) * -2);
   }
+
+  @media (forced-colors: none) {
+    &:is(:hover, :focus-visible) {
+      background-clip: border-box;
+    }
+
+    &:focus-visible {
+      outline-color: var(--button-icon-hover-color);
+    }
+  }
 }
 
 [data-theme="dark"] .carousel-arrows {
