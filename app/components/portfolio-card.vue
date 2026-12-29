@@ -5,7 +5,8 @@
     tag="article"
     compact
     hoverable
-    focusable>
+    focusable
+    ticket>
     <figure class="portfolio-card__header">
       <NuxtPicture
         format="avif"

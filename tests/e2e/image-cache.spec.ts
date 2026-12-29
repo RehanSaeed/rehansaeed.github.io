@@ -298,11 +298,11 @@ const initializeImageNuxt = async (
       modulesDir: [join(process.cwd(), "node_modules")],
       dir: { modules: "unused-modules" },
       modules: [imageModule, cacheModule],
+      prerender: { crawlLinks: false },
       nitro: {
         static: true,
         output: { publicDir: join(root, "dist") },
         prerender: {
-          crawlLinks: false,
           concurrency: 1,
           retry: 0,
           failOnError: true,

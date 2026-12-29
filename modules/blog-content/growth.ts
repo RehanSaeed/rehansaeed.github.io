@@ -3,11 +3,11 @@ import { join } from "node:path";
 import { lifetimeCounterGrowth } from "../../shared/utils/ticker";
 import { cacheSchema as popularitySchema } from "./portfolio";
 import { cacheSchema as downloadsSchema } from "./nuget";
-import type { ContentEntry } from "./scan";
+import type { IContentEntry } from "./scan";
 
 export const portfolioGrowth = async (
   dataDir: string,
-  entries: ContentEntry[],
+  entries: IContentEntry[],
 ) => {
   const projects = entries.filter(
     ({ collection, data }) =>

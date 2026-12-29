@@ -1,9 +1,9 @@
 import sharp from "sharp";
-import type { ImageDimensions } from "../../shared/utils/images";
+import type { IImageDimensions } from "../../shared/utils/images";
 
 export async function readImageDimensions(
   file: string,
-): Promise<ImageDimensions> {
+): Promise<IImageDimensions> {
   const metadata = await sharp(file).metadata();
   const { width, height } = metadata.autoOrient;
   if (!width || !height) {

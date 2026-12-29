@@ -1,13 +1,13 @@
 import { load } from "cheerio";
 import { test as unitTest } from "@playwright/test";
 import { portfolioStatistics } from "../../modules/blog-content/statistics";
-import type { ContentEntry } from "../../modules/blog-content/scan";
+import type { IContentEntry } from "../../modules/blog-content/scan";
 import { expect, test } from "./fixtures";
 
 const entry = (
   repository: string,
-  overrides: Partial<ContentEntry["data"]> = {},
-): ContentEntry => ({
+  overrides: Partial<IContentEntry["data"]> = {},
+): IContentEntry => ({
   collection: "portfolio",
   path: `portfolio/${repository}/index.md`,
   data: {

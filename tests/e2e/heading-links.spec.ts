@@ -45,8 +45,13 @@ test("Trailing section links preserve inline text markup and fragment IDs", () =
   });
 });
 
-for (const width of [320, 390]) {
-  test(`Long article titles reflow without wide line gaps at ${width}px`, async ({
+for (const [width, colorScheme] of [
+  [320, "light"],
+  [320, "dark"],
+  [390, "light"],
+  [390, "dark"],
+] as const) {
+  test(`Long article titles reflow without wide line gaps at ${width}px in ${colorScheme} mode`, async ({
     page,
   }) => {
     const permalink =
@@ -54,7 +59,12 @@ for (const width of [320, 390]) {
     const title =
       "Portable Class Library (PCL) version of NotificationsExtensions NuGet package";
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme });
     await page.goto(permalink);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      colorScheme,
+    );
     const heading = page.getByRole("heading", {
       name: title,
       exact: true,
@@ -74,9 +84,15 @@ for (const width of [320, 390]) {
         fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
       };
     });
+    const headingOverflow = await heading.evaluate(
+      (element) => element.scrollWidth - element.clientWidth,
+    );
+    const content = await page.locator(".post-page__content").boundingBox();
 
-    expect(layout.left).toBeGreaterThanOrEqual(0);
-    expect(layout.right).toBeLessThanOrEqual(width);
+    expect(content).not.toBeNull();
+    expect(headingOverflow).toBeLessThanOrEqual(0);
+    expect(layout.left).toBeGreaterThanOrEqual(content!.x);
+    expect(layout.right).toBeLessThanOrEqual(content!.x + content!.width);
     expect(layout.lineTops.length).toBeGreaterThan(1);
     for (const [index, top] of layout.lineTops.slice(1).entries()) {
       const lineStep = (top - layout.lineTops[index]!) / layout.fontSize;

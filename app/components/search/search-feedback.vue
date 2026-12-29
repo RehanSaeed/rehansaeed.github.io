@@ -1,14 +1,15 @@
 <template>
   <section
     class="search__feedback"
-    :class="{
-      'search__feedback--hidden': !searchTerm || status === 'results',
-    }">
+    :class="{ 'search__feedback--hidden': status === 'results' }">
     <div role="status">
-      <template v-if="searchTerm && status !== 'results'">
-        <u-icon class="search__feedback-icon" :name="feedbackIcon" />
+      <template v-if="status !== 'results'">
+        <u-icon
+          v-if="searchTerm"
+          class="search__feedback-icon"
+          :name="feedbackIcon" />
         <template v-if="status === 'idle'">
-          <h3 class="search__feedback-heading">Keep typing</h3>
+          <h3 class="search__feedback-heading">{{ idleHeading }}</h3>
           <p>
             Enter at least {{ minimumSearchTermLength }} characters to search.
           </p>
@@ -27,7 +28,7 @@
       </template>
     </div>
     <u-button
-      v-if="searchTerm && status === 'error'"
+      v-if="status === 'error'"
       variant="secondary"
       @click="$emit('retry')">
       Retry search
@@ -49,6 +50,9 @@ const props = defineProps<{
 }>();
 defineEmits<{ retry: [] }>();
 
+const idleHeading = computed(() =>
+  props.searchTerm ? "Keep typing" : "Search the site",
+);
 const feedbackIcon = computed(() => {
   if (props.status === "error") {
     return "feather:alert-circle";

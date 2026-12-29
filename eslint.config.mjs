@@ -44,6 +44,27 @@ export default withNuxt(
   {
     files: ["**/*.{ts,tsx,mts,cts,vue}"],
     rules: {
+      // Ambient augmentations must retain the platform/framework names.
+      "@typescript-eslint/naming-convention": [
+        "error",
+        {
+          selector: "interface",
+          format: ["PascalCase"],
+          filter: {
+            regex: "^(Window|NitroRuntimeHooks)$",
+            match: true,
+          },
+        },
+        {
+          selector: "interface",
+          format: ["PascalCase"],
+          prefix: ["I"],
+          filter: {
+            regex: "^(Window|NitroRuntimeHooks)$",
+            match: false,
+          },
+        },
+      ],
       // Numeric IDs and CSS dimensions have intentional string representations.
       "@typescript-eslint/restrict-template-expressions": [
         "error",

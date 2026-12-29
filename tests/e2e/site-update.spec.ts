@@ -13,7 +13,7 @@ const source = transpileModule(
   { compilerOptions: { module: ModuleKind.CommonJS } },
 ).outputText;
 
-function mountUpdate() {
+function mountUpdate(client = true) {
   const errors: unknown[] = [];
   let calls = 0;
   const pwa = {
@@ -40,7 +40,8 @@ function mountUpdate() {
     exports: module.exports,
     require: () => ({ defineComponent: (options: unknown) => options }),
     ref,
-    useNuxtApp: () => ({ $pwa: pwa }),
+    window: client ? {} : undefined,
+    useNuxtApp: () => ({ $pwa: client ? pwa : undefined }),
     console: {
       error: (...args: unknown[]) => {
         errors.push(args);
@@ -50,6 +51,13 @@ function mountUpdate() {
   const state = module.exports.default.setup({}, { expose: () => {} });
   return { state, pwa, errors, calls: () => calls };
 }
+
+test("Server rendering tolerates a missing PWA injection", async () => {
+  const app = mountUpdate(false);
+  await app.state.update();
+  expect(app.calls()).toBe(0);
+  expect(app.errors).toHaveLength(0);
+});
 
 test("Update now delegates activation and reload handling to the package", async () => {
   const app = mountUpdate();

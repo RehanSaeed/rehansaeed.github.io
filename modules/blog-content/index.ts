@@ -4,10 +4,10 @@ import { dirname, join, posix, relative } from "node:path";
 import { addTemplate, defineNuxtModule } from "nuxt/kit";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
-import remarkToc from "remark-toc";
 import { tagPath } from "../../shared/utils/tag";
 import {
   contentImagePattern,
+  buildTableOfContents,
   findEmailsOutsideCode,
   headings,
   normalizeVideoParagraphs,
@@ -172,7 +172,6 @@ export default defineNuxtModule({
       "blog-embed-snippet": { instance: remarkEmbedSnippet },
       "blog-containers": { instance: remarkContainers },
       "blog-kbd": { instance: remarkKbd },
-      "remark-toc": { instance: remarkToc },
       "blog-mermaid": { instance: remarkMermaid },
       "remark-math": { instance: remarkMath },
       "blog-youtube": { instance: remarkYouTube },
@@ -197,7 +196,8 @@ export default defineNuxtModule({
       }),
     );
 
-    nuxt.hook("content:file:afterParse", ({ file, content, collection }) => {
+    nuxt.hook("content:file:afterParse", (event) => {
+      const { file, content, collection } = event;
       if (collection.name !== "posts" && collection.name !== "portfolio") {
         return;
       }
@@ -222,6 +222,9 @@ export default defineNuxtModule({
         comments: [],
       };
       restoreKeptTags(body.value);
+      if (content.tableOfContents) {
+        Object.assign(body, { toc: buildTableOfContents(body.value) });
+      }
       normalizeVideoParagraphs(body.value);
       const fileDir = posix.dirname(toPosix(relative(contentDir, file.path)));
       rewriteRelativeImages(body.value, fileDir, imageMetadata);

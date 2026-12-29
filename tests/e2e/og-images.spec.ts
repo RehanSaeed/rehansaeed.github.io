@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
-import { Renderer, type Node } from "@takumi-rs/core";
+import type { Node } from "@takumi-rs/core";
 import { load } from "cheerio";
 import sharp from "sharp";
 import ts from "typescript";
@@ -13,6 +13,10 @@ import { h, type Component } from "vue";
 import { compileScript, parse } from "vue/compiler-sfc";
 import { renderToString } from "vue/server-renderer";
 import { z } from "zod";
+import {
+  createOgTitleRenderer,
+  fitOgTitleLines,
+} from "../../server/utils/og-title-lines";
 
 const styleSchema = z
   .looseObject({
@@ -181,30 +185,11 @@ test("Rendered social cards use the post hero, title and current branding", asyn
 });
 
 async function verifyNativeTitleBackgrounds() {
-  const source = await readFile("server/utils/og-title-lines.ts", "utf8");
-  const exports: {
-    fitOgTitleLines?: typeof import("../../server/utils/og-title-lines").fitOgTitleLines;
-  } = {};
-  runInNewContext(
-    ts.transpileModule(source, {
-      compilerOptions: {
-        module: ts.ModuleKind.CommonJS,
-        target: ts.ScriptTarget.ESNext,
-      },
-    }).outputText,
-    { exports },
+  const renderer = await createOgTitleRenderer(async (key) =>
+    key.endsWith(".woff2")
+      ? readFile(join("node_modules", "@fontsource", "audiowide", "files", key))
+      : null,
   );
-  if (!exports.fitOgTitleLines) {
-    throw new Error("Missing title layout helper");
-  }
-  const renderer = new Renderer();
-  await renderer.registerFont({
-    name: "Audiowide",
-    data: await readFile(
-      "node_modules/@fontsource/audiowide/files/audiowide-latin-400-normal.woff",
-    ),
-    weight: 400,
-  });
   for (const [title, lineCount] of [
     ["Blog", 1],
     [cssTitle, 2],
@@ -244,10 +229,7 @@ async function verifyNativeTitleBackgrounds() {
         },
       ],
     };
-    await exports.fitOgTitleLines(
-      { type: "container", children: [root] },
-      renderer,
-    );
+    await fitOgTitleLines({ type: "container", children: [root] }, renderer);
     const foreground = root.children?.[1];
     if (foreground?.type !== "container") {
       throw new Error("Missing foreground");
@@ -288,7 +270,7 @@ async function verifyNativeTitleBackgrounds() {
   }
 }
 
-test("Native title backgrounds fit each wrapped line without fading the text", async () => {
+test("Native title backgrounds fit each wrapped line with only WOFF2 available", async () => {
   await expect(verifyNativeTitleBackgrounds()).resolves.toBeUndefined();
 });
 
