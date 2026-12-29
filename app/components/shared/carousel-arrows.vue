@@ -96,8 +96,10 @@ watch(
 .carousel-arrows__shell {
   @include button-lift.button-lift();
 
+  --carousel-arrows-background: rgb(0 0 0 / 65%);
+
   border-radius: 50%;
-  background-color: rgb(0 0 0 / 65%);
+  background-color: var(--carousel-arrows-background);
 
   &--unavailable {
     visibility: hidden;
@@ -120,10 +122,26 @@ watch(
   &:focus-visible {
     outline-offset: calc(var(--global-focus-outline-offset) * -2);
   }
+
+  @media (forced-colors: none) {
+    &:is(:hover, :focus-visible) {
+      background-clip: border-box;
+    }
+
+    &:focus-visible {
+      outline-color: var(--button-icon-hover-color);
+    }
+  }
 }
 
 [data-theme="dark"] .carousel-arrows {
   --carousel-arrows-hover-color: var(--global-alternate-accent-color);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .carousel-arrows__shell {
+    --carousel-arrows-background: #000;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
