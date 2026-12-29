@@ -1,4 +1,16 @@
-import type { Node, Renderer } from "@takumi-rs/core";
+import { Renderer, type Node } from "@takumi-rs/core";
+
+export const createOgTitleRenderer = async (
+  readFont: (key: string) => Promise<Uint8Array | null>,
+) => {
+  const font = await readFont("audiowide-latin-400-normal.woff2");
+  if (!font) {
+    throw new Error("Missing Audiowide social card font");
+  }
+  const renderer = new Renderer();
+  await renderer.registerFont({ name: "Audiowide", data: font, weight: 400 });
+  return renderer;
+};
 
 export async function fitOgTitleLines(
   root: Node,
