@@ -115,6 +115,10 @@ const onSeekPointerMove = (event: PointerEvent): void => {
   inset-block-end: 0;
   margin: 0;
 
+  &:focus {
+    box-shadow: none;
+  }
+
   &::-webkit-slider-runnable-track {
     background: transparent;
     block-size: 4px;

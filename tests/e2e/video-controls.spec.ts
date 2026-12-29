@@ -582,6 +582,8 @@ test("Volume tooltip follows the range value on hover, keyboard focus and fullsc
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(volume).toBeFocused();
+  await expect(volume).toHaveCSS("box-shadow", "none");
+  await expect(volume).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Home");
   await expect(tooltip).toHaveText("Volume: 0%");
   await page.keyboard.press("ArrowRight");
