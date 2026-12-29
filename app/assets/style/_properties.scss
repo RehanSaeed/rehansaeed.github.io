@@ -210,6 +210,11 @@
   --global-accent-color: hsl(264 82% 50%);
   --global-alternate-accent-color: hsl(254 100% 87%);
   --global-background-color: hsl(216 24% 98%);
+  --global-translucent-background-color: color-mix(
+    in srgb,
+    var(--global-background-color) 90%,
+    transparent
+  );
   --global-content-background-color: hsl(0 0% 100%);
   --global-border-color: hsl(0 0% 0% / 0.1);
   --global-body-color: hsl(0 0% 27%);
@@ -262,11 +267,16 @@
   --global-danger-background-color: hsl(0 100% 95%);
   --global-danger-border-color: hsl(0 100% 30%);
   --global-danger-body-color: hsl(0 0% 0%);
+  --global-danger-text-color: var(--global-danger-border-color);
   --global-danger-title-color: hsl(0 100% 10%);
 
   @media (prefers-contrast: more) {
     --global-body-color: hsl(0 0% 0%);
     --global-title-color: hsl(0 0% 0%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    --global-translucent-background-color: var(--global-background-color);
   }
 }
 
@@ -275,6 +285,11 @@
   --global-accent-color: hsl(254 100% 87%);
   --global-alternate-accent-color: hsl(264 82% 50%);
   --global-background-color: hsl(207 62% 14%);
+  --global-translucent-background-color: color-mix(
+    in srgb,
+    var(--global-background-color) 90%,
+    transparent
+  );
   --global-content-background-color: hsl(206 64% 16%);
   --global-border-color: hsl(0 0% 100% / 0.1);
   --global-body-color: hsl(203 20% 90%);
@@ -327,10 +342,15 @@
   --global-danger-background-color: hsl(0 100% 9%);
   --global-danger-border-color: hsl(0 100% 30%);
   --global-danger-body-color: var(--global-title-color);
+  --global-danger-text-color: hsl(0 100% 75%);
   --global-danger-title-color: var(--global-title-color);
 
   @media (prefers-contrast: more) {
     --global-body-color: hsl(203 20% 100%);
     --global-title-color: hsl(0 0% 100%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    --global-translucent-background-color: var(--global-background-color);
   }
 }

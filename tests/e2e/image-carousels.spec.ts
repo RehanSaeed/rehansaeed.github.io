@@ -855,12 +855,16 @@ test("Cover Flow pagination retains visible keyboard focus and touch targets", a
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
   await expect(firstDot).not.toHaveAttribute("aria-current");
-  await expect(secondDot.locator("span")).toHaveCSS(
-    "width",
-    await page.evaluate(
-      () => getComputedStyle(document.documentElement).fontSize,
-    ),
+  const rootFontSize = await page.evaluate(() =>
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   );
+  await expect
+    .poll(() =>
+      secondDot
+        .locator("span")
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBeCloseTo(rootFontSize, 1);
   await expect(firstDot.locator("span")).toHaveCSS("width", "10px");
   await expect(firstDot).toHaveCSS("width", "44px");
   await expect(firstDot).toHaveCSS("height", "44px");
@@ -952,6 +956,58 @@ for (const width of [375, 1280, 3440]) {
       .toBeLessThanOrEqual(1);
   });
 }
+
+test("Native carousel arrows use opaque black with reduced transparency", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- Reduced transparency emulation requires Chromium's DevTools protocol.
+  test.skip(browserName !== "chromium");
+  const supported = await page.evaluate(() =>
+    CSS.supports("selector(::scroll-button(inline-end))"),
+  );
+  // eslint-disable-next-line playwright/no-skipped-test -- Only supporting browsers generate the native arrows.
+  test.skip(!supported, "This browser does not generate CSS scroll buttons.");
+  const cdp = await context.newCDPSession(page);
+  try {
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+    });
+    await page.goto("/cheat-sheet/#carousel", {
+      waitUntil: "domcontentloaded",
+    });
+    const gallery = page
+      .getByRole("region", { name: "Image gallery" })
+      .filter({ has: page.locator("figure") });
+    const track = gallery.getByRole("list", { name: "Gallery images" });
+    await expect(gallery.locator(".carousel__position")).toHaveText(
+      "Image 1 of 6",
+    );
+    await track.hover();
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      await expect
+        .poll(() =>
+          track.evaluate((element) => {
+            const style = getComputedStyle(
+              element,
+              "::scroll-button(inline-end)",
+            );
+            return {
+              opacity: style.opacity,
+              background: style.backgroundColor,
+            };
+          }),
+        )
+        .toEqual({ opacity: "1", background: "rgb(0, 0, 0)" });
+    }
+  } finally {
+    await cdp.detach();
+  }
+});
 
 test.describe("Touch gesture tracking", () => {
   test.use({
