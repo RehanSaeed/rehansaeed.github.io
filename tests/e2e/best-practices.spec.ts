@@ -77,6 +77,8 @@ test.describe("Nuxt best practices", () => {
   });
 
   for (const width of [375, 1280]) {
+    const position = width === 1280 ? "x" : "y";
+    const dimension = width === 1280 ? "width" : "height";
     for (const colorScheme of ["light", "dark"] as const) {
       test(`Footer fits ${width}px in ${colorScheme} mode before and after rendering`, async ({
         page,
@@ -96,10 +98,28 @@ test.describe("Nuxt best practices", () => {
         const supportsFieldSizing = await page.evaluate(() =>
           CSS.supports("field-sizing", "content"),
         );
-        await email.fill(`${"reader".repeat(8)}@example.com`);
+        await email.fill(`${"reader".repeat(30)}@example.com`);
         await expect
           .poll(async () => (await email.boundingBox())!.width - initialWidth)
           .toBeGreaterThanOrEqual(Number(supportsFieldSizing));
+        const gap = await newsletter
+          .locator(".newsletter__form")
+          .evaluate((form) =>
+            Number.parseFloat(getComputedStyle(form).columnGap),
+          );
+        await expect
+          .poll(async () => {
+            const inputBounds = (await email.boundingBox())!;
+            const buttonBounds = (await newsletter
+              .getByRole("button", { name: "Subscribe" })
+              .boundingBox())!;
+            return (
+              buttonBounds[position] -
+              inputBounds[position] -
+              inputBounds[dimension]
+            );
+          })
+          .toBeCloseTo(gap, 0);
         for (const control of await newsletter
           .locator('input[type="email"], button[type="submit"]')
           .all()) {

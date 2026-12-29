@@ -94,7 +94,7 @@ const metadata = useAppConfig().site;
 .newsletter__control {
   field-sizing: content;
   grid-area: input;
-  max-inline-size: min(100%, 24rem);
+  max-inline-size: 24rem;
 }
 
 .newsletter__title {
