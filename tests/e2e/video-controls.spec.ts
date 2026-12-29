@@ -794,7 +794,14 @@ test("Volume tooltip stays visible while dragging the slider", async ({
     { steps: 5 },
   );
   await expect(tooltip).toBeVisible();
+  // Firefox drops a range drag's release over the video, so release on the slider.
+  await page.mouse.move(bounds.x + bounds.width / 2, y, { steps: 5 });
   await page.mouse.up();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(
+    bounds.x + bounds.width / 2,
+    bounds.y + bounds.height + 60,
+  );
   await expect(tooltip).toHaveCount(0);
 });
 
