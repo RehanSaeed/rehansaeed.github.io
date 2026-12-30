@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 const postPath = "/on-the-etiquette-of-pull-request-comments/";
 
-for (const width of [390, 868, 1920]) {
+for (const width of [1200, 1920]) {
   test(`Hides sticky navigation on downward scroll when supported at ${width}px`, async ({
     page,
   }) => {
@@ -75,5 +75,43 @@ for (const width of [390, 868, 1920]) {
       window.scrollTo({ top: 500, behavior: "instant" });
     });
     await expect.poll(async () => (await navigation.boundingBox())?.y).toBe(0);
+  });
+}
+
+for (const width of [390, 868]) {
+  test(`Keeps narrow navigation in document flow at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(postPath);
+    const navigation = page.locator(".navigation");
+    const initialBounds = await navigation.boundingBox();
+    expect(initialBounds).not.toBeNull();
+
+    await page.mouse.move(width / 2, 800);
+    await page.mouse.wheel(0, 800);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(700);
+    await page.mouse.wheel(0, -100);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeLessThan(750);
+    await expect
+      .poll(async () => {
+        const bounds = await navigation.boundingBox();
+        return bounds ? bounds.y + bounds.height : undefined;
+      })
+      .toBeLessThan(0);
+    await expect
+      .poll(async () => {
+        const bounds = await navigation.boundingBox();
+        const scrollY = await page.evaluate(() => window.scrollY);
+        return bounds && initialBounds
+          ? Math.abs(bounds.y + scrollY - initialBounds.y)
+          : undefined;
+      })
+      .toBeLessThan(1);
   });
 }
