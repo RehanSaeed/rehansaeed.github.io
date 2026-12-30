@@ -21,7 +21,6 @@
     "url": "git+https://github.com/RehanSaeed/rehansaeed.github.io.git"
   },
   "dependencies": {
-    "@floating-ui/vue": "2.0.2",
     "@fontsource-variable/cascadia-code": "6.0.0",
     "@fontsource/audiowide": "6.0.0",
     "@nuxt/content": "3.17.1",

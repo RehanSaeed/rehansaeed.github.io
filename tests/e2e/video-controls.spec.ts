@@ -64,6 +64,46 @@ const openVideo = async (page: Page, baseURL: string | undefined) => {
   return { video, player };
 };
 
+test("Seek tooltips follow the pointer", async ({ page, baseURL }) => {
+  const { player } = await openVideo(page, baseURL);
+  const progress = player.locator(".prose-video__progress");
+  const bounds = await progress.boundingBox();
+  const tooltip = page.getByRole("tooltip", { name: /^\d+:\d{2}$/ });
+  for (const fraction of [0.25, 0.75]) {
+    const x = Math.round(bounds!.x + bounds!.width * fraction);
+    await page.mouse.move(x, bounds!.y + bounds!.height / 2);
+    await expect(tooltip).toBeVisible();
+    await expect
+      .poll(async () => {
+        const preview = await tooltip.boundingBox();
+        return preview
+          ? Math.abs(preview.x + preview.width / 2 - x)
+          : Number.POSITIVE_INFINITY;
+      })
+      .toBeLessThan(1);
+  }
+});
+
+test("Native tooltip titles are removed while video controls suppress tooltips", async ({
+  page,
+  baseURL,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLElement.prototype, "showPopover", {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  const { player } = await openVideo(page, baseURL);
+  const speed = player.getByRole("button", { name: /^Playback speed:/ });
+  await expect(speed).toHaveAttribute("title", "Playback speed");
+  await speed.click();
+  await expect(speed).not.toHaveAttribute("title");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await speed.click();
+  await expect(speed).toHaveAttribute("title", "Playback speed");
+});
+
 test("Video disclosure animates its content when motion is enabled and supported", async ({
   page,
   baseURL,
