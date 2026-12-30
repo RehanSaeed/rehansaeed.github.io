@@ -101,7 +101,9 @@ test.describe("Nuxt best practices", () => {
           .toBe(width);
         const newsletter = page.locator(".newsletter");
         await newsletter.scrollIntoViewIfNeeded();
-        const email = newsletter.getByLabel(/Stay up to date/);
+        const email = newsletter.getByRole("textbox", {
+          name: "Email address",
+        });
         const initialWidth = (await email.boundingBox())!.width;
         const supportsFieldSizing = await page.evaluate(() =>
           CSS.supports("field-sizing", "content"),
