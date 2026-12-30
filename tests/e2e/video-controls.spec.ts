@@ -64,7 +64,7 @@ const openVideo = async (page: Page, baseURL: string | undefined) => {
   return { video, player };
 };
 
-test("Video disclosure animates its content when motion is enabled and supported", async ({
+test("Video disclosure animates its content when motion is enabled", async ({
   page,
   baseURL,
 }) => {
@@ -77,68 +77,52 @@ test("Video disclosure animates its content when motion is enabled and supported
   const speed = player.getByRole("button", { name: /^Playback speed:/ });
   const disclosure = speed.locator("xpath=ancestor::details");
   const options = player.getByRole("group", { name: "Playback speed options" });
-  const supported = await page.evaluate(
-    () =>
-      CSS.supports("transition-behavior: allow-discrete") &&
-      CSS.supports("selector(details::details-content)"),
-  );
 
   await speed.focus();
+  // Firefox reports "auto" for ::details-content. Sample the fieldset's travel
+  // on animation frames so a slow automation round trip cannot miss the motion.
+  const motion = await disclosure.evaluateHandle((element) => {
+    const summary = element.querySelector("summary")!;
+    const menu = element.querySelector("fieldset")!;
+    const offset = () =>
+      summary.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+    const closed = offset();
+    const samples = { opening: false, closing: false, height: 0 };
+    const sample = () => {
+      const open = element.hasAttribute("open");
+      samples.height = offset() - closed;
+      if (
+        samples.height > 0 &&
+        samples.height < menu.getBoundingClientRect().height
+      ) {
+        samples[open ? "opening" : "closing"] = true;
+      }
+      if (open || samples.height > 0) {
+        requestAnimationFrame(sample);
+      }
+    };
+    element.addEventListener("toggle", () => requestAnimationFrame(sample), {
+      once: true,
+    });
+    return samples;
+  });
   await page.keyboard.press("Enter");
   await expect(disclosure).toHaveAttribute("open", "");
-  await expect
-    .poll(
-      () =>
-        !supported ||
-        disclosure.evaluate(
-          (element) =>
-            Number.parseFloat(
-              getComputedStyle(element, "::details-content").blockSize,
-            ) > 0 &&
-            Number.parseFloat(
-              getComputedStyle(element, "::details-content").blockSize,
-            ) <
-              (element.querySelector("fieldset")?.getBoundingClientRect()
-                .height ?? 0),
-        ),
-    )
-    .toBe(true);
+  await expect.poll(() => motion.evaluate((s) => s.opening)).toBe(true);
   await expect(options).toBeVisible();
-  await expect
-    .poll(
-      () =>
-        !supported ||
-        disclosure.evaluate((element) => {
-          const height = Number.parseFloat(
-            getComputedStyle(element, "::details-content").blockSize,
-          );
-          const contentHeight =
-            element.querySelector("fieldset")?.getBoundingClientRect().height ??
-            0;
-          return Math.abs(height - contentHeight) < 1;
-        }),
-    )
-    .toBe(true);
-
-  // The fieldset may become hidden before the details-content exit transition ends.
   const contentHeight = await options.evaluate(
     (element) => element.getBoundingClientRect().height,
   );
+  const revealedHeight = () => motion.evaluate((s) => s.height);
+  await expect
+    .poll(async () => Math.abs((await revealedHeight()) - contentHeight))
+    .toBeLessThan(1);
+
   await page.keyboard.press("Escape");
   await expect(disclosure).not.toHaveAttribute("open");
   await expect(speed).toBeFocused();
-  await expect
-    .poll(
-      () =>
-        !supported ||
-        disclosure.evaluate((element, expectedContentHeight) => {
-          const height = Number.parseFloat(
-            getComputedStyle(element, "::details-content").blockSize,
-          );
-          return height > 0 && height < expectedContentHeight;
-        }, contentHeight),
-    )
-    .toBe(true);
+  await expect.poll(() => motion.evaluate((s) => s.closing)).toBe(true);
+  await expect.poll(revealedHeight).toBe(0);
   await expect(options).toBeHidden();
 });
 
@@ -1267,6 +1251,32 @@ test("Full-width controls remain contained with large touch targets in both them
   await expect(play).toHaveCSS("outline-style", "solid");
 });
 
+const expectSliderThumb = async (
+  slider: Locator,
+  pseudo: string,
+  expectedShape: string,
+) => {
+  const shape = await slider.evaluate((input, selector) => {
+    const style = getComputedStyle(input, selector);
+    return style.length ? style.getPropertyValue("corner-shape") : null;
+  }, pseudo);
+  if (shape !== null) {
+    expect(shape).toBe(expectedShape);
+    return;
+  }
+
+  // WebKit returns an empty style declaration for native slider thumbs.
+  // Check the actual paint against both shapes instead.
+  const painted = await slider.screenshot({ animations: "disabled" });
+  const withShape = (corner: string) =>
+    slider.screenshot({
+      animations: "disabled",
+      style: `.prose-video input[type="range"]${pseudo} { corner-shape: ${corner} !important; }`,
+    });
+  expect(painted.equals(await withShape("squircle"))).toBe(true);
+  expect(painted.equals(await withShape("round"))).toBe(!expectedShape);
+};
+
 test("Video controls use squircle panels, buttons and sliders", async ({
   page,
   baseURL,
@@ -1287,10 +1297,9 @@ test("Video controls use squircle panels, buttons and sliders", async ({
       radius: getComputedStyle(probe).borderTopLeftRadius,
     };
     probe.remove();
-    const read = (selector: string, pseudo?: string) => {
+    const read = (selector: string) => {
       const style = getComputedStyle(
         element.closest(".prose-video")!.querySelector(selector)!,
-        pseudo,
       );
       return {
         shape: style.getPropertyValue("corner-shape"),
@@ -1320,20 +1329,27 @@ test("Video controls use squircle panels, buttons and sliders", async ({
           element.querySelector(".prose-video__speed-label input")!,
         ).appearance,
       ],
-      thumbs: [
-        read(".prose-video__volume input", thumb),
-        read(".prose-video__speed-label input", thumb),
-        read(".prose-video__seek-input", thumb),
-      ],
+      thumb,
     };
   });
   for (const panel of shapes.panels) {
     expect(panel).toEqual(shapes.expected);
   }
-  for (const control of [...shapes.rounded, ...shapes.thumbs]) {
+  for (const control of shapes.rounded) {
     expect(control.shape).toBe(shapes.expected.shape);
   }
   expect(shapes.sliders).toEqual(["none", "none"]);
+  for (const selector of [
+    ".prose-video__volume input",
+    ".prose-video__speed-label input",
+    ".prose-video__seek-input",
+  ]) {
+    await expectSliderThumb(
+      player.locator(selector),
+      shapes.thumb,
+      shapes.expected.shape,
+    );
+  }
 });
 
 test("Range sliders show only the focus outline, without the global input shadow", async ({

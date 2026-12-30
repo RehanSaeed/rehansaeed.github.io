@@ -450,6 +450,7 @@ onUnmounted(() => {
   .prose-video__disclosure::details-content {
     // WebKit jumps to auto when the disclosure is absolutely positioned.
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 0fr);
     position: absolute;
     inset-inline-end: 8px;
@@ -457,7 +458,7 @@ onUnmounted(() => {
     z-index: 2;
     inline-size: max-content;
     max-inline-size: calc(100% - 16px);
-    overflow: clip;
+    overflow-block: clip;
   }
 
   .prose-video__disclosure[open]::details-content {

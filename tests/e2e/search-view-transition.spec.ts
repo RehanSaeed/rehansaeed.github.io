@@ -214,7 +214,16 @@ const openResult = async (page: Page) => {
     .locator("img")
     .evaluate((image: HTMLImageElement) => image.decode());
   const dialog = page.locator("dialog[open]");
-  await expect(dialog).toHaveCSS("transform", "none");
+  await expect
+    .poll(() =>
+      dialog.evaluate((element) => {
+        const { transform } = getComputedStyle(element);
+        return (
+          transform === "none" || new DOMMatrixReadOnly(transform).isIdentity
+        );
+      }),
+    )
+    .toBe(true);
   await dialog.evaluate(async (dialog) => {
     await Promise.all(
       dialog.getAnimations().map((animation) => animation.finished),
