@@ -45,7 +45,9 @@ const openVideo = async (page: Page, baseURL: string | undefined) => {
     (url) => url.origin !== new URL(baseURL!).origin,
     (route) => route.fulfill({ status: 204 }),
   );
-  await page.goto("/ai-learnings-from-upgrading-my-blog/");
+  await page.goto("/ai-learnings-from-upgrading-my-blog/", {
+    waitUntil: "domcontentloaded",
+  });
   const video = page.getByLabel(videoLabel, { exact: true });
   await video.scrollIntoViewIfNeeded();
   const player = page.getByRole("group", { name: `${videoLabel} controls` });
@@ -919,48 +921,47 @@ test("Media errors retain controls and a direct source escape", async ({
   ).toBeVisible();
 });
 
-test("Full-width controls remain contained with large touch targets in both themes and forced colours", async ({
-  page,
-  baseURL,
-}) => {
-  const { video, player } = await openVideo(page, baseURL);
-  await video.evaluate((element) => {
-    if (!(element instanceof HTMLVideoElement)) {
-      throw new TypeError("Expected video.");
-    }
-    element.addTextTrack(
-      "captions",
-      "English captions with a long language label",
-      "en",
-    ).mode = "disabled";
-  });
-  await expect(
-    player.getByRole("button", { name: /^Captions:/ }),
-  ).toBeVisible();
-  await expect(player.locator(".prose-video__progress")).toHaveCSS(
-    "height",
-    "4px",
-  );
-  const readMenuLayout = (element: Element) => {
-    const menu = element.getBoundingClientRect();
-    const track = element
-      .closest(".prose-video")!
-      .querySelector(".prose-video__progress")!
-      .getBoundingClientRect();
-    return {
-      x: menu.x,
-      width: menu.width,
-      trackGap: track.top - menu.bottom,
-    };
-  };
-  for (const theme of ["light", "dark"]) {
-    const colors = await setVideoTheme(page, theme);
+for (const width of [1280, 375, 320]) {
+  test(`Full-width controls remain contained with large touch targets at ${width}px in both themes and forced colours`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const { video, player } = await openVideo(page, baseURL);
+    await video.evaluate((element) => {
+      if (!(element instanceof HTMLVideoElement)) {
+        throw new TypeError("Expected video.");
+      }
+      element.addTextTrack(
+        "captions",
+        "English captions with a long language label",
+        "en",
+      ).mode = "disabled";
+    });
     await expect(
-      player.getByRole("slider", { name: "Video position" }),
-    ).toHaveCSS("accent-color", colors.accent);
-    for (const width of [1280, 375, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      await video.scrollIntoViewIfNeeded();
+      player.getByRole("button", { name: /^Captions:/ }),
+    ).toBeVisible();
+    await expect(player.locator(".prose-video__progress")).toHaveCSS(
+      "height",
+      "4px",
+    );
+    const readMenuLayout = (element: Element) => {
+      const menu = element.getBoundingClientRect();
+      const track = element
+        .closest(".prose-video")!
+        .querySelector(".prose-video__progress")!
+        .getBoundingClientRect();
+      return {
+        x: menu.x,
+        width: menu.width,
+        trackGap: track.top - menu.bottom,
+      };
+    };
+    for (const theme of ["light", "dark"]) {
+      const colors = await setVideoTheme(page, theme);
+      await expect(
+        player.getByRole("slider", { name: "Video position" }),
+      ).toHaveCSS("accent-color", colors.accent);
       const layout = await player.evaluate((element) => {
         const bounds = element.getBoundingClientRect();
         const mediaBounds = element
@@ -1046,6 +1047,15 @@ test("Full-width controls remain contained with large touch targets in both them
               getComputedStyle(element.querySelector(selector)!)
                 .backgroundColor,
           ),
+          gaps: [
+            ".prose-video__playback",
+            ".prose-video__utilities",
+            ".prose-video__speed-adjust",
+            ".prose-video__speed-presets",
+          ].map(
+            (selector) =>
+              getComputedStyle(element.querySelector(selector)!).columnGap,
+          ),
           targets: buttons.every((button) => {
             const box = button.getBoundingClientRect();
             return box.width >= 44 && box.height >= 44;
@@ -1102,17 +1112,11 @@ test("Full-width controls remain contained with large touch targets in both them
       expect(layout.seekHitAreaBottom).toBeLessThanOrEqual(layout.rowTop);
       expect(layout.timeSpacing).toBe(width > 600 ? 12 : width > 340 ? 8 : 4);
       expect(layout.timeEndSpacing).toBe(width > 600 ? 16 : 8);
-      for (const [selector, gap] of [
-        [".prose-video__playback", "3px"],
-        [".prose-video__utilities", "3px"],
-        [".prose-video__speed-adjust", "6px"],
-        [".prose-video__speed-presets", "6px"],
-      ] as const) {
-        await expect(player.locator(selector)).toHaveCSS(
-          "column-gap",
-          width <= 340 ? "0px" : gap,
-        );
-      }
+      expect(layout.gaps).toEqual(
+        width <= 340
+          ? ["0px", "0px", "0px", "0px"]
+          : ["3px", "3px", "6px", "6px"],
+      );
       expect(layout.volumeGap).toEqual(
         width > 600 ? expect.closeTo(3, 3) : null,
       );
@@ -1163,27 +1167,37 @@ test("Full-width controls remain contained with large touch targets in both them
       );
       const presets = speeds.locator(".prose-video__speed-presets button");
       await expect(presets).toHaveCount(6);
-      for (const preset of await presets.all()) {
-        const bounds = await preset.boundingBox();
-        expect(bounds!.width).toBeCloseTo(44, 3);
-        expect(bounds!.height).toBeCloseTo(44, 3);
-        await expect(preset).toHaveCSS("border-radius", "50%");
-        expect(bounds!.x).toBeGreaterThanOrEqual(speedMenu.x);
-        expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(
+      const buttons = await speeds.evaluate((element) => {
+        const measure = (selector: string) =>
+          Array.from(element.querySelectorAll(selector), (button) => {
+            const { x, width, height } = button.getBoundingClientRect();
+            return {
+              x,
+              width,
+              height,
+              radius: getComputedStyle(button).borderRadius,
+            };
+          });
+        return {
+          presets: measure(".prose-video__speed-presets button"),
+          steps: measure(".prose-video__speed-adjust button"),
+        };
+      });
+      expect(buttons.steps).toHaveLength(2);
+      for (const button of [...buttons.presets, ...buttons.steps]) {
+        expect(button.width).toBeCloseTo(44, 3);
+        expect(button.height).toBeCloseTo(44, 3);
+        expect(button.radius).toBe("50%");
+        expect(button.x).toBeGreaterThanOrEqual(speedMenu.x);
+        expect(button.x + button.width).toBeLessThanOrEqual(
           speedMenu.x + speedMenu.width,
         );
       }
-      const stepButtons = speeds.locator(".prose-video__speed-adjust button");
-      for (const [index, stepButton] of (await stepButtons.all()).entries()) {
-        const bounds = await stepButton.boundingBox();
-        const alignedPreset = await presets
-          .nth(index === 0 ? 0 : width <= 340 ? 2 : 5)
-          .boundingBox();
-        expect(bounds!.width).toBeCloseTo(44, 3);
-        expect(bounds!.height).toBeCloseTo(44, 3);
-        expect(bounds!.x).toBeCloseTo(alignedPreset!.x, 3);
-        await expect(stepButton).toHaveCSS("border-radius", "50%");
-      }
+      expect(buttons.steps[0]!.x).toBeCloseTo(buttons.presets[0]!.x, 3);
+      expect(buttons.steps[1]!.x).toBeCloseTo(
+        buttons.presets[width <= 340 ? 2 : 5]!.x,
+        3,
+      );
       const fasterPreset = presets.filter({ hasText: "2.5" });
       await fasterPreset.hover();
       await expect(fasterPreset).toHaveCSS("color", colors.accent);
@@ -1240,16 +1254,19 @@ test("Full-width controls remain contained with large touch targets in both them
       await expect(play).toHaveCSS("outline-offset", "3px");
       await page.keyboard.press("Tab");
     }
-  }
-  await page.emulateMedia({ forcedColors: "active" });
-  const play = player.getByRole("button", { name: "Play video", exact: true });
-  await play.focus();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Shift+Tab");
-  await expect(play).toBeFocused();
-  await expect(play).toHaveCSS("border-top-style", "solid");
-  await expect(play).toHaveCSS("outline-style", "solid");
-});
+    await page.emulateMedia({ forcedColors: "active" });
+    const play = player.getByRole("button", {
+      name: "Play video",
+      exact: true,
+    });
+    await play.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(play).toBeFocused();
+    await expect(play).toHaveCSS("border-top-style", "solid");
+    await expect(play).toHaveCSS("outline-style", "solid");
+  });
+}
 
 const expectSliderThumb = async (
   slider: Locator,
