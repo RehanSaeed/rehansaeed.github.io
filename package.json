@@ -21,7 +21,7 @@
     "url": "git+https://github.com/RehanSaeed/rehansaeed.github.io.git"
   },
   "dependencies": {
-    "@fontsource-variable/cascadia-code": "6.0.0",
+    "@fontsource-variable/cascadia-code": "6.0.1",
     "@fontsource/audiowide": "6.0.0",
     "@nuxt/content": "3.17.1",
     "@nuxt/icon": "2.6.5",
