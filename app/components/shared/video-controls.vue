@@ -445,28 +445,27 @@ onUnmounted(() => {
   z-index: 2;
 }
 
-@supports (interpolate-size: allow-keywords) and
-  (transition-behavior: allow-discrete) and selector(details::details-content) {
-  .prose-video__disclosure {
-    interpolate-size: allow-keywords;
-  }
-
+@supports (transition-behavior: allow-discrete) and
+  selector(details::details-content) {
   .prose-video__disclosure::details-content {
+    // WebKit jumps to auto when the disclosure is absolutely positioned.
+    display: grid;
+    grid-template-rows: minmax(0, 0fr);
     position: absolute;
     inset-inline-end: 8px;
     inset-block-end: calc(100% + 12px);
     z-index: 2;
     inline-size: max-content;
     max-inline-size: calc(100% - 16px);
-    block-size: 0;
     overflow: clip;
   }
 
   .prose-video__disclosure[open]::details-content {
-    block-size: auto;
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .prose-video__menu {
+    align-self: start;
     position: static;
     inline-size: 100%;
     max-inline-size: 100%;
@@ -475,7 +474,7 @@ onUnmounted(() => {
   @media (prefers-reduced-motion: no-preference) {
     .prose-video__disclosure::details-content {
       transition:
-        block-size var(--global-duration-1) ease,
+        grid-template-rows var(--global-duration-1) ease,
         content-visibility var(--global-duration-1) allow-discrete;
     }
   }

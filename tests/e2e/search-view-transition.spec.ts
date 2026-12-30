@@ -213,7 +213,9 @@ const openResult = async (page: Page) => {
   await link
     .locator("img")
     .evaluate((image: HTMLImageElement) => image.decode());
-  await page.locator("dialog[open]").evaluate(async (dialog) => {
+  const dialog = page.locator("dialog[open]");
+  await expect(dialog).toHaveCSS("transform", "none");
+  await dialog.evaluate(async (dialog) => {
     await Promise.all(
       dialog.getAnimations().map((animation) => animation.finished),
     );

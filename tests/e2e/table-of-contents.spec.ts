@@ -650,8 +650,12 @@ test("Deeply nested contents links retain hierarchy and interaction states", asy
     );
     await page.mouse.down();
     await expect(background).not.toHaveCSS("fill", hoverFill);
+    const pressedFill = await background.evaluate(
+      (element) => getComputedStyle(element).fill,
+    );
     await page.mouse.move(0, 0);
     await page.mouse.up();
+    await expect(background).not.toHaveCSS("fill", pressedFill);
     await contents
       .getByRole("link", { name: "Heading 5 Heading 5 Heading 5 Heading 5" })
       .focus();

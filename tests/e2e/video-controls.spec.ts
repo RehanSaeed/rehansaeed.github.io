@@ -79,7 +79,6 @@ test("Video disclosure animates its content when motion is enabled and supported
   const options = player.getByRole("group", { name: "Playback speed options" });
   const supported = await page.evaluate(
     () =>
-      CSS.supports("interpolate-size: allow-keywords") &&
       CSS.supports("transition-behavior: allow-discrete") &&
       CSS.supports("selector(details::details-content)"),
   );
@@ -1531,9 +1530,11 @@ for (const theme of ["light", "dark"]) {
     await expect(speed).toHaveCSS("background-color", colors.accent);
     await expect(speed).toHaveCSS("color", colors.opaquePanel);
     await page.mouse.up();
+    await expect(player.locator(".prose-video__menu--speed")).toBeVisible();
     await speed.focus();
-    await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(speed).toBeFocused();
     await page.keyboard.down("Space");
     await expect(speed).toHaveCSS("background-color", colors.accent);
     await page.keyboard.up("Space");
