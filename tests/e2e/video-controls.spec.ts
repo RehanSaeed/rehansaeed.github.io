@@ -138,6 +138,41 @@ test("Custom controls play, pause, seek, mute and change speed through a compact
   );
 });
 
+test("Speed presets enhance keyboard navigation without changing selection", async ({
+  page,
+  baseURL,
+}) => {
+  const { video, player } = await openVideo(page, baseURL);
+  await player.getByRole("button", { name: /^Playback speed:/ }).click();
+  const options = player.getByRole("group", { name: "Playback speed options" });
+  const normal = options.getByRole("button", { name: "Normal", exact: true });
+  const next = options.getByRole("button", { name: "1.25×", exact: true });
+  await normal.focus();
+  const supportsFocusgroup = await page.evaluate(
+    () => "focusGroup" in HTMLElement.prototype,
+  );
+  await expect(
+    options.getByRole("toolbar", { name: "Playback speed presets" }),
+  ).toHaveCount(Number(supportsFocusgroup));
+  const navigationKey = ["Tab", "ArrowRight"][Number(supportsFocusgroup)];
+  await page.keyboard.press(navigationKey!);
+  await expect(next).toBeFocused();
+  await expect(normal).toHaveAttribute("aria-pressed", "true");
+  await expect(next).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(options).toBeHidden();
+  await expect
+    .poll(() =>
+      video.evaluate((element) =>
+        element instanceof HTMLVideoElement ? element.playbackRate : 0,
+      ),
+    )
+    .toBe(1.25);
+  await expect(
+    player.getByRole("button", { name: "Playback speed: 1.25×" }),
+  ).toBeFocused();
+});
+
 const addCaptionTrack = async (video: Locator) => {
   await video.evaluate((element) => {
     if (!(element instanceof HTMLVideoElement)) {

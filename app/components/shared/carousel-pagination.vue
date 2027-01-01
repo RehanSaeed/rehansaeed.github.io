@@ -1,22 +1,27 @@
 <template>
   <fieldset class="carousel-pagination">
     <legend class="carousel-pagination__legend">Choose image</legend>
-    <button
-      v-for="imageNumber in count"
-      :key="imageNumber"
-      class="carousel-pagination__button"
-      type="button"
-      :aria-label="`Go to image ${imageNumber} of ${count}`"
-      :aria-controls="controls"
-      :aria-current="imageNumber - 1 === currentIndex ? 'true' : undefined"
-      @click="emit('select', imageNumber - 1)">
-      <span class="carousel-pagination__dot" aria-hidden="true" />
-    </button>
+    <div class="carousel-pagination__buttons" v-bind="focusgroupAttributes">
+      <button
+        v-for="imageNumber in count"
+        :key="imageNumber"
+        class="carousel-pagination__button"
+        type="button"
+        :aria-label="`Go to image ${imageNumber} of ${count}`"
+        :aria-controls="controls"
+        :aria-current="imageNumber - 1 === currentIndex ? 'true' : undefined"
+        @click="emit('select', imageNumber - 1)">
+        <span class="carousel-pagination__dot" aria-hidden="true" />
+      </button>
+    </div>
   </fieldset>
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { useSupported } from "@vueuse/core";
+import { computed } from "vue";
+
+const props = defineProps<{
   /** Total number of images in the carousel. */
   count: number;
   /** Zero-based index of the image nearest the carousel's centre. */
@@ -25,19 +30,30 @@ defineProps<{
   controls: string;
 }>();
 const emit = defineEmits<{ select: [index: number] }>();
+const supportsFocusgroup = useSupported(
+  () => "focusGroup" in HTMLElement.prototype,
+);
+const focusgroupAttributes = computed(() =>
+  supportsFocusgroup.value && props.count >= 3
+    ? { focusgroup: "toolbar", "aria-label": "Choose image" }
+    : {},
+);
 </script>
 
 <style lang="scss">
 @use "~/assets/style/abstracts/visually-hidden";
 
 .carousel-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.carousel-pagination__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .carousel-pagination__legend {

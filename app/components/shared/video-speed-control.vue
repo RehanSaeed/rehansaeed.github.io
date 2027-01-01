@@ -60,7 +60,7 @@
           <u-icon name="fa-solid:plus" />
         </u-button>
       </div>
-      <div class="prose-video__speed-presets">
+      <div class="prose-video__speed-presets" v-bind="focusgroupAttributes">
         <button
           v-for="speed in speeds"
           :key="speed"
@@ -77,7 +77,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { useSupported } from "@vueuse/core";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 
 const props = defineProps<{
   /** Current playback speed relative to normal speed. */
@@ -92,6 +93,14 @@ const emit = defineEmits<{
   menuToggle: [];
 }>();
 const pressed = ref(false);
+const supportsFocusgroup = useSupported(
+  () => "focusGroup" in HTMLElement.prototype,
+);
+const focusgroupAttributes = computed(() =>
+  supportsFocusgroup.value
+    ? { focusgroup: "toolbar", "aria-label": "Playback speed presets" }
+    : {},
+);
 const clearPressed = (): void => {
   pressed.value = false;
 };
