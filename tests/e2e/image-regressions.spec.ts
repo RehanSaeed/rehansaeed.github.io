@@ -338,6 +338,21 @@ test.describe("All-pages audit regressions", () => {
               }),
             )
             .toBe(true);
+          // Leaving mid-hydration aborts route imports in WebKit, and Nuxt's
+          // chunk-error reload then interrupts the next navigation.
+          await page.waitForFunction(() => {
+            const root = document.querySelector<
+              HTMLElement & {
+                __vue_app__?: {
+                  config: {
+                    globalProperties: { $nuxt: { isHydrating: boolean } };
+                  };
+                };
+              }
+            >("#__nuxt");
+            const app = root?.__vue_app__?.config.globalProperties.$nuxt;
+            return app && !app.isHydrating;
+          });
         }
       });
     });
