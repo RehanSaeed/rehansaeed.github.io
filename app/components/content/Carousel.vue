@@ -1,10 +1,7 @@
 <template>
   <section
     class="carousel post__overflow-content"
-    :class="{
-      'carousel--interactive': isInteractive,
-      'carousel--view-timeline': useViewTimeline,
-    }"
+    :class="{ 'carousel--interactive': isInteractive }"
     aria-label="Image gallery">
     <div class="carousel__viewport">
       <ol
@@ -52,7 +49,6 @@ const currentIndex = ref(0);
 const isInteractive = ref(false);
 const isPointerScrolling = ref(false);
 const isDragging = ref(false);
-const useViewTimeline = ref(false);
 let frame = 0;
 let settleFrame = 0;
 let previousStep = 0;
@@ -269,11 +265,6 @@ const pointerHandlers = [
 ] as const;
 
 onMounted(() => {
-  useViewTimeline.value =
-    CSS.supports("animation-timeline", "view(x)") &&
-    CSS.supports("width", "calc(1px * sibling-count())") &&
-    CSS.supports("opacity", "abs(-1)") &&
-    "registerProperty" in CSS;
   for (const [event, handler] of pointerHandlers) {
     track.value?.addEventListener(event, handler);
   }
@@ -424,32 +415,36 @@ onBeforeUnmount(() => {
   initial-value: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .carousel--view-timeline .carousel__slide {
-    --carousel-view-amount: min(1, abs(var(--carousel-view-distance)));
-    --carousel-view-direction: clamp(-1, var(--carousel-view-distance), 1);
-    --prose-image-opacity: calc(1 - var(--carousel-view-amount) * 0.55);
-    --prose-image-transform: translateX(
-        calc(
-          9% *
-            (
-              var(--carousel-view-distance) + var(--carousel-view-direction) *
-                max(0, abs(var(--carousel-view-distance)) - 1)
-            )
+// Browsers with view() and sibling-count() also support @property.
+@supports (animation-timeline: view(x)) and (width: calc(1px * sibling-count()))
+  and (opacity: abs(-1)) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .carousel__slide {
+      --carousel-view-amount: min(1, abs(var(--carousel-view-distance)));
+      --carousel-view-direction: clamp(-1, var(--carousel-view-distance), 1);
+      --prose-image-opacity: calc(1 - var(--carousel-view-amount) * 0.55);
+      --prose-image-transform: translateX(
+          calc(
+            9% *
+              (
+                var(--carousel-view-distance) + var(--carousel-view-direction) *
+                  max(0, abs(var(--carousel-view-distance)) - 1)
+              )
+          )
         )
-      )
-      scale(calc(1 - var(--carousel-view-amount) * 0.18));
+        scale(calc(1 - var(--carousel-view-amount) * 0.18));
 
-    // Cover the whole gallery, including distant slides whose translations
-    // keep the gaps between scaled images constant.
-    animation: carousel-view-distance 1ms linear both;
-    animation-timeline: view(
-      x
-        calc(
-          (100% + var(--carousel-slide-size)) / 2 - sibling-count() *
-            (var(--carousel-slide-size) + var(--global-space-fixed-3))
-        )
-    );
+      // Cover the whole gallery, including distant slides whose translations
+      // keep the gaps between scaled images constant.
+      animation: carousel-view-distance 1ms linear both;
+      animation-timeline: view(
+        x
+          calc(
+            (100% + var(--carousel-slide-size)) / 2 - sibling-count() *
+              (var(--carousel-slide-size) + var(--global-space-fixed-3))
+          )
+      );
+    }
   }
 }
 

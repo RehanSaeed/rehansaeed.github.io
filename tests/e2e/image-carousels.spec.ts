@@ -338,137 +338,105 @@ test("Ripple pagination animates a real selection and stops for reduced motion a
 test.describe("Continuous scroll-linked motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  for (const forceUnsupported of [false, true]) {
-    test(`View timeline preserves geometry or leaves images unanimated with unsupported features ${forceUnsupported}`, async ({
-      page,
-    }) => {
-      await page.addInitScript((forceUnsupported) => {
-        const supports = CSS.supports.bind(CSS);
-        CSS.supports = (property: string, value?: string) =>
-          forceUnsupported &&
-          property === "animation-timeline" &&
-          value === "view(x)"
-            ? false
-            : value === undefined
-              ? supports(property)
-              : supports(property, value);
-      }, forceUnsupported);
-      await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
-      const gallery = page
-        .getByRole("region", { name: "Image gallery" })
-        .filter({ has: page.locator("figure") });
-      const track = gallery.getByRole("list", { name: "Gallery images" });
-      await expect(gallery).toHaveClass(/carousel--interactive/);
-      const supportsTimeline = await page.evaluate(
-        () =>
-          CSS.supports("animation-timeline", "view(x)") &&
-          CSS.supports("width", "calc(1px * sibling-count())") &&
-          CSS.supports("opacity", "abs(-1)") &&
-          "registerProperty" in CSS,
-      );
-      await expect(gallery).toHaveClass(
-        supportsTimeline
-          ? /carousel--view-timeline/
-          : /^(?!.*carousel--view-timeline)/,
-      );
-      // Exercise intermediate visual geometry without programmatic scrolling snapping first.
-      await page.addStyleTag({
-        content:
-          ".carousel .carousel__track { scroll-snap-type: none !important; }",
-      });
-      for (const position of [0, 0.25, 0.75, 2.4, 5]) {
-        await track.evaluate((element, position) => {
-          const slides = element.querySelectorAll(".carousel__slide");
-          const step =
-            slides[1]!.getBoundingClientRect().left -
-            slides[0]!.getBoundingClientRect().left;
-          element.scrollTo({ left: position * step, behavior: "instant" });
-        }, position);
-        await expect
-          .poll(() =>
-            track.evaluate((element, supportsTimeline) => {
-              const slides = element.querySelectorAll(".carousel__slide");
-              const step =
-                slides[1]!.getBoundingClientRect().left -
-                slides[0]!.getBoundingClientRect().left;
-              const position = element.scrollLeft / step;
-              return Math.max(
-                ...Array.from(
-                  element.querySelectorAll<HTMLElement>(".prose-image"),
-                  (image, index) => {
-                    const distance = position - index;
-                    const amount = Math.min(1, Math.abs(distance));
-                    const translation =
-                      9 *
-                      (distance +
-                        Math.sign(distance) *
-                          Math.max(0, Math.abs(distance) - 1));
-                    const style = getComputedStyle(image);
-                    const matrix = new DOMMatrixReadOnly(
-                      style.transform === "none" ? undefined : style.transform,
-                    );
-                    return Math.max(
-                      Math.abs(
-                        Number(style.opacity) -
-                          (supportsTimeline ? 1 - amount * 0.55 : 1),
-                      ),
-                      Math.abs(
-                        matrix.a - (supportsTimeline ? 1 - amount * 0.18 : 1),
-                      ),
-                      Math.abs(
-                        matrix.e -
-                          (supportsTimeline
-                            ? (Number.parseFloat(style.width) * translation) /
-                              100
-                            : 0),
-                      ),
-                    );
-                  },
-                ),
-              );
-            }, supportsTimeline),
-          )
-          .toBeLessThan(0.1);
-      }
-      const animations = await gallery.evaluate((element) =>
-        Array.from(element.querySelectorAll(".prose-image")).map((image) =>
-          image.getAnimations().map((animation) => animation.playState),
-        ),
-      );
-      expect(animations.flat()).toEqual([]);
-      for (const media of [
-        { reducedMotion: "reduce" as const, forcedColors: "none" as const },
-        {
-          reducedMotion: "no-preference" as const,
-          forcedColors: "active" as const,
-        },
-      ]) {
-        await page.emulateMedia(media);
-        await expect(track.locator(".prose-image").first()).toHaveCSS(
-          "transform",
-          "none",
-        );
-        await expect(track.locator(".prose-image").first()).toHaveCSS(
-          "opacity",
-          "1",
-        );
-      }
-    });
-  }
-
-  test("Gallery navigation works without view timeline support", async ({
+  test("View timeline preserves geometry and stops for reduced motion and forced colours", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
-      const supports = CSS.supports.bind(CSS);
-      CSS.supports = (property: string, value?: string) =>
-        property === "animation-timeline" && value === "view(x)"
-          ? false
-          : value === undefined
-            ? supports(property)
-            : supports(property, value);
-    });
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+    const supportsTimeline = await page.evaluate(
+      () =>
+        CSS.supports("animation-timeline", "view(x)") &&
+        CSS.supports("width", "calc(1px * sibling-count())") &&
+        CSS.supports("opacity", "abs(-1)"),
+    );
+    // eslint-disable-next-line playwright/no-skipped-test -- Unsupported browsers run the unanimated navigation test.
+    test.skip(!supportsTimeline, "This browser lacks CSS view timelines.");
+    const gallery = page
+      .getByRole("region", { name: "Image gallery" })
+      .filter({ has: page.locator("figure") });
+    const track = gallery.getByRole("list", { name: "Gallery images" });
+    await expect(gallery).toHaveClass(/carousel--interactive/);
+    // Exercise intermediate visual geometry without programmatic scrolling snapping first.
+    await page.addStyleTag({
+      content:
+        ".carousel .carousel__track { scroll-snap-type: none !important; }",
+    });
+    for (const position of [0, 0.25, 0.75, 2.4, 5]) {
+      await track.evaluate((element, position) => {
+        const slides = element.querySelectorAll(".carousel__slide");
+        const step =
+          slides[1]!.getBoundingClientRect().left -
+          slides[0]!.getBoundingClientRect().left;
+        element.scrollTo({ left: position * step, behavior: "instant" });
+      }, position);
+      await expect
+        .poll(() =>
+          track.evaluate((element) => {
+            const slides = element.querySelectorAll(".carousel__slide");
+            const step =
+              slides[1]!.getBoundingClientRect().left -
+              slides[0]!.getBoundingClientRect().left;
+            const position = element.scrollLeft / step;
+            return Math.max(
+              ...Array.from(
+                element.querySelectorAll<HTMLElement>(".prose-image"),
+                (image, index) => {
+                  const distance = position - index;
+                  const amount = Math.min(1, Math.abs(distance));
+                  const translation =
+                    9 *
+                    (distance +
+                      Math.sign(distance) *
+                        Math.max(0, Math.abs(distance) - 1));
+                  const style = getComputedStyle(image);
+                  const matrix = new DOMMatrixReadOnly(
+                    style.transform === "none" ? undefined : style.transform,
+                  );
+                  return Math.max(
+                    Math.abs(Number(style.opacity) - (1 - amount * 0.55)),
+                    Math.abs(matrix.a - (1 - amount * 0.18)),
+                    Math.abs(
+                      matrix.e -
+                        (Number.parseFloat(style.width) * translation) / 100,
+                    ),
+                  );
+                },
+              ),
+            );
+          }),
+        )
+        .toBeLessThan(0.1);
+    }
+    const animations = await gallery.evaluate((element) =>
+      Array.from(element.querySelectorAll(".prose-image")).map((image) =>
+        image.getAnimations().map((animation) => animation.playState),
+      ),
+    );
+    expect(animations.flat()).toEqual([]);
+    for (const media of [
+      { reducedMotion: "reduce" as const, forcedColors: "none" as const },
+      {
+        reducedMotion: "no-preference" as const,
+        forcedColors: "active" as const,
+      },
+    ]) {
+      await page.emulateMedia(media);
+      await expect(track.locator(".prose-image").first()).toHaveCSS(
+        "transform",
+        "none",
+      );
+      await expect(track.locator(".prose-image").first()).toHaveCSS(
+        "opacity",
+        "1",
+      );
+    }
+  });
+
+  test("Gallery navigation works without image motion", async ({ page }) => {
+    await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+    // Browser support is CSS-only, so simulate the unanimated path directly.
+    await page.addStyleTag({
+      content: ".carousel .carousel__slide { animation: none !important; }",
+    });
     const gallery = page
       .getByRole("region", { name: "Image gallery" })
       .filter({ has: page.locator("figure") });
