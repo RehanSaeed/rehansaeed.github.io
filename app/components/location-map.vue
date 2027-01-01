@@ -179,6 +179,16 @@ const mapReady = ref(false);
 const mapStatus = ref("");
 const locationStatus = ref("");
 const distanceMiles = ref<number>();
+const tileOrigin = "https://tiles.openfreemap.org";
+const started = ref(false);
+// Connect to the tile server while MapLibre downloads, only once loading starts.
+useHead({
+  link: computed(() =>
+    started.value
+      ? [{ rel: "preconnect", href: tileOrigin, crossorigin: "anonymous" }]
+      : [],
+  ),
+});
 let map: MapLibreMap | undefined;
 let marker: MapLibreMarker | undefined;
 let visitorMarker: MapLibreMarker | undefined;
@@ -191,13 +201,12 @@ let userMovedMap = false;
 let disposed = false;
 let hasScrolled = false;
 let nearViewport = false;
-let started = false;
 const isDisposed = () => disposed;
 
 const mapStyle = () => {
   return document.documentElement.dataset.theme === "dark"
-    ? "https://tiles.openfreemap.org/styles/dark"
-    : "https://tiles.openfreemap.org/styles/positron";
+    ? `${tileOrigin}/styles/dark`
+    : `${tileOrigin}/styles/positron`;
 };
 
 const createMarker = (
@@ -480,10 +489,10 @@ const updateTheme = () => {
 };
 
 const loadMap = async () => {
-  if (isDisposed() || started) {
+  if (isDisposed() || started.value) {
     return;
   }
-  started = true;
+  started.value = true;
   try {
     const [maplibregl, , { default: workerUrl }] = await Promise.all([
       import("maplibre-gl"),

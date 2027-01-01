@@ -342,6 +342,9 @@ const mockOpenFreeMap = async (page: Page, showWater = false) => {
   return styles;
 };
 
+const tilePreconnect = (page: Page) =>
+  page.locator('link[rel="preconnect"][href="https://tiles.openfreemap.org"]');
+
 const requireWebGL = async (page: Page) => {
   await expect(page.getByRole("button", { name: "Open search" })).toBeEnabled();
   const hasWebGL = await page.evaluate(() => {
@@ -515,6 +518,7 @@ for (const viewport of [
     );
     expect(styles).toEqual([]);
     expect(mapRequests).toEqual([]);
+    await expect(tilePreconnect(page)).toHaveCount(0);
     await expect(figure).not.toHaveClass(/location-map--interactive/);
     await expect(figure).toHaveAttribute("tabindex", "0");
   });
@@ -536,6 +540,35 @@ test("An initially visible map activates on a small scroll without leaving the v
   await expect(figure).toHaveClass(/location-map--interactive/);
   await expect(figure).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(styles).toEqual(["positron"]);
+});
+
+test("An activated map connects to its tile server while MapLibre loads", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1350, height: 2200 });
+  const styles = await mockOpenFreeMap(page);
+  let releaseStylesheet!: () => void;
+  const stylesheetHeld = new Promise<void>((resolve) => {
+    releaseStylesheet = resolve;
+  });
+  await page.route("**/_nuxt/maplibre-gl*.css", async (route) => {
+    await stylesheetHeld;
+    await route.continue();
+  });
+  await page.goto("/about/", { waitUntil: "load" });
+  await requireWebGL(page);
+  const figure = page.locator(".location-map");
+  await expect(tilePreconnect(page)).toHaveCount(0);
+
+  await figure.focus();
+  await expect(tilePreconnect(page)).toHaveAttribute(
+    "crossorigin",
+    "anonymous",
+  );
+  expect(styles).toEqual([]);
+  releaseStylesheet();
+  await expect(figure).toHaveClass(/location-map--interactive/);
   expect(styles).toEqual(["positron"]);
 });
 
