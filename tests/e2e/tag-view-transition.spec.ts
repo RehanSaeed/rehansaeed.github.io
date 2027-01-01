@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import type { Router } from "vue-router";
 import { instrumentHistory } from "./history-probe";
+import { waitForListingPaint } from "./view-transition-source";
 
 type TagCapture = {
   names: number;
@@ -148,6 +149,7 @@ const prepare = async (page: Page) => {
   await page.evaluate(() => {
     window.resetTagTransitionProbe();
   });
+  await waitForListingPaint(link);
   return link;
 };
 
@@ -161,6 +163,8 @@ const expectClean = async (page: Page) => {
 
 test.describe("Selected tag to tag-title continuity", () => {
   test.use({
+    // Match the physical snapshot dimensions used for post transitions.
+    deviceScaleFactor: 1,
     reducedMotion: "no-preference",
     viewport: { width: 1280, height: 1000 },
     navigationTimeout: 15_000,

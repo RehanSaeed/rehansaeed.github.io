@@ -556,6 +556,17 @@ test.describe("Dialog transitions", () => {
     await expect(
       page.getByRole("button", { name: "Open search", exact: true }),
     ).toBeEnabled();
+    await page.waitForFunction(() => {
+      const root = document.querySelector<
+        HTMLElement & {
+          __vue_app__?: {
+            config: { globalProperties: { $nuxt: { isHydrating: boolean } } };
+          };
+        }
+      >("#__nuxt");
+      const app = root?.__vue_app__?.config.globalProperties.$nuxt;
+      return app && !app.isHydrating;
+    });
     const dialog = page.locator(".search-dialogue");
     const sample = (phase: "enter" | "leave") =>
       dialog.evaluate(async (element: HTMLDialogElement, phase) => {

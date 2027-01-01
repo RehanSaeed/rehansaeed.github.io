@@ -74,6 +74,7 @@ const TableOfContentsList = defineComponent({
                     pressedLink.value === link.id,
                 },
                 href: `#${link.id}`,
+                tabindex: 0,
                 onKeydown: pressKeyboardLink,
                 "aria-current":
                   activeHeading.value === link.id ? "location" : undefined,
@@ -212,10 +213,8 @@ const updateActiveHeading = () => {
 useResizeObserver(tableOfContents, () => void refreshLinks());
 useResizeObserver(observedLinks, scheduleCircuit);
 useEventListener("scroll", updateActiveHeading, { passive: true });
-useEventListener("pointerup", () => {
-  releaseLink("pointer");
-});
-useEventListener("pointercancel", () => {
+// A native link drag can take over without sending pointerup or pointercancel.
+useEventListener(["pointerup", "pointercancel", "dragstart"], () => {
   releaseLink("pointer");
 });
 useEventListener("keyup", (event) => {

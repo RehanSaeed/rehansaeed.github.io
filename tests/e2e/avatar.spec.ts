@@ -154,13 +154,21 @@ for (const deviceScaleFactor of [1, 2]) {
                   ) + 1;
                 expect(inset * 2).toBeLessThan(info.width);
                 const y = Math.floor(info.height / 2);
+                const mismatchedPixels: number[] = [];
                 for (let x = inset; x < info.width - inset; x++) {
                   const offset = (y * info.width + x) * info.channels;
-                  expect(
-                    [...data.subarray(offset, offset + 3)],
-                    `${selector}: ${interaction} at ${progress}, pixel ${x}`,
-                  ).toEqual([240, 32, 64]);
+                  if (
+                    data[offset] !== 240 ||
+                    data[offset + 1] !== 32 ||
+                    data[offset + 2] !== 64
+                  ) {
+                    mismatchedPixels.push(x);
+                  }
                 }
+                expect(
+                  mismatchedPixels,
+                  `${selector}: ${interaction} at ${progress}, mismatched pixels`,
+                ).toEqual([]);
               }
             }
           }

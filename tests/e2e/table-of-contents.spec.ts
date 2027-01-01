@@ -650,8 +650,15 @@ test("Deeply nested contents links retain hierarchy and interaction states", asy
     );
     await page.mouse.down();
     await expect(background).not.toHaveCSS("fill", hoverFill);
+    const pressedFill = await background.evaluate(
+      (element) => getComputedStyle(element).fill,
+    );
     await page.mouse.move(0, 0);
+    // Cancel the native link drag before releasing the button. Otherwise
+    // WebKit consumes mouseup and reports the next press as a pointermove.
+    await page.keyboard.press("Escape");
     await page.mouse.up();
+    await expect(background).not.toHaveCSS("fill", pressedFill);
     await contents
       .getByRole("link", { name: "Heading 5 Heading 5 Heading 5 Heading 5" })
       .focus();
@@ -665,6 +672,7 @@ test("Deeply nested contents links retain hierarchy and interaction states", asy
     await expect(link).toHaveCSS("outline-style", "dashed");
     await expect.poll(() => hasMatchingTextBackground(link)).toBe(true);
     await page.mouse.move(0, 0);
+    await page.keyboard.press("Escape");
     await page.mouse.up();
     await expect(link).toHaveCSS("outline-style", "solid");
   }

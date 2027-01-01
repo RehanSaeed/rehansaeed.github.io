@@ -681,14 +681,18 @@ test.describe("Continuous scroll-linked motion", () => {
     await gallery.getByRole("button", { name: "Go to image 6 of 6" }).click();
     // A prior focus/visibility scroll can finish after smooth navigation starts.
     await finishPreviousScroll();
+    // Navigation centres the slide; the integer scrollWidth includes trailing padding.
     await expect
       .poll(() =>
-        track.evaluate(
-          (element) =>
-            element.scrollWidth - element.clientWidth - element.scrollLeft,
-        ),
+        track.evaluate((element) => {
+          const rail = element.getBoundingClientRect();
+          const slide = element.lastElementChild!.getBoundingClientRect();
+          return Math.abs(
+            slide.x + slide.width / 2 - (rail.x + rail.width / 2),
+          );
+        }),
       )
-      .toBeCloseTo(0, 0);
+      .toBeLessThanOrEqual(1);
     await expect(
       gallery.getByRole("button", { name: "Go to image 6 of 6" }),
     ).toHaveAttribute("aria-current", "true");
@@ -851,10 +855,36 @@ test("Cover Flow pagination retains visible keyboard focus and touch targets", a
   await firstDot.press("Tab");
   await expect(secondDot).toBeFocused();
   await expect(secondDot).toHaveCSS("outline-style", "solid");
-  await expect(secondDot.locator("span")).toHaveCSS(
-    "forced-color-adjust",
-    "none",
+  const forcedColours = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    probe.style.color = "ButtonText";
+    const buttonText = getComputedStyle(probe).color;
+    probe.style.color = "Highlight";
+    const highlight = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      buttonText,
+      highlight,
+      supportsAdjustment: CSS.supports("forced-color-adjust", "none"),
+    };
+  });
+  await expect(firstDot.locator("span")).toHaveCSS(
+    "background-color",
+    forcedColours.highlight,
   );
+  await expect(secondDot.locator("span")).toHaveCSS(
+    "background-color",
+    forcedColours.buttonText,
+  );
+  /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- WebKit does not implement this CSS property. */
+  if (forcedColours.supportsAdjustment) {
+    await expect(secondDot.locator("span")).toHaveCSS(
+      "forced-color-adjust",
+      "none",
+    );
+  }
+  /* eslint-enable playwright/no-conditional-in-test, playwright/no-conditional-expect */
 });
 
 for (const width of [375, 1280, 3440]) {
