@@ -20,29 +20,16 @@ test("backdrop clicks enhance dismissal when pseudo targets are available", asyn
   await dialog.getByRole("heading", { name: "Search" }).click();
   await expect(dialog).toBeVisible();
 
-  await page.evaluate(() => {
-    document.addEventListener(
-      "click",
-      (event) => {
-        const pseudoTarget =
-          "pseudoTarget" in event ? event.pseudoTarget : null;
-        Reflect.set(
-          window,
-          "clickedBackdrop",
-          typeof pseudoTarget === "object" &&
-            pseudoTarget !== null &&
-            "type" in pseudoTarget &&
-            pseudoTarget.type === "::backdrop",
-        );
-      },
-      { capture: true, once: true },
+  const supportsBackdrop = await dialog.evaluate((element) => {
+    const pseudo: unknown = Reflect.get(element, "pseudo");
+    return (
+      typeof pseudo === "function" &&
+      "pseudoTarget" in UIEvent.prototype &&
+      Reflect.apply(pseudo, element, ["::backdrop"]) !== null
     );
   });
   await page.mouse.click(2, 2);
-  const clickedBackdrop = await page.evaluate(
-    () => Reflect.get(window, "clickedBackdrop") === true,
-  );
-  await expect(dialog).toHaveCount(Number(!clickedBackdrop));
+  await expect(dialog).toHaveCount(Number(!supportsBackdrop));
 });
 
 test("only the dialog's own backdrop dismisses it", async ({ page }) => {
