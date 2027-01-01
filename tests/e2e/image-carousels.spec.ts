@@ -451,10 +451,19 @@ test.describe("Continuous scroll-linked motion", () => {
     await expect(
       gallery.getByRole("button", { name: "Go to image 1 of 6" }),
     ).toHaveAttribute("aria-current", "true");
-    await expect(track.locator(".prose-image").first()).toHaveCSS(
-      "transform",
-      "none",
-    );
+    await expect
+      .poll(() =>
+        track
+          .locator(".prose-image")
+          .first()
+          .evaluate((image) => {
+            const { transform } = getComputedStyle(image);
+            return new DOMMatrixReadOnly(
+              transform === "none" ? undefined : transform,
+            ).isIdentity;
+          }),
+      )
+      .toBe(true);
     await expect(track.locator(".prose-image").first()).toHaveCSS(
       "opacity",
       "1",
