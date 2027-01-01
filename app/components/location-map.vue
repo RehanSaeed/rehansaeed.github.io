@@ -180,11 +180,11 @@ const mapStatus = ref("");
 const locationStatus = ref("");
 const distanceMiles = ref<number>();
 const tileOrigin = "https://tiles.openfreemap.org";
-const preconnectTiles = ref(false);
-// Connect to the tile server while MapLibre downloads, once activated.
+const started = ref(false);
+// Connect to the tile server while MapLibre downloads, only once loading starts.
 useHead({
   link: computed(() =>
-    preconnectTiles.value
+    started.value
       ? [{ rel: "preconnect", href: tileOrigin, crossorigin: "anonymous" }]
       : [],
   ),
@@ -201,7 +201,6 @@ let userMovedMap = false;
 let disposed = false;
 let hasScrolled = false;
 let nearViewport = false;
-let started = false;
 const isDisposed = () => disposed;
 
 const mapStyle = () => {
@@ -490,11 +489,10 @@ const updateTheme = () => {
 };
 
 const loadMap = async () => {
-  if (isDisposed() || started) {
+  if (isDisposed() || started.value) {
     return;
   }
-  started = true;
-  preconnectTiles.value = true;
+  started.value = true;
   try {
     const [maplibregl, , { default: workerUrl }] = await Promise.all([
       import("maplibre-gl"),
