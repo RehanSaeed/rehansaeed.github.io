@@ -7,13 +7,12 @@ heroImage: "/images/hero/Microsoft-.NET-1366x768.png"
 date: "2020-03-04T11:22:33Z"
 dateModified: "2020-04-22T11:22:33Z"
 published: false
+tableOfContents: true
 categories:
   - "Foo"
 tags:
   - "Foo"
 ---
-
-# Table of Contents
 
 # Heading 1 Heading 1 Heading 1 Heading 1
 
@@ -24,6 +23,8 @@ tags:
 #### Heading 4 Heading 4 Heading 4 Heading 4
 
 ##### Heading 5 Heading 5 Heading 5 Heading 5
+
+###### Heading 6 Heading 6 Heading 6 Heading 6
 
 # Paragraphs
 

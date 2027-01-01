@@ -8,7 +8,7 @@ import GithubSlugger from "github-slugger";
  *
  * The installed mdast/hast type packages are mixed versions, so these plugins are loosely typed.
  */
-interface Node {
+interface INode {
   type: string;
   tagName?: string;
   value?: string;
@@ -17,11 +17,11 @@ interface Node {
   meta?: string | null;
   spread?: boolean | null;
   properties?: Record<string, unknown>;
-  children?: Node[];
+  children?: INode[];
   data?: Record<string, unknown>;
 }
 
-interface VFileLike {
+interface IVFileLike {
   path?: string;
 }
 
@@ -32,8 +32,8 @@ interface VFileLike {
 export const keepTagPrefix = "keep-";
 
 function walk(
-  node: Node,
-  fn: (node: Node, index: number, parent: Node) => void,
+  node: INode,
+  fn: (node: INode, index: number, parent: INode) => void,
 ): void {
   const children = node.children;
   if (!children) {
@@ -47,7 +47,7 @@ function walk(
 
 // MDC drops newline-only text nodes, including soft breaks between inline elements.
 export function remarkSoftBreaks() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     walk(tree, (node) => {
       if (node.type === "text" && node.value?.includes("\n")) {
         node.value = node.value.replace(/\r?\n/g, " ");
@@ -68,28 +68,28 @@ const containerTypes: Record<
 const containerOpen = /^:::[ \t]*(\w+)[ \t]*([^\n]*?)[ \t]*(?:\n|$)/;
 const containerClose = /(?:^|\n)[ \t]*:::[ \t]*$/;
 
-function firstText(node: Node): Node | undefined {
+function firstText(node: INode): INode | undefined {
   const child = node.children?.[0];
   return node.type === "paragraph" && child?.type === "text"
     ? child
     : undefined;
 }
 
-function lastText(node: Node): Node | undefined {
+function lastText(node: INode): INode | undefined {
   const child = node.children?.at(-1);
   return node.type === "paragraph" && child?.type === "text"
     ? child
     : undefined;
 }
 
-function isEmptyParagraph(node: Node): boolean {
+function isEmptyParagraph(node: INode): boolean {
   return node.type === "paragraph" && !node.children?.length;
 }
 
 /** `::: type Title` ... `:::` blocks with a custom container transform. */
 export function remarkContainers() {
-  return (tree: Node) => {
-    const transform = (parent: Node) => {
+  return (tree: INode) => {
+    const transform = (parent: INode) => {
       const children = parent.children ?? [];
       for (let start = 0; start < children.length; start++) {
         const open = firstText(children[start]!);
@@ -151,7 +151,7 @@ const kbdPattern = /\|\|(.+?)\|\|/g;
 
 /** `||CTRL+C||` → `<kbd>CTRL+C</kbd>` (remark-kbd). */
 export function remarkKbd() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     walk(tree, (node) => {
       const children = node.children;
       if (
@@ -165,7 +165,7 @@ export function remarkKbd() {
         if (child.type !== "text" || !child.value?.includes("||")) {
           return [child];
         }
-        const result: Node[] = [];
+        const result: INode[] = [];
         let last = 0;
         for (const match of child.value.matchAll(kbdPattern)) {
           if (match.index > last) {
@@ -192,7 +192,7 @@ export function remarkKbd() {
 
 /** A paragraph containing only `` `embed:file.cs` `` becomes a code block of that sibling file. */
 export function remarkEmbedSnippet() {
-  return (tree: Node, file: VFileLike) => {
+  return (tree: INode, file: IVFileLike) => {
     walk(tree, (node, index, parent) => {
       const code =
         node.type === "paragraph" && node.children?.length === 1
@@ -236,7 +236,7 @@ function youTubeEmbed(src: string): string {
 
 /** A paragraph containing only a YouTube video or playlist URL becomes an embedded player. */
 export function remarkYouTube() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     walk(tree, (node, index, parent) => {
       const children = node.children?.filter(
         (child) => child.type !== "text" || child.value?.trim(),
@@ -264,7 +264,7 @@ export function remarkYouTube() {
 
 /** Mermaid source is server-rendered, then the diagram component loads the renderer on mount. */
 export function remarkMermaid() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     walk(tree, (node, index, parent) => {
       if (node.type === "code" && node.lang === "mermaid") {
         parent.children![index] = {
@@ -286,7 +286,7 @@ export function remarkMermaid() {
  * `<p>` in `<li>` regardless, so loose paragraphs are protected with the keep prefix.
  */
 export function remarkLooseListItems() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     walk(tree, (node) => {
       if (node.type === "list") {
         node.spread = false;
@@ -307,7 +307,7 @@ export function remarkLooseListItems() {
   };
 }
 
-const anchorIcon: Node = {
+const anchorIcon: INode = {
   type: "element",
   tagName: "svg",
   properties: {
@@ -334,7 +334,7 @@ const anchorIcon: Node = {
 };
 
 /** mdast-util-to-string semantics: raw HTML values (e.g. `<T>`) and image alts are included. */
-function mdastText(node: Node & { alt?: string }): string {
+function mdastText(node: INode & { alt?: string }): string {
   return (
     node.value ?? node.alt ?? (node.children ?? []).map(mdastText).join("")
   );
@@ -342,7 +342,7 @@ function mdastText(node: Node & { alt?: string }): string {
 
 /** remark-slug: GitHub style heading ids, slugged from the mdast so raw HTML text is kept. */
 export function remarkHeadingIds() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     const slugger = new GithubSlugger();
     walk(tree, (node) => {
       if (node.type === "heading") {
@@ -358,7 +358,7 @@ export function remarkHeadingIds() {
 
 /** Add a trailing section link to the id set by remarkHeadingIds. */
 export function rehypeHeadingAnchors() {
-  return (tree: Node) => {
+  return (tree: INode) => {
     walk(tree, (node) => {
       if (
         node.type !== "element" ||
@@ -395,7 +395,7 @@ export function rehypeHeadingAnchors() {
 export const externalLinksOptions = {
   target: "_blank",
   rel: ["nofollow", "noopener", "noreferrer"],
-  test: (element: Node) =>
+  test: (element: INode) =>
     typeof element.properties?.href !== "string" ||
     !element.properties.href.startsWith("//"),
 };

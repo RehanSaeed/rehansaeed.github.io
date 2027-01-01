@@ -195,6 +195,83 @@ test("Carousel image sizing does not depend on the post component's content clas
   expect(after!.height).toBeCloseTo(before!.height, 0);
 });
 
+test("Carousel arrows lift together on hover and keyboard focus and settle when pressed", async ({
+  page,
+}) => {
+  await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const gallery = page
+    .getByRole("region", { name: "Image gallery" })
+    .filter({ has: page.locator("figure") });
+  const secondDot = gallery.getByRole("button", {
+    name: "Go to image 2 of 6",
+  });
+  await secondDot.click();
+  await expect(gallery.locator(".carousel__position")).toHaveText(
+    "Image 2 of 6",
+  );
+  const previous = gallery.getByRole("button", { name: "Previous image" });
+  const next = gallery.getByRole("button", { name: "Next image" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.theme = value;
+    }, theme);
+    // Keep focus off the arrows so focus-within cannot satisfy the hover check.
+    await secondDot.focus();
+    await previous.evaluate((element) => {
+      element.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    for (const control of [previous, next]) {
+      const shell = control.locator("..");
+      await expect
+        .poll(async () => {
+          // A layout shift can move the arrow away from the mouse after hover().
+          if (
+            !(await control.evaluate((element) => element.matches(":hover")))
+          ) {
+            await control.hover();
+          }
+          return control.evaluate((element) => ({
+            hovered: element.matches(":hover"),
+            transform: getComputedStyle(element.parentElement!).transform,
+          }));
+        })
+        .toEqual({ hovered: true, transform: "matrix(1, 0, 0, 1, 0, -2)" });
+      await page.mouse.down();
+      await expect(control.and(page.locator(":active"))).toHaveCount(1);
+      await expect(shell).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    await previous.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(previous).toBeFocused();
+    await expect(previous).toHaveCSS("outline-style", "solid");
+    await expect(previous.locator("..")).toHaveCSS(
+      "transform",
+      "matrix(1, 0, 0, 1, 0, -2)",
+    );
+    await page.keyboard.press("Tab");
+    await expect(next).toBeFocused();
+    await expect(next).toHaveCSS("outline-style", "solid");
+    await expect(next.locator("..")).toHaveCSS(
+      "transform",
+      "matrix(1, 0, 0, 1, 0, -2)",
+    );
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(next.locator("..")).toHaveCSS("transform", "none");
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await next.press("Enter");
+  await expect(gallery.locator(".carousel__position")).toHaveText(
+    "Image 3 of 6",
+  );
+});
+
 for (const { width, theme } of [
   { width: 1280, theme: "light" },
   { width: 320, theme: "dark" },
@@ -603,14 +680,18 @@ test.describe("Continuous scroll-linked motion", () => {
       .click();
     // A prior focus/visibility scroll can finish after smooth navigation starts.
     await finishPreviousScroll();
+    // Navigation centres the slide; the integer scrollWidth includes trailing padding.
     await expect
       .poll(() =>
-        track.evaluate(
-          (element) =>
-            element.scrollWidth - element.clientWidth - element.scrollLeft,
-        ),
+        track.evaluate((element) => {
+          const rail = element.getBoundingClientRect();
+          const slide = element.lastElementChild!.getBoundingClientRect();
+          return Math.abs(
+            slide.x + slide.width / 2 - (rail.x + rail.width / 2),
+          );
+        }),
       )
-      .toBeCloseTo(0, 0);
+      .toBeLessThanOrEqual(1);
     await expect(
       gallery.getByRole("button", { name: "Go to image 6 of 6" }),
     ).toHaveAttribute("aria-current", "true");
@@ -649,6 +730,7 @@ test.describe("Continuous scroll-linked motion", () => {
 
   test("Carousel controls fade across the whole gallery, stay visible with focus and animate both paging states", async ({
     page,
+    browserName,
   }) => {
     await page.goto("/cheat-sheet/", { waitUntil: "domcontentloaded" });
     const gallery = page
@@ -728,21 +810,46 @@ test.describe("Continuous scroll-linked motion", () => {
     });
     await expect(shell).toHaveCSS("opacity", "0");
     await firstDot.click();
+    await firstDot.focus();
     await expect(firstDot).toBeFocused();
     await page.mouse.move(0, 0);
     await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
+    await expect
+      .poll(() =>
+        shell.evaluate(
+          (element) =>
+            getComputedStyle(element).transitionDuration.split(",")[0],
+        ),
+      )
+      .toBe("0s");
     await page.keyboard.press("Shift+Tab");
     await expect(next).toBeFocused();
     await expect(shell).toHaveCSS("opacity", "1");
-    await expect(shell).toHaveCSS("transition-duration", "0s");
+    await expect
+      .poll(() =>
+        shell.evaluate(
+          (element) =>
+            getComputedStyle(element).transitionDuration.split(",")[0],
+        ),
+      )
+      .toBe("0s");
     await next.press("Shift+Tab");
-    await expect(gallery.getByRole("link")).toBeFocused();
+    const link = gallery.getByRole("link");
+    const track = gallery.getByRole("list", { name: "Gallery images" });
+    /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- Native WebKit link traversal depends on the platform setting. */
+    if (
+      browserName === "webkit" &&
+      !(await link.evaluate((element) => element === document.activeElement))
+    ) {
+      // WebKit can omit links from Tab navigation according to the platform setting.
+      await expect(track).toBeFocused();
+      await link.focus();
+    }
+    /* eslint-enable playwright/no-conditional-in-test, playwright/no-conditional-expect */
+    await expect(link).toBeFocused();
     await expect(shell).toHaveCSS("opacity", "1");
-    await gallery.getByRole("link").press("Shift+Tab");
-    await expect(
-      gallery.getByRole("list", { name: "Gallery images" }),
-    ).toBeFocused();
+    await link.press("Shift+Tab");
+    await expect(track).toBeFocused();
     await expect(shell).toHaveCSS("opacity", "1");
     await page.keyboard.press("Shift+Tab");
     await expect(shell).toHaveCSS("opacity", "0");
@@ -830,7 +937,7 @@ test.describe("Continuous scroll-linked motion", () => {
   });
 });
 
-test("Cover Flow arrow shells and shared paging retain their colours, inset circles and targets", async ({
+test("Cover Flow arrows fill their targets on hover and focus without losing contrast", async ({
   page,
 }) => {
   await page.goto("/ai-learnings-from-upgrading-my-blog/", {
@@ -872,9 +979,20 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
       document.documentElement.dataset.theme = value;
     }, theme);
     await image.hover();
-    const [picture, button] = await Promise.all([
+    const [picture, button, hoverColor] = await Promise.all([
       image.boundingBox(),
       next.boundingBox(),
+      page.evaluate((theme) => {
+        const probe = document.createElement("span");
+        probe.style.color =
+          theme === "dark"
+            ? "var(--global-alternate-accent-color)"
+            : "var(--global-accent-color)";
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      }, theme),
     ]);
     expect(picture).not.toBeNull();
     expect(button).not.toBeNull();
@@ -901,20 +1019,32 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
         ),
       )
       .toBeCloseTo((Number.parseFloat(rootFontSize) * 3) / 16, 2);
-    await expect(next).toHaveCSS("background-clip", "content-box");
     await next.hover();
     await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(next).not.toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(next).toHaveCSS("background-clip", "border-box");
+    await expect(next).toHaveCSS("color", hoverColor);
+    await image.hover();
+    await track.press("Tab");
+    await expect(next).toBeFocused();
+    await expect(next).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(next).toHaveCSS("background-clip", "border-box");
+    await expect(next).toHaveCSS("outline-style", "solid");
+    await expect(next).toHaveCSS("outline-color", hoverColor);
+    await next.press("Shift+Tab");
   }
   await secondDot.click();
   await expect(secondDot).toHaveAttribute("aria-current", "true");
   await expect(firstDot).not.toHaveAttribute("aria-current");
-  await expect(secondDot.locator("span")).toHaveCSS(
-    "width",
-    await page.evaluate(
-      () => getComputedStyle(document.documentElement).fontSize,
-    ),
+  const rootFontSize = await page.evaluate(() =>
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   );
+  await expect
+    .poll(() =>
+      secondDot
+        .locator("span")
+        .evaluate((element) => element.getBoundingClientRect().width),
+    )
+    .toBeCloseTo(rootFontSize, 1);
   await expect(firstDot.locator("span")).toHaveCSS("width", "10px");
   await expect(firstDot).toHaveCSS("width", "44px");
   await expect(firstDot).toHaveCSS("height", "44px");
@@ -924,13 +1054,69 @@ test("Cover Flow arrow shells and shared paging retain their colours, inset circ
   await firstDot.press("Tab");
   await expect(secondDot).toBeFocused();
   await expect(secondDot).toHaveCSS("outline-style", "solid");
-  await expect(secondDot.locator("span")).toHaveCSS(
-    "forced-color-adjust",
-    "none",
+  const forcedColours = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    probe.style.color = "ButtonText";
+    const buttonText = getComputedStyle(probe).color;
+    probe.style.color = "Highlight";
+    const highlight = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      buttonText,
+      highlight,
+      supportsAdjustment: CSS.supports("forced-color-adjust", "none"),
+    };
+  });
+  await expect(firstDot.locator("span")).toHaveCSS(
+    "background-color",
+    forcedColours.highlight,
   );
+  await expect(secondDot.locator("span")).toHaveCSS(
+    "background-color",
+    forcedColours.buttonText,
+  );
+  /* eslint-disable playwright/no-conditional-in-test, playwright/no-conditional-expect -- WebKit does not implement this CSS property. */
+  if (forcedColours.supportsAdjustment) {
+    await expect(secondDot.locator("span")).toHaveCSS(
+      "forced-color-adjust",
+      "none",
+    );
+  }
+  /* eslint-enable playwright/no-conditional-in-test, playwright/no-conditional-expect */
   await track.focus();
   await track.press("Tab");
   await expect(next).toBeFocused();
+  await expect(next).toHaveCSS("border-top-style", "solid");
+  await expect(next).toHaveCSS("outline-style", "solid");
+  await expect(next).toHaveCSS("background-clip", "content-box");
+});
+
+test("Carousel arrows use opaque black with reduced transparency", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // eslint-disable-next-line playwright/no-skipped-test -- Reduced transparency emulation requires Chromium's DevTools protocol.
+  test.skip(browserName !== "chromium");
+
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  });
+  await page.goto("/cheat-sheet/#carousel", { waitUntil: "domcontentloaded" });
+  const gallery = page
+    .getByRole("region", { name: "Image gallery" })
+    .filter({ has: page.locator("figure") });
+  const shell = gallery.locator(".carousel-arrows__shell").last();
+  await gallery.locator("img").first().hover();
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((theme) => {
+      document.documentElement.dataset.theme = theme;
+    }, theme);
+    await expect(shell).toHaveCSS("opacity", "1");
+    await expect(shell).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  }
 });
 
 test.describe("Touch gesture tracking", () => {

@@ -36,7 +36,9 @@ if (!componentExports.default) {
   throw new Error("Missing button component");
 }
 const button = componentExports.default;
-const styles = compileString(descriptor.styles[0]!.content).css;
+const styles = compileString(descriptor.styles[0]!.content, {
+  url: pathToFileURL(join(process.cwd(), "app/components/shared/button.vue")),
+}).css;
 const propertiesPath = join(process.cwd(), "app/assets/style/_properties.scss");
 const properties = compileString(readFileSync(propertiesPath, "utf8"), {
   url: pathToFileURL(propertiesPath),

@@ -24,7 +24,7 @@
         "{origin}/favicon.png"
       ],
       "color-scheme": "dark light",
-      "referrer": "no-referrer-when-downgrade"
+      "referrer": "strict-origin-when-cross-origin"
     },
     "links": {
       "manifest": "/manifest.webmanifest",

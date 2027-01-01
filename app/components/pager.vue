@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { computed, type PropType } from "vue";
-import type { PageInfo } from "~/framework/paging";
+import type { IPageInfo } from "~/framework/paging";
 import {
   previousUrl as getPreviousUrl,
   nextUrl as getNextUrl,
@@ -44,7 +44,7 @@ defineOptions({ name: "BlogPager" });
 const props = defineProps({
   /** Pagination metadata for the current page. */ pageInfo: {
     required: true,
-    type: Object as PropType<PageInfo>,
+    type: Object as PropType<IPageInfo>,
   },
 });
 const previousUrl = computed(() => getPreviousUrl(props.pageInfo));

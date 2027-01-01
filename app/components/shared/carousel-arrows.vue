@@ -70,6 +70,7 @@ watch(
 </script>
 
 <style lang="scss">
+@use "~/assets/style/abstracts/button-lift";
 @use "~/assets/style/abstracts/visually-hidden";
 
 .carousel-arrows {
@@ -93,8 +94,12 @@ watch(
 }
 
 .carousel-arrows__shell {
+  @include button-lift.button-lift();
+
+  --carousel-arrows-background: rgb(0 0 0 / 65%);
+
   border-radius: 50%;
-  background-color: rgb(0 0 0 / 65%);
+  background-color: var(--carousel-arrows-background);
 
   &--unavailable {
     visibility: hidden;
@@ -117,10 +122,26 @@ watch(
   &:focus-visible {
     outline-offset: calc(var(--global-focus-outline-offset) * -2);
   }
+
+  @media (forced-colors: none) {
+    &:is(:hover, :focus-visible) {
+      background-clip: border-box;
+    }
+
+    &:focus-visible {
+      outline-color: var(--button-icon-hover-color);
+    }
+  }
 }
 
 [data-theme="dark"] .carousel-arrows {
   --carousel-arrows-hover-color: var(--global-alternate-accent-color);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .carousel-arrows__shell {
+    --carousel-arrows-background: #000;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -135,10 +156,21 @@ watch(
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .carousel-arrows__shell {
-    transition: var(
-      --carousel-arrows-transition,
-      opacity var(--global-duration-1) var(--ease-in-out-cubic)
-    );
+    transition:
+      opacity var(--carousel-arrows-opacity-duration, var(--global-duration-1))
+        var(--ease-in-out-cubic),
+      transform var(--global-duration-1) var(--ease-in-out-cubic);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-arrows__shell {
+    &:hover,
+    &:focus,
+    &:focus-within,
+    &:active {
+      transform: none;
+    }
   }
 }
 

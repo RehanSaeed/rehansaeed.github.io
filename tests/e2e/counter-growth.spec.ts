@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { portfolioGrowth } from "../../modules/blog-content/growth";
-import type { ContentEntry } from "../../modules/blog-content/scan";
+import type { IContentEntry } from "../../modules/blog-content/scan";
 import {
   advanceCounter,
   canProjectCounter,
@@ -81,7 +81,7 @@ test("Random second-by-second movement preserves the supplied average and fracti
   ).toBe(Number.MAX_SAFE_INTEGER);
 });
 
-const project: ContentEntry = {
+const project: IContentEntry = {
   collection: "portfolio",
   path: "portfolio/example/index.md",
   data: {
@@ -130,7 +130,7 @@ const saveObservations = async (
 test("Portfolio lifetime rates work on the first observation and deduplicate published scope", async ({}, info) => {
   const dir = info.outputPath("growth");
   await saveObservations(dir);
-  const ignored: ContentEntry[] = [false, true].map((published) => ({
+  const ignored: IContentEntry[] = [false, true].map((published) => ({
     ...project,
     data: { ...project.data, published, kind: "microsoft" as const },
   }));

@@ -63,8 +63,8 @@ const { data } = await useAsyncData(`tag-${slug}`, async () => {
 });
 if (!data.value) {
   throw createError({
-    statusCode: 404,
-    statusMessage: "Page Not Found",
+    status: 404,
+    statusText: "Page Not Found",
     fatal: true,
   });
 }
@@ -121,6 +121,10 @@ useHead({
 }
 
 .tag-page__items {
+  --card-ticket-offset: calc(
+    var(--global-border-radius-2) + 2 * var(--global-space-fixed-3)
+  );
+
   display: grid;
   gap: var(--global-space-fluid-5);
   grid-template-columns: repeat(

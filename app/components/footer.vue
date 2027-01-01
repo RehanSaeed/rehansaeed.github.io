@@ -11,8 +11,7 @@
 
     <section class="footer__text">
       <span class="footer__copyright"
-        >Copyright © {{ new Date().getFullYear() }}
-        {{ metadata.author.name }}</span
+        >Copyright © {{ year }} {{ metadata.author.name }}</span
       >
       <span>|</span>
       <span class="footer__copyright"><a href="/sitemap.xml">Sitemap</a></span>
@@ -31,6 +30,11 @@
 <script setup lang="ts">
 defineOptions({ name: "u-footer" });
 const metadata = useAppConfig().site;
+// Hydrate with the generated year before showing the browser's current year.
+const year = useState("footer-year", () => new Date().getFullYear());
+onMounted(() => {
+  year.value = new Date().getFullYear();
+});
 </script>
 
 <style lang="scss">

@@ -5,6 +5,7 @@ import { writeFile } from "node:fs/promises";
 import type { NuxtApp } from "nuxt/app";
 import type { Router } from "vue-router";
 import { instrumentHistory } from "./history-probe";
+import { waitForListingPaint } from "./view-transition-source";
 
 test.use({ trace: "retain-on-failure" });
 
@@ -60,8 +61,8 @@ const forceClientContentQuery = (page: Page) =>
     route.fulfill({ json: [{ data: 1 }, {}] }),
   );
 const activators = {
-  mouse: (link: Locator) => link.click({ noWaitAfter: true }),
-  Enter: (link: Locator) => link.press("Enter", { noWaitAfter: true }),
+  mouse: (link: Locator) => link.click(),
+  Enter: (link: Locator) => link.press("Enter"),
 };
 const instrument = async (page: Page) => {
   await page.addInitScript(() => {
@@ -224,6 +225,14 @@ const prepare = async (page: Page, warm = true) => {
   await expect(
     page.getByRole("button", { name: "Open search", exact: true }),
   ).toBeEnabled();
+  // The article embeds three live YouTube players on each visit. Keep the real
+  // article and its frame layout, without routing requests (which disables the cache).
+  await page.locator("head").evaluate((head) => {
+    const policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'self'";
+    head.append(policy);
+  });
   if (warm) {
     // Warm the actual client Content and article picture, not just SSR data.
     // The offscreen source uses only the default page fade during warm-up.
@@ -238,9 +247,7 @@ const prepare = async (page: Page, warm = true) => {
     await page
       .locator(".post__photo")
       .evaluate((image: HTMLImageElement) => image.decode());
-    await page
-      .getByRole("link", { name: "Blog", exact: true })
-      .click({ noWaitAfter: true });
+    await page.getByRole("link", { name: "Blog", exact: true }).click();
   }
   await expect(page.locator(".posts")).toBeVisible();
   await expect(
@@ -269,12 +276,8 @@ const prepare = async (page: Page, warm = true) => {
     image.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await link.focus();
-  await card.evaluate(async (element) => {
-    await Promise.all(
-      element.getAnimations().map((animation) => animation.finished),
-    );
-  });
   await resetProbe(page);
+  await waitForListingPaint(link);
   return link;
 };
 
@@ -356,6 +359,8 @@ const finishTransitions = (page: Page) =>
 
 test.describe("Bounded card-to-article hero continuity", () => {
   test.use({
+    // Give every engine the same physical snapshot dimensions for the 600 ms budget.
+    deviceScaleFactor: 1,
     reducedMotion: "no-preference",
     viewport: { width: 1280, height: 1000 },
     navigationTimeout: 15_000,
@@ -652,7 +657,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
     ).toBeEnabled();
     const anchor = page.locator(".post__content a.anchor-link").first();
     await anchor.scrollIntoViewIfNeeded();
-    await anchor.click({ noWaitAfter: true });
+    await anchor.click();
     await expect(page).toHaveURL(/#.+$/);
     expect(
       await page.evaluate(() => window.postViewTransitionProbe.starts),
@@ -914,9 +919,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       await expect
         .poll(() => page.evaluate(() => window.postViewTransitionProbe.skipped))
         .toBeGreaterThan(0);
-      await page
-        .getByRole("link", { name: "About", exact: true })
-        .click({ noWaitAfter: true });
+      await page.getByRole("link", { name: "About", exact: true }).click();
       await expect(page).toHaveURL(/\/about\/$/);
       await expect
         .poll(() =>
@@ -954,9 +957,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       await page.evaluate(() => window.postViewTransitionProbe.ready),
     ).toBe(0);
     await expectClean(page, 1);
-    await page
-      .getByRole("link", { name: "Go Home", exact: true })
-      .click({ noWaitAfter: true });
+    await page.getByRole("link", { name: "Go Home", exact: true }).click();
     await expect(page.locator(".posts")).toBeVisible();
   });
 
@@ -976,9 +977,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
     await prepare(page);
     await pauseTransitions(page);
     try {
-      await page
-        .getByRole("link", { name: "About", exact: true })
-        .click({ noWaitAfter: true });
+      await page.getByRole("link", { name: "About", exact: true }).click();
       await expect(page).toHaveURL(/\/about\/$/);
       await expect
         .poll(() => page.evaluate(() => window.postViewTransitionProbe.ready))
@@ -1060,6 +1059,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       .locator(`.post-card[data-post-permalink="${destination}"] img`)
       .boundingBox();
     expect(source!.y).toBeGreaterThanOrEqual(1000);
+    await waitForListingPaint(link);
     await link.evaluate((anchor: HTMLAnchorElement) => {
       anchor.click();
     });
@@ -1116,7 +1116,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       anchor.target = "_blank";
     });
     const popup = page.waitForEvent("popup");
-    await link.click({ noWaitAfter: true });
+    await link.click();
     await (await popup).close();
     await expect(page.locator(".posts")).toBeVisible();
     expect(
