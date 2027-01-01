@@ -98,7 +98,11 @@ const supportsFocusgroup = useSupported(
 );
 const focusgroupAttributes = computed(() =>
   supportsFocusgroup.value
-    ? { focusgroup: "toolbar", "aria-label": "Playback speed presets" }
+    ? {
+        focusgroup: "toolbar",
+        role: "toolbar",
+        "aria-label": "Playback speed presets",
+      }
     : {},
 );
 const clearPressed = (): void => {

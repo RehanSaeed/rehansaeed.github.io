@@ -35,7 +35,7 @@ const supportsFocusgroup = useSupported(
 );
 const focusgroupAttributes = computed(() =>
   supportsFocusgroup.value && props.count >= 3
-    ? { focusgroup: "toolbar", "aria-label": "Choose image" }
+    ? { focusgroup: "toolbar", role: "toolbar", "aria-label": "Choose image" }
     : {},
 );
 </script>
