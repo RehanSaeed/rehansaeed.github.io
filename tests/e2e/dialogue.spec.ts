@@ -30,7 +30,7 @@ test("backdrop clicks enhance dismissal when pseudo targets are available", asyn
   const dialog = page.getByRole("dialog", { name: "Search", exact: true });
   await opener.click();
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("heading", { name: "Search" }).click();
+  await dialog.getByRole("heading", { name: "Search", exact: true }).click();
   await expect(dialog).toBeVisible();
 
   const supportsBackdrop = await dialog.evaluate((element) => {
@@ -42,11 +42,7 @@ test("backdrop clicks enhance dismissal when pseudo targets are available", asyn
     );
   });
   await page.mouse.click(2, 2);
-  if (supportsBackdrop) {
-    await expect(dialog).toBeHidden();
-  } else {
-    await expect(dialog).toBeVisible();
-  }
+  await expect.poll(() => dialog.isVisible()).toBe(!supportsBackdrop);
 });
 
 test("only the dialog's own backdrop dismisses it", async ({ page }) => {
@@ -84,6 +80,7 @@ test("only the dialog's own backdrop dismisses it", async ({ page }) => {
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
 const pauseDialogExit = () => {
   // eslint-disable-next-line @typescript-eslint/unbound-method
   const getAnimations = Element.prototype.getAnimations;
