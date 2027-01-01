@@ -159,6 +159,13 @@ test("Speed presets enhance keyboard navigation without changing selection", asy
   await expect(next).toBeFocused();
   await expect(normal).toHaveAttribute("aria-pressed", "true");
   await expect(next).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Tab");
+  expect(
+    await options
+      .locator(".prose-video__speed-presets")
+      .evaluate((element) => element.contains(document.activeElement)),
+  ).toBe(!supportsFocusgroup);
+  await next.focus();
   await page.keyboard.press("Enter");
   await expect(options).toBeHidden();
   await expect

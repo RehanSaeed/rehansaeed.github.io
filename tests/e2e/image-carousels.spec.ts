@@ -249,6 +249,13 @@ for (const { width, theme } of [
     await page.keyboard.press(navigationKey!);
     await expect(secondDot).toBeFocused();
     await expect(buttons.last()).toHaveAttribute("aria-current", "true");
+    await page.keyboard.press("Tab");
+    expect(
+      await pagination.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(!supportsFocusgroup);
+    await secondDot.focus();
     await secondDot.press("Enter");
     await expect(gallery.locator(".carousel__position")).toHaveText(
       "Image 2 of 6",
