@@ -194,6 +194,61 @@ for (const timezoneId of ["Europe/London", "America/New_York", "Asia/Tokyo"]) {
   });
 }
 
+for (const { scenario, timezoneId, time, yearOffset } of [
+  {
+    scenario: "after New Year in Tokyo",
+    timezoneId: "Asia/Tokyo",
+    time: (year: number) => `${year}-12-31T20:36:00Z`,
+    yearOffset: 1,
+  },
+  {
+    scenario: "before New Year in New York",
+    timezoneId: "America/New_York",
+    time: (year: number) => `${year}-01-01T04:23:00Z`,
+    yearOffset: -1,
+  },
+  {
+    scenario: "the year after a stale build in London",
+    timezoneId: "Europe/London",
+    time: (year: number) => `${year + 1}-06-15T12:00:00Z`,
+    yearOffset: 1,
+  },
+]) {
+  test.describe(`Footer year ${scenario}`, () => {
+    test.use({ timezoneId });
+
+    test("Hydrates with the generated year before showing the browser year", async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (/hydration.*mismatch|hydration completed/i.test(message.text())) {
+          errors.push(message.text());
+        }
+      });
+      page.on("pageerror", (error) => errors.push(error.message));
+      const html = await (await page.request.get(post)).text();
+      const generated = Number(/Copyright © (\d{4})/.exec(html)?.[1]);
+      await page.clock.setFixedTime(new Date(time(generated)));
+      const scripts = await delayClientScripts(page);
+      try {
+        await page.goto(post, { waitUntil: "commit" });
+        const copyright = page.getByText(/^Copyright ©/);
+        await expect(copyright).toHaveText(
+          `Copyright © ${generated} Muhammad Rehan Saeed`,
+        );
+        scripts.resume();
+        await expect(copyright).toHaveText(
+          `Copyright © ${generated + yearOffset} Muhammad Rehan Saeed`,
+        );
+        expect(errors).toEqual([]);
+      } finally {
+        await scripts.dispose();
+      }
+    });
+  });
+}
+
 test("Search has a unique labelled input and cannot duplicate page or result headings", async ({
   page,
 }) => {
