@@ -533,9 +533,20 @@ test.describe("Search result article continuity", () => {
     });
     await expect(opener).toBeFocused();
     await opener.press("Enter");
-    await expect(
-      page.getByRole("searchbox", { name: "Search", exact: true }),
-    ).toBeFocused();
+    const searchbox = page.getByRole("searchbox", {
+      name: "Search",
+      exact: true,
+    });
+    await expect(searchbox).toBeFocused();
+    // Opening reapplies autofocus on its next frame; moving focus before that
+    // frame sends Enter to the search box instead of the result.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(resolve);
+        }),
+    );
+    await expect(searchbox).toBeFocused();
     await link.press("Enter");
     await expectArticle(page);
   });
