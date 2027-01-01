@@ -370,7 +370,10 @@ test("Ripple pagination animates a real selection and stops for reduced motion a
     name: "Go to image 1 of 6",
   });
   await secondDot.focus();
-  await page.keyboard.press("Shift+Tab");
+  const supportsFocusgroup = await page.evaluate(
+    () => "focusGroup" in HTMLElement.prototype,
+  );
+  await page.keyboard.press(supportsFocusgroup ? "ArrowLeft" : "Shift+Tab");
   await expect(firstDot).toBeFocused();
   await firstDot.press("Enter");
   await expect(firstDot).toHaveAttribute("aria-current", "true");
