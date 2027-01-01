@@ -9,6 +9,78 @@ const dialogs = [
   { title: "Buy me a Coffee", trigger: "Buy me a Coffee" },
 ];
 
+test("backdrop clicks enhance dismissal when pseudo targets are available", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const opener = page.getByRole("button", { name: "Open search", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+  await opener.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("heading", { name: "Search" }).click();
+  await expect(dialog).toBeVisible();
+
+  await page.evaluate(() => {
+    document.addEventListener(
+      "click",
+      (event) => {
+        const pseudoTarget =
+          "pseudoTarget" in event ? event.pseudoTarget : null;
+        Reflect.set(
+          window,
+          "clickedBackdrop",
+          typeof pseudoTarget === "object" &&
+            pseudoTarget !== null &&
+            "type" in pseudoTarget &&
+            pseudoTarget.type === "::backdrop",
+        );
+      },
+      { capture: true, once: true },
+    );
+  });
+  await page.mouse.click(2, 2);
+  const clickedBackdrop = await page.evaluate(
+    () => Reflect.get(window, "clickedBackdrop") === true,
+  );
+  await expect(dialog).toHaveCount(Number(!clickedBackdrop));
+});
+
+test("only the dialog's own backdrop dismisses it", async ({ page }) => {
+  await page.goto("/");
+  const opener = page.getByRole("button", { name: "Open search", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+  await opener.click();
+  await expect(dialog).toBeVisible();
+
+  await dialog.evaluate((element) => {
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "pseudoTarget", {
+      value: { type: "::before", element },
+    });
+    element.dispatchEvent(click);
+  });
+  await expect(dialog).toBeVisible();
+
+  await dialog.evaluate((element) => {
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "pseudoTarget", {
+      value: { type: "::backdrop", element: document.body },
+    });
+    element.dispatchEvent(click);
+  });
+  await expect(dialog).toBeVisible();
+
+  await dialog.evaluate((element) => {
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "pseudoTarget", {
+      value: { type: "::backdrop", element },
+    });
+    element.dispatchEvent(click);
+  });
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test.describe(`Dialogs with ${reducedMotion} motion`, () => {
     test.use({ reducedMotion });
