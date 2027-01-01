@@ -5,6 +5,7 @@ import { writeFile } from "node:fs/promises";
 import type { NuxtApp } from "nuxt/app";
 import type { Router } from "vue-router";
 import { instrumentHistory } from "./history-probe";
+import { waitForListingPaint } from "./view-transition-source";
 
 test.use({ trace: "retain-on-failure" });
 
@@ -224,6 +225,14 @@ const prepare = async (page: Page, warm = true) => {
   await expect(
     page.getByRole("button", { name: "Open search", exact: true }),
   ).toBeEnabled();
+  // The article embeds three live YouTube players on each visit. Keep the real
+  // article and its frame layout, without routing requests (which disables the cache).
+  await page.locator("head").evaluate((head) => {
+    const policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'self'";
+    head.append(policy);
+  });
   if (warm) {
     // Warm the actual client Content and article picture, not just SSR data.
     // The offscreen source uses only the default page fade during warm-up.
@@ -267,12 +276,8 @@ const prepare = async (page: Page, warm = true) => {
     image.scrollIntoView({ block: "center", behavior: "instant" });
   });
   await link.focus();
-  await card.evaluate(async (element) => {
-    await Promise.all(
-      element.getAnimations().map((animation) => animation.finished),
-    );
-  });
   await resetProbe(page);
+  await waitForListingPaint(link);
   return link;
 };
 
@@ -354,6 +359,8 @@ const finishTransitions = (page: Page) =>
 
 test.describe("Bounded card-to-article hero continuity", () => {
   test.use({
+    // Give every engine the same physical snapshot dimensions for the 600 ms budget.
+    deviceScaleFactor: 1,
     reducedMotion: "no-preference",
     viewport: { width: 1280, height: 1000 },
     navigationTimeout: 15_000,
@@ -1052,6 +1059,7 @@ test.describe("Bounded card-to-article hero continuity", () => {
       .locator(`.post-card[data-post-permalink="${destination}"] img`)
       .boundingBox();
     expect(source!.y).toBeGreaterThanOrEqual(1000);
+    await waitForListingPaint(link);
     await link.evaluate((anchor: HTMLAnchorElement) => {
       anchor.click();
     });

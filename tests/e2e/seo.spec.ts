@@ -357,6 +357,8 @@ for (const width of [320, 375, 1280]) {
       await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible();
       await page.getByRole("button", { name: "Close Search" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      // Move off the opener before switching to keyboard navigation.
+      await page.mouse.move(0, 0);
       await notice
         .getByRole("button", { name: "Update now", exact: true })
         .focus();

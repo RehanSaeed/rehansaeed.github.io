@@ -145,6 +145,13 @@ const openResult = async (page: Page) => {
   await expect(
     page.getByRole("button", { name: "Open search", exact: true }),
   ).toBeEnabled();
+  // Keep the destination's video-frame layout without loading its live players.
+  await page.locator("head").evaluate((head) => {
+    const policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'self'";
+    head.append(policy);
+  });
   await page
     .locator(`.post-card__title a[href="${destination}"]`)
     .evaluate((anchor: HTMLAnchorElement) => {
@@ -206,7 +213,18 @@ const openResult = async (page: Page) => {
   await link
     .locator("img")
     .evaluate((image: HTMLImageElement) => image.decode());
-  await page.locator("dialog[open]").evaluate(async (dialog) => {
+  const dialog = page.locator("dialog[open]");
+  await expect
+    .poll(() =>
+      dialog.evaluate((element) => {
+        const { transform } = getComputedStyle(element);
+        return (
+          transform === "none" || new DOMMatrixReadOnly(transform).isIdentity
+        );
+      }),
+    )
+    .toBe(true);
+  await dialog.evaluate(async (dialog) => {
     await Promise.all(
       dialog.getAnimations().map((animation) => animation.finished),
     );

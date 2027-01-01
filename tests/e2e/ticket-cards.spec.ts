@@ -49,7 +49,7 @@ const hasRenderedNotch = async (
   if (!geometry.supported) {
     return false;
   }
-  const { data, info } = await sharp(await card.screenshot())
+  const { data, info } = await sharp(await card.screenshot({ scale: "css" }))
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
