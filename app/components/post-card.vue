@@ -85,6 +85,8 @@ const imageMeta = computed(() =>
 <style lang="scss">
 .post-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
 .post-card__header {
@@ -92,7 +94,7 @@ const imageMeta = computed(() =>
   corner-shape: squircle;
   margin-inline: calc(var(--card-space) * -1);
   margin-block-start: calc(var(--card-space) * -1);
-  margin-block-end: var(--post-card-image-gap, var(--global-space-fluid-5));
+  margin-block-end: var(--card-space);
   overflow: hidden;
 
   &:empty {
@@ -104,8 +106,25 @@ const imageMeta = computed(() =>
   min-inline-size: 100%;
 }
 
-.post-card__title {
-  margin-block-start: 0;
+// Trimmed text makes the gaps match the visible space between cap heights and
+// baselines. The description row absorbs any extra height in stretched cards.
+.post-card__content {
+  display: grid;
+  flex-grow: 1;
+  gap: var(--global-space-fixed-5);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.post-card__title,
+.post-card__description {
+  margin-block: 0;
+}
+
+.post-card__title,
+.post-card__description,
+.post-card__meta {
+  text-box: trim-both cap alphabetic;
 }
 
 .post-card__title a::after {
@@ -116,7 +135,6 @@ const imageMeta = computed(() =>
 }
 
 .post-card__tags {
-  margin-block-start: var(--global-space-fixed-4);
   position: relative;
   z-index: 1;
 }
