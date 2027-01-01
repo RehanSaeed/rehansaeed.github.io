@@ -13,11 +13,19 @@ test("Large OS text scales the page without sideways scrolling on a narrow scree
   );
   await page.setViewportSize({ width: 320, height: 900 });
   const session = await page.context().newCDPSession(page);
-  await session.send("Emulation.setEmulatedOSTextScale", { scale: 2 });
+  const supported = await session
+    .send("Emulation.setEmulatedOSTextScale", { scale: 2 })
+    .then(
+      () => true,
+      () => false,
+    );
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(!supported, "This browser cannot emulate the OS text scale yet.");
 
   for (const path of [
     "/",
     "/about/",
+    "/portfolio/",
     "/cheat-sheet/",
     "/the-problem-with-csharp-10-implicit-usings/",
   ]) {

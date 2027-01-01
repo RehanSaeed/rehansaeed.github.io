@@ -448,6 +448,8 @@ const youtubeBadgeImageUrl = (statistic: string, label: string) => {
 .about__github-statistics {
   block-size: 26rem;
   margin-block-end: var(--global-space-fixed-5);
+  max-inline-size: 100%;
+  object-fit: contain;
 }
 
 .about__stack-overflow-image {
