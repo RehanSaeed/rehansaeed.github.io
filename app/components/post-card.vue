@@ -85,8 +85,13 @@ const imageMeta = computed(() =>
 <style lang="scss">
 .post-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+}
+
+.post-card,
+.post-card__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
 }
 
 .post-card__header {
@@ -109,11 +114,9 @@ const imageMeta = computed(() =>
 // Trimmed text makes the gaps match the visible space between cap heights and
 // baselines. The description row absorbs any extra height in stretched cards.
 .post-card__content {
-  display: grid;
-  flex-grow: 1;
+  // Keep the content in the flexible row even when the header is hidden.
+  grid-row: 2;
   gap: var(--global-space-fixed-5);
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
 }
 
 .post-card__title,
