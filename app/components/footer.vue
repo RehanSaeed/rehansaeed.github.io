@@ -58,6 +58,13 @@ const metadata = useAppConfig().site;
   }
 }
 
+// `em` in media queries follows the text size, so this only applies to large text on narrow screens.
+@media (width < 20em) {
+  .footer__text {
+    flex-wrap: wrap;
+  }
+}
+
 @media print {
   .footer {
     display: none;

@@ -69,6 +69,12 @@ pre[class*="language-"] {
     color var(--global-duration-3) ease-out;
 }
 
+/* Let long inline code wrap; table cells keep it whole so columns don't collapse. */
+:not(pre, th, td) > code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Tokens */
 .shiki span {
   color: var(--shiki-default);

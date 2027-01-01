@@ -1,6 +1,47 @@
 import type { E2EFixtures } from "./fixtures";
 import { expect, test } from "./fixtures";
 
+test("Large OS text scales the page without sideways scrolling on a narrow screen", async ({
+  page,
+  browserName,
+}) => {
+  // The OS text-size setting can only be emulated through Chromium CDP.
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(
+    browserName !== "chromium",
+    "Emulating the OS text scale requires Chromium CDP.",
+  );
+  await page.setViewportSize({ width: 320, height: 900 });
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setEmulatedOSTextScale", { scale: 2 });
+
+  for (const path of [
+    "/",
+    "/about/",
+    "/cheat-sheet/",
+    "/the-problem-with-csharp-10-implicit-usings/",
+  ]) {
+    await page.goto(path);
+    // Lay out offscreen sections so that their overflow is measured too.
+    await page.addStyleTag({
+      content: "* { content-visibility: visible !important; }",
+    });
+
+    await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          ),
+        { message: `horizontal overflow on ${path}` },
+      )
+      .toBeLessThanOrEqual(0);
+  }
+});
+
 for (const defaultFontSize of [16, 32]) {
   for (const fallback of [false, true]) {
     async function verifyFluidTypography({ page }: Pick<E2EFixtures, "page">) {

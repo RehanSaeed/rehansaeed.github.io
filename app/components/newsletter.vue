@@ -60,7 +60,7 @@ const metadata = useAppConfig().site;
     "title title title title"
     "label label label label"
     ". input button .";
-  grid-template-columns: 1fr auto auto 1fr;
+  grid-template-columns: 1fr minmax(0, auto) minmax(0, auto) 1fr;
 
   @include breakpoints.respond-below(md) {
     grid-template-areas:
@@ -68,7 +68,7 @@ const metadata = useAppConfig().site;
       "label label label"
       ". input ."
       ". button .";
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
   }
 }
 
@@ -88,7 +88,8 @@ const metadata = useAppConfig().site;
 .newsletter__input {
   field-sizing: content;
   grid-area: input;
-  max-inline-size: 24rem;
+  min-inline-size: 0;
+  max-inline-size: min(24rem, 100%);
 }
 
 .newsletter__button {
