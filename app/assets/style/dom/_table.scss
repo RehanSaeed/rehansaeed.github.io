@@ -1,3 +1,5 @@
+@use "../abstracts/scroll-hints";
+
 table {
   background-color: var(--global-content-background-color);
   border-collapse: separate;
@@ -67,6 +69,38 @@ table {
         border-end-end-radius: var(--global-border-radius-1);
         corner-shape: squircle;
       }
+    }
+  }
+}
+
+@supports (container-type: scroll-state) {
+  table {
+    container: table-scroll / scroll-state;
+  }
+
+  table::before {
+    @include scroll-hints.inline-hint();
+  }
+
+  table:dir(rtl)::before {
+    @include scroll-hints.inline-hint-rtl();
+  }
+
+  @container table-scroll scroll-state(scrollable: inline-start) {
+    table::before {
+      --scroll-hint-start: var(--global-accent-color);
+    }
+  }
+
+  @container table-scroll scroll-state(scrollable: inline-end) {
+    table::before {
+      --scroll-hint-end: var(--global-accent-color);
+    }
+  }
+
+  @media (forced-colors: active) {
+    table::before {
+      display: none;
     }
   }
 }
