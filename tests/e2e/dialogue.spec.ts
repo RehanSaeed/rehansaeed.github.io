@@ -22,6 +22,65 @@ const dialogs = [
   },
 ];
 
+test("backdrop clicks enhance dismissal when pseudo targets are available", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const opener = page.getByRole("button", { name: "Open search", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+  await opener.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("heading", { name: "Search", exact: true }).click();
+  await expect(dialog).toBeVisible();
+
+  const supportsBackdrop = await dialog.evaluate((element) => {
+    const pseudo: unknown = Reflect.get(element, "pseudo");
+    return (
+      typeof pseudo === "function" &&
+      "pseudoTarget" in UIEvent.prototype &&
+      Reflect.apply(pseudo, element, ["::backdrop"]) !== null
+    );
+  });
+  await page.mouse.click(2, 2);
+  await expect.poll(() => dialog.isVisible()).toBe(!supportsBackdrop);
+});
+
+test("only the dialog's own backdrop dismisses it", async ({ page }) => {
+  await page.goto("/");
+  const opener = page.getByRole("button", { name: "Open search", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Search", exact: true });
+  await opener.click();
+  await expect(dialog).toBeVisible();
+
+  await dialog.evaluate((element) => {
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "pseudoTarget", {
+      value: { type: "::before", element },
+    });
+    element.dispatchEvent(click);
+  });
+  await expect(dialog).toBeVisible();
+
+  await dialog.evaluate((element) => {
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "pseudoTarget", {
+      value: { type: "::backdrop", element: document.body },
+    });
+    element.dispatchEvent(click);
+  });
+  await expect(dialog).toBeVisible();
+
+  await dialog.evaluate((element) => {
+    const click = new MouseEvent("click", { bubbles: true });
+    Object.defineProperty(click, "pseudoTarget", {
+      value: { type: "::backdrop", element },
+    });
+    element.dispatchEvent(click);
+  });
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 const pauseDialogExit = () => {
   // eslint-disable-next-line @typescript-eslint/unbound-method
   const getAnimations = Element.prototype.getAnimations;

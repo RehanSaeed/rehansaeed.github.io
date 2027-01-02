@@ -5,6 +5,7 @@
     @enter="open"
     @before-leave="prepareLeave"
     @after-leave="hide">
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- Backdrop clicks supplement the close button and Escape key. -->
     <dialog
       ref="dialog"
       v-show="isDialogVisible()"
@@ -15,6 +16,7 @@
       }"
       :aria-labelledby="titleId"
       @cancel.prevent="close"
+      @click="onClick"
       @close="onNativeClose">
       <div class="dialog__container">
         <u-heading :id="titleId" level="2" class="dialog__title">{{
@@ -235,6 +237,20 @@ const onNativeClose = (event: Event) => {
   if (
     event.currentTarget instanceof HTMLDialogElement &&
     !event.currentTarget.open
+  ) {
+    close();
+  }
+};
+const onClick = (event: MouseEvent) => {
+  if (
+    !event.defaultPrevented &&
+    "pseudoTarget" in event &&
+    event.pseudoTarget !== null &&
+    typeof event.pseudoTarget === "object" &&
+    "type" in event.pseudoTarget &&
+    event.pseudoTarget.type === "::backdrop" &&
+    "element" in event.pseudoTarget &&
+    event.pseudoTarget.element === event.currentTarget
   ) {
     close();
   }
