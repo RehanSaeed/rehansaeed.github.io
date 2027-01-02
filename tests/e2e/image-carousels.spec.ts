@@ -316,8 +316,23 @@ for (const { width, theme } of [
       name: "Go to image 2 of 6",
     });
     await buttons.first().focus();
-    await page.keyboard.press("Tab");
+    const supportsFocusgroup = await page.evaluate(
+      () => "focusGroup" in HTMLElement.prototype,
+    );
+    await expect(
+      pagination.getByRole("toolbar", { name: "Choose image" }),
+    ).toHaveCount(Number(supportsFocusgroup));
+    const navigationKey = ["Tab", "ArrowRight"][Number(supportsFocusgroup)];
+    await page.keyboard.press(navigationKey!);
     await expect(secondDot).toBeFocused();
+    await expect(buttons.last()).toHaveAttribute("aria-current", "true");
+    await page.keyboard.press("Tab");
+    expect(
+      await pagination.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(!supportsFocusgroup);
+    await secondDot.focus();
     await secondDot.press("Enter");
     await expect(gallery.locator(".carousel__position")).toHaveText(
       "Image 2 of 6",
@@ -432,7 +447,10 @@ test("Ripple pagination animates a real selection and stops for reduced motion a
     name: "Go to image 1 of 6",
   });
   await secondDot.focus();
-  await page.keyboard.press("Shift+Tab");
+  const supportsFocusgroup = await page.evaluate(
+    () => "focusGroup" in HTMLElement.prototype,
+  );
+  await page.keyboard.press(supportsFocusgroup ? "ArrowLeft" : "Shift+Tab");
   await expect(firstDot).toBeFocused();
   await firstDot.press("Enter");
   await expect(firstDot).toHaveAttribute("aria-current", "true");
@@ -964,6 +982,9 @@ test("Cover Flow arrows fill their targets on hover and focus without losing con
     arrows.getByRole("button", { name: "Next image", exact: true }),
   ).toBeVisible();
   await expect(paging.getByRole("button")).toHaveCount(2);
+  await firstDot.focus();
+  await page.keyboard.press("Tab");
+  await expect(secondDot).toBeFocused();
   for (const name of ["Previous image", "Next image"]) {
     const icon = arrows
       .getByRole("button", { name, exact: true, includeHidden: true })
