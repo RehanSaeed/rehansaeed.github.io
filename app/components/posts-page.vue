@@ -165,10 +165,6 @@ useHead({
   margin-block-start: var(--global-space-fixed-5);
 }
 
-.posts__items > .post-card {
-  --post-card-image-gap: var(--global-space-fixed-3);
-}
-
 .posts__pager {
   justify-self: center;
   margin-block-start: var(--global-space-fluid-5);
