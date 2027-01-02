@@ -136,6 +136,21 @@ const edited = computed(() =>
   min-inline-size: 0;
 }
 
+@media (forced-colors: none) {
+  .comment__association {
+    --comment-association-cut: var(--global-space-fixed-2);
+
+    border-shape: polygon(
+      var(--comment-association-cut) 0,
+      calc(100% - var(--comment-association-cut)) 0,
+      100% 50%,
+      calc(100% - var(--comment-association-cut)) 100%,
+      var(--comment-association-cut) 100%,
+      0 50%
+    );
+  }
+}
+
 .comment__timestamp {
   font-size: var(--global-font-size-1);
 }
