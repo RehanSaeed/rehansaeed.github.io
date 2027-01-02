@@ -65,7 +65,7 @@
     "@types/sanitize-html": "2.16.2",
     "cheerio": "^1.2.0",
     "eslint": "10.17.0",
-    "eslint-plugin-jsdoc": "65.12.2",
+    "eslint-plugin-jsdoc": "65.12.3",
     "eslint-plugin-playwright": "2.12.3",
     "eslint-plugin-unicorn": "81.0.2",
     "eslint-plugin-vuejs-accessibility": "2.6.3",
