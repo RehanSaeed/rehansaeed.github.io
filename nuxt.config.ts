@@ -387,6 +387,8 @@ export default defineNuxtConfig({
       titleTemplate: `%s - ${site.name}`,
       meta: [
         { name: "format-detection", content: "telephone=no" },
+        // Opt in to scaling text with the operating system's text size setting.
+        { name: "text-scale", content: "scale" },
         { name: "twitter:card", content: "summary_large_image" },
         // Colour Scheme
         { name: "color-scheme", content: "dark light" },

@@ -95,6 +95,22 @@ const metadata = useAppConfig().site;
   grid-area: button;
 }
 
+// Large text on a narrow screen: use the full card width.
+@media (width < 20em) {
+  .newsletter__form {
+    grid-template-areas:
+      "title"
+      "label"
+      "input"
+      "button";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .newsletter__input {
+    min-inline-size: 0;
+  }
+}
+
 @media print {
   .newsletter {
     display: none;

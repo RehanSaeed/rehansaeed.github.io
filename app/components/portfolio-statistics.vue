@@ -75,6 +75,13 @@ onMounted(() => {
   );
 }
 
+// Large text on a narrow screen: the totals don't fit side by side.
+@media (width < 20em) {
+  .portfolio-statistics__totals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .portfolio-statistics--borderless {
   .number-ticker {
     border: 0;

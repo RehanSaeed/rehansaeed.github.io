@@ -104,6 +104,12 @@ const showTableOfContents = computed(
   --content-video-margin-inline: var(--global-space-fluid--6);
 }
 
+// Wide equations scroll instead of widening the page.
+.post__content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 .post__footer {
   display: grid;
   gap: var(--global-space-fixed-3);

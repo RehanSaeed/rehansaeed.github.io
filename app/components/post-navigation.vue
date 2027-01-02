@@ -299,6 +299,22 @@ const neighbours = computed(() =>
   overflow-wrap: anywhere;
 }
 
+@container (width <= 15em) {
+  .post-navigation__card .post-navigation__meta {
+    grid-template-areas:
+      "direction"
+      "time";
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+
+    white-space: normal;
+  }
+
+  .post-navigation__card--next .post-navigation__meta {
+    justify-items: end;
+  }
+}
+
 @container (width > 40em) {
   .post-navigation__list {
     align-items: stretch;

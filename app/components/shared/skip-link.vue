@@ -39,6 +39,7 @@ defineOptions({ name: "u-skip-link" });
     inset-inline-start: var(--global-space-fluid-5);
     inset-inline-end: auto;
 
+    max-inline-size: calc(100% - 2 * var(--global-space-fluid-5));
     margin-inline: 0;
     translate: 0 -500%;
   }
